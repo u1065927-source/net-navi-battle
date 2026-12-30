@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 1
+# Net Navi Battle — Build 2
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -33,8 +33,9 @@ No build step: `index.html` is the whole game.
 
 ## Saves (Firebase + local fallback)
 
-Saves use Anthony's existing Firebase project `kidchat-fc8ea`, in a separate
-Realtime Database node so nothing touches the other apps' data:
+Saves use Net Navi Battle's own isolated Firebase project `net-navi-battle`
+(created 30 Dec 2026, Analytics off), fully separate from KidChat and every
+other app, so changes here can't break them and vice versa:
 
 - `netNaviBattle/players/<uid>` — anonymous-auth profile: name, Navi colour,
   wins, losses, matches, XP/level, mute setting, last played. Each player
@@ -44,28 +45,22 @@ Realtime Database node so nothing touches the other apps' data:
   match, written by the host: both names, winner, timestamp, duration.
 
 A `localStorage` mirror keeps everything working if Firebase is unreachable
-or the rules below haven't been merged yet. The lobby shows the honest state:
+or the rules deny access. The lobby shows the honest state:
 **☁ Cloud saved** or **📱 Local only**.
 
 Note: anonymous auth means a profile belongs to that phone/browser. Clearing
 site data starts a fresh profile (local stats reset too).
 
-## One-time Firebase console step (Anthony)
+## Firebase project (already set up)
 
-Until this is done the game still plays fine, but saves stay **Local only**.
-
-1. Firebase console → project **kidchat-fc8ea** → **Authentication** →
-   Sign-in method: make sure **Anonymous** is enabled (it already is if
-   KidChat/SparkleBrush sync works).
-2. **Realtime Database → Rules**: merge in the `netNaviBattle` node from
-   `database.rules.json` in this folder — copy just that node in as a sibling
-   of the existing apps' nodes. **Do not replace the whole rules file**, or
-   the other apps will break. Then **Publish**.
-3. Open the game: the lobby should flip to **☁ Cloud saved**.
-
-The rules are authenticated-only: a player can read/write only their own
-profile (with basic field validation), and match records are create-only —
-nobody can overwrite, delete, list or read them back through the client.
+- Project `net-navi-battle`, web app "Net Navi Battle Web", no Hosting.
+- Authentication: Anonymous sign-in enabled.
+- Realtime Database: europe-west1, locked mode, with `database.rules.json`
+  in this folder published as the project's full rules (30 Dec 2026).
+- The web config in `index.html` points at this project only. To change
+  rules later, edit `database.rules.json`, paste it into Firebase console →
+  net-navi-battle → Realtime Database → Rules, and Publish. No other app
+  is affected.
 
 ## Deploying on GitHub Pages
 
@@ -78,5 +73,5 @@ the first load needs internet; if a CDN fails the lobby says so plainly.
 ## Files
 
 - `index.html` — the entire game (HTML/CSS/JS, no build step).
-- `database.rules.json` — merge-ready RTDB rules snippet (see above).
+- `database.rules.json` — the project's full RTDB rules (see above).
 - `README.md` — this file.

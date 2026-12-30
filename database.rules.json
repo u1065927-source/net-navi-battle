@@ -1,5 +1,4 @@
 {
-  "_comment": "MERGE-READY SNIPPET for Anthony's existing kidchat-fc8ea Realtime Database rules. Do NOT paste this whole file over the existing rules (that would break KidChat/SparkleBrush/etc). Copy only the netNaviBattle node below into the existing rules, as a sibling of the other apps' nodes, then Publish. See README.md.",
   "rules": {
     "netNaviBattle": {
       "matches": {
