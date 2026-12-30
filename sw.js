@@ -1,7 +1,7 @@
-/* Net Navi Battle service worker — Build 3
+/* Net Navi Battle service worker — Build 6
    App shell only. Battles (PeerJS/WebRTC), Firebase saves and CDN
    libraries are never cached: they always go to the network. */
-const CACHE = "net-navi-battle-v5";
+const CACHE = "net-navi-battle-v6";
 const SHELL = [
   "./",
   "./index.html",
@@ -14,7 +14,7 @@ const SHELL = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE).then(cache => cache.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())
   );
 });
 
@@ -34,12 +34,16 @@ self.addEventListener("fetch", event => {
   // PeerJS broker, CDNs) goes straight to the network.
   if (url.origin !== self.location.origin) return;
 
+  if (url.pathname.endsWith("/version.json")) {
+    event.respondWith(fetch(req.url, { cache: "no-store" }));
+    return;
+  }
   const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
   if (isPage) {
     // Network-first so a new build lands immediately; cache is the
     // offline fallback (lobby + Practice shell).
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: "no-store" })
         .then(res => {
           const copy = res.clone();
           caches.open(CACHE).then(cache => cache.put("./index.html", copy));

@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 5
+# Net Navi Battle — Build 6
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -110,3 +110,11 @@ internet; if a CDN fails the lobby says so plainly.
 - `sw.js` — service worker: versioned app-shell cache, network-first page.
 - `database.rules.json` — the project's full RTDB rules (see above).
 - `README.md` — this file.
+
+## Auto-updates
+
+Installed copies check `version.json` (never cached) on open, resume and
+every minute. A newer build reloads automatically in the lobby — no
+reinstalling. Mid-battle, the update waits until the battle ends. Bump
+`CURRENT_BUILD` in `index.html`, `version.json` and the service-worker
+cache name together for every release.
