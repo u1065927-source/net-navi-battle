@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 9
+# Net Navi Battle — Build 10
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.

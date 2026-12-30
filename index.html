@@ -325,12 +325,12 @@
     </div>
 
     <div class="panel howto">
-      <b>How to battle:</b> move around your 3×3 panels to dodge. <b>BUSTER</b> shoots down your row.
+      <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row.
       Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
       Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
       First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
     </div>
-    <footer>Build 9 · Net Navi Battle · <span id="perfFoot"></span></footer>
+    <footer>Build 10 · Net Navi Battle · <span id="perfFoot"></span></footer>
   </div>
 </div>
 
@@ -342,7 +342,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 9
+   Net Navi Battle — Build 10
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1443,28 +1443,58 @@ function enterBattle() {
 }
 
 /* ---------------- Input ---------------- */
-function bindHold(el, onDown, onUp, repeatMs) {
+const holdRegistry = new Map(); // element -> {startPointer, endPointer} for slide transfer
+function bindHold(el, onDown, onUp, repeatMs, slideGroup) {
   let timer = null;
-  const start = e => {
-    e.preventDefault(); ensureAudio(); el.classList.add("pressed"); buzz(12);
+  const pointers = new Set();
+  const begin = () => {
+    el.classList.add("pressed"); buzz(12);
     onDown && onDown();
     if (repeatMs) { clearInterval(timer); timer = setInterval(() => onDown && onDown(), repeatMs); }
   };
-  const end = e => {
-    if (e) e.preventDefault();
+  const finish = () => {
     el.classList.remove("pressed"); clearInterval(timer); timer = null;
     onUp && onUp();
   };
-  el.addEventListener("pointerdown", start);
-  el.addEventListener("pointerup", end);
-  el.addEventListener("pointercancel", end);
-  el.addEventListener("pointerleave", () => { if (timer) end(); });
+  const startPointer = id => {
+    if (pointers.has(id)) return;
+    const wasIdle = pointers.size === 0;
+    pointers.add(id);
+    if (wasIdle) begin();
+  };
+  const endPointer = id => {
+    if (!pointers.delete(id)) return;
+    if (pointers.size === 0) finish();
+  };
+  holdRegistry.set(el, { startPointer, endPointer });
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault(); ensureAudio();
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    startPointer(e.pointerId);
+  });
+  const release = e => { e.preventDefault(); endPointer(e.pointerId); };
+  el.addEventListener("pointerup", release);
+  el.addEventListener("pointercancel", release);
+  if (slideGroup) {
+    // Hold and slide your thumb across the D-pad to change direction
+    // without lifting; other fingers keep working independently.
+    el.addEventListener("pointermove", e => {
+      if (!pointers.has(e.pointerId)) return;
+      const over = document.elementFromPoint(e.clientX, e.clientY);
+      const target = over && over.closest ? over.closest(slideGroup) : null;
+      if (target && target !== el && holdRegistry.has(target)) {
+        endPointer(e.pointerId);
+        try { target.setPointerCapture(e.pointerId); } catch (_) {}
+        holdRegistry.get(target).startPointer(e.pointerId);
+      }
+    });
+  }
   el.addEventListener("contextmenu", e => e.preventDefault());
 }
-bindHold($("btnUp"),    () => sendInput("move", "up"),    null, 185);
-bindHold($("btnDown"),  () => sendInput("move", "down"),  null, 185);
-bindHold($("btnLeft"),  () => sendInput("move", "left"),  null, 185);
-bindHold($("btnRight"), () => sendInput("move", "right"), null, 185);
+bindHold($("btnUp"),    () => sendInput("move", "up"),    null, 185, ".dbtn");
+bindHold($("btnDown"),  () => sendInput("move", "down"),  null, 185, ".dbtn");
+bindHold($("btnLeft"),  () => sendInput("move", "left"),  null, 185, ".dbtn");
+bindHold($("btnRight"), () => sendInput("move", "right"), null, 185, ".dbtn");
 bindHold($("btnBuster"),() => sendInput("buster"),        null, 360);
 bindHold($("btnShield"),() => sendInput("shield"));
 bindHold($("btnCharge"),
@@ -1558,7 +1588,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 9;
+const CURRENT_BUILD = 10;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
