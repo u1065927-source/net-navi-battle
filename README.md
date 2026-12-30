@@ -1,8 +1,9 @@
-# Net Navi Battle — Build 2
+# Net Navi Battle — Build 3
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
-No build step: `index.html` is the whole game.
+No build step. `index.html` is the game; `manifest.webmanifest`, `sw.js` and
+the icon PNGs make it installable (below).
 
 ## How battles work (PeerJS, no game server)
 
@@ -62,16 +63,51 @@ site data starts a fresh profile (local stats reset too).
   net-navi-battle → Realtime Database → Rules, and Publish. No other app
   is affected.
 
+## Graphics that match the phone (Build 3)
+
+The game runs on the hardware each phone actually has:
+
+- WebGL asks for the high-performance GPU; rendering resolution scales to
+  the screen (up to 2.5× pixels on sharp phones, less on weaker ones).
+- An FPS monitor watches real battle frame rate and steps quality
+  (Eco → Balanced → High → Ultra: pixel ratio, particle counts, background
+  effects) down if a phone struggles and up if it has headroom. Core count,
+  memory, data-saver, low battery and reduced-motion only set the starting
+  point — measured FPS decides. Rendering pauses while the tab/app is hidden.
+- Lobby **GRAPHICS** setting: **Auto** (recommended), **Smooth** (battery /
+  older phones) or **Sharp** (maximum resolution). Stored on the phone only,
+  so Firebase saves/rules are untouched. The lobby and footer show the
+  current tier and FPS.
+
+## Install as an app (Build 3)
+
+It's a PWA: open the Pages link, tap **📲 INSTALL APP** in the lobby
+(Android Chrome shows the real install prompt; the button explains the
+menu route if the prompt isn't available, and the iOS Share → Add to Home
+Screen route on iPhone/iPad). Installed, it opens full-screen from its own
+icon and the install panel hides itself.
+
+The service worker caches only the app shell (page, manifest, icons) so it
+opens fast and the lobby/Practice shell works offline; the page itself is
+network-first so new builds land straight away. Battles, Firebase saves and
+CDN libraries are never cached and still need internet. Install prompts
+only appear over HTTPS (GitHub Pages qualifies) and need a user tap.
+
 ## Deploying on GitHub Pages
 
-Put `index.html` (and this README + `database.rules.json` for reference) in a
-repo, enable Pages on the branch, and share the
-`https://u1065927-source.github.io/<repo>/` link. Both phones just open the
-link — nothing to install. Three.js, PeerJS and Firebase load from CDNs, so
-the first load needs internet; if a CDN fails the lobby says so plainly.
+Put `index.html`, `manifest.webmanifest`, `sw.js` and the four icon PNGs
+(plus this README + `database.rules.json` for reference) in a repo, enable
+Pages on the branch, and share the `https://u1065927-source.github.io/<repo>/`
+link. Both phones just open the link, then optionally install it (above).
+Three.js, PeerJS and Firebase load from CDNs, so the first load needs
+internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
 - `index.html` — the entire game (HTML/CSS/JS, no build step).
+- `manifest.webmanifest` + `icon-192.png`, `icon-512.png`,
+  `icon-maskable-512.png`, `apple-touch-icon.png` — installable-app identity
+  (original geometric emblem, generated for this game).
+- `sw.js` — service worker: versioned app-shell cache, network-first page.
 - `database.rules.json` — the project's full RTDB rules (see above).
 - `README.md` — this file.

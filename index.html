@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070b24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NetNavi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>Net Navi Battle</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -146,6 +153,15 @@
   #status.err { color: #ff8fa5; }
   .howto { font-size: 13.5px; line-height: 1.55; color: #c6d7fa; }
   .howto b { color: #fff; }
+  .qRow { display: flex; gap: 8px; margin-top: 4px; }
+  .qbtn { flex: 1; min-height: 46px; border-radius: 12px; border: 2px solid rgba(140,190,255,.5);
+    background: #0a1030; color: #cfe2ff; font-weight: 900; font-size: 14px; cursor: pointer; }
+  .qbtn.sel { background: linear-gradient(180deg,#2ec5ff,#1473c8); color: #fff; border-color: #fff;
+    box-shadow: 0 0 14px rgba(46,197,255,.55); }
+  .qbtn:active { transform: scale(.96); }
+  #perfLine { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #8fb4e8; }
+  #installBtn { background: linear-gradient(180deg,#e08a1e,#a85d08); }
+  #installHelp { display: none; margin-top: 10px; font-size: 13.5px; line-height: 1.55; color: #c6d7fa; }
   footer { text-align: center; color: #7288bb; font-size: 12px; font-weight: 700; padding: 4px 0 2px; }
   #fatal { display: none; background: #5c1224; border: 2px solid #ff5e7a; border-radius: 14px; padding: 14px; font-weight: 700; margin-bottom: 14px; }
 
@@ -224,6 +240,13 @@
       <div class="swatches" id="swatches"></div>
       <div id="statsLine" style="margin-top:14px;font-weight:800;font-size:15px"></div>
       <div id="saveStatus" style="margin-top:4px;font-size:13px;font-weight:700;color:#9fc2ff"></div>
+      <label style="margin-top:14px">GRAPHICS — MATCHES YOUR PHONE</label>
+      <div class="qRow" id="qualityRow">
+        <button class="qbtn" data-q="auto">Auto</button>
+        <button class="qbtn" data-q="smooth">Smooth</button>
+        <button class="qbtn" data-q="sharp">Sharp</button>
+      </div>
+      <div id="perfLine"></div>
     </div>
 
     <div class="panel">
@@ -239,13 +262,18 @@
       <div id="status"></div>
     </div>
 
+    <div class="panel" id="installPanel">
+      <button class="bigBtn lobbyBtn" id="installBtn" style="margin-top:0">📲 INSTALL APP</button>
+      <div id="installHelp"></div>
+    </div>
+
     <div class="panel howto">
       <b>How to battle:</b> move around your 3×3 panels to dodge. <b>BUSTER</b> shoots down your row.
       Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
       Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
       First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
     </div>
-    <footer>Build 2 · Net Navi Battle</footer>
+    <footer>Build 3 · Net Navi Battle · <span id="perfFoot"></span></footer>
   </div>
 </div>
 
@@ -257,7 +285,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 2
+   Net Navi Battle — Build 3
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -791,10 +819,79 @@ function sendInput(action, arg) {
   else applyInput(0, action, arg);
 }
 
+/* ---------------- Hardware-adaptive graphics ----------------
+   Uses the phone it is on: GPU rendering at a pixel ratio matched to the
+   screen, with an FPS monitor that steps quality down on weaker phones
+   and up on stronger ones. Hints (cores/memory/data-saver/battery) only
+   set the starting point; measured FPS decides. Gameplay timing and
+   network sync are untouched. Quality choice is localStorage-only, so
+   the Firebase profile/rules stay exactly as they are. */
+const QUALITY_KEY = "netNaviQuality";
+let qualityMode = "auto";
+try { const q = localStorage.getItem(QUALITY_KEY); if (["auto","smooth","sharp"].includes(q)) qualityMode = q; } catch(e) {}
+const hwCores = navigator.hardwareConcurrency || 4;
+const hwMem = navigator.deviceMemory || 4;               // GB, capped by browser
+const hwDpr = window.devicePixelRatio || 1;
+const reducedMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const dataSaver = !!(navigator.connection && navigator.connection.saveData);
+let batterySaver = false;
+const QUALITY_TIERS = [
+  { name: "Eco",      pr: 1,                              particles: 0.35, effects: false },
+  { name: "Balanced", pr: Math.min(hwDpr, 1.5),           particles: 0.65, effects: true },
+  { name: "High",     pr: Math.min(hwDpr, 2),             particles: 1,    effects: true },
+  { name: "Ultra",    pr: Math.min(hwDpr, 2.5),           particles: 1.35, effects: true }
+];
+function startingTier() {
+  if (dataSaver || reducedMotion) return 1;
+  if (hwCores <= 4 || hwMem <= 2) return 1;
+  if (hwCores >= 8 && hwMem >= 4) return 2;
+  return 1;
+}
+let qualityTier = startingTier();
+let particleScale = 1, effectsOn = true, measuredFps = 0, refreshHz = 60;
+function maxTier() { return batterySaver || dataSaver ? 1 : QUALITY_TIERS.length - 1; }
+function applyQuality() {
+  if (qualityMode === "smooth") qualityTier = Math.min(1, qualityTier);
+  if (qualityMode === "sharp") qualityTier = QUALITY_TIERS.length - 1;
+  qualityTier = clamp(qualityTier, 0, qualityMode === "sharp" ? QUALITY_TIERS.length - 1 : maxTier());
+  const tier = QUALITY_TIERS[qualityTier];
+  particleScale = tier.particles * (reducedMotion ? 0.5 : 1);
+  effectsOn = tier.effects && !reducedMotion;
+  if (typeof renderer !== "undefined") {
+    renderer.setPixelRatio(tier.pr);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+  if (typeof glowLight !== "undefined") glowLight.visible = effectsOn;
+  if (typeof starField !== "undefined") starField.visible = effectsOn;
+  if (typeof floatCubes !== "undefined") for (const c of floatCubes) c.visible = effectsOn;
+  updatePerfUI();
+}
+function updatePerfUI() {
+  const tier = QUALITY_TIERS[qualityTier];
+  const modeName = qualityMode[0].toUpperCase() + qualityMode.slice(1);
+  const fpsTxt = measuredFps ? " · " + Math.round(measuredFps) + " FPS" : "";
+  const line = modeName + " · " + tier.name + " · " + tier.pr.toFixed(2).replace(/0$/, "") + "× pixels" + fpsTxt;
+  const pl = $("perfLine"), pf = $("perfFoot");
+  if (pl) pl.textContent = "⚙ " + line + " (" + hwCores + " cores" + (batterySaver ? ", battery saver" : "") + (dataSaver ? ", data saver" : "") + ")";
+  if (pf) pf.textContent = line;
+  document.querySelectorAll(".qbtn").forEach(b => b.classList.toggle("sel", b.dataset.q === qualityMode));
+}
+if (navigator.getBattery) navigator.getBattery().then(batt => {
+  const check = () => {
+    const saver = !batt.charging && batt.level <= 0.2;
+    if (saver !== batterySaver) { batterySaver = saver; if (qualityMode === "auto") applyQuality(); else updatePerfUI(); }
+  };
+  batt.addEventListener("levelchange", check); batt.addEventListener("chargingchange", check); check();
+}).catch(() => {});
+
 /* ---------------- Three.js scene ---------------- */
 const canvas = $("gameCanvas");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: qualityMode !== "smooth" && hwCores > 4 && !dataSaver,
+  powerPreference: "high-performance",
+  stencil: false, depth: true, failIfMajorPerformanceCaveat: false
+});
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x070b24);
 scene.fog = new THREE.Fog(0x070b24, 18, 42);
@@ -859,6 +956,7 @@ let starField; const floatCubes = [];
     scene.add(m); floatCubes.push(m);
   }
 }
+applyQuality();   // now renderer + effects objects all exist
 
 /* ---------------- Navi models (primitives only) ---------------- */
 let navis = [null, null];
@@ -956,6 +1054,10 @@ function view(p) {
 const particles = [], floaters = [];
 const particleGeo = new THREE.BoxGeometry(0.09, 0.09, 0.09);
 function burst(x, y, z, color, n, speed, life, up) {
+  n = Math.max(1, Math.round(n * particleScale));
+  while (particles.length + n > 240 && particles.length) {
+    const old = particles.shift(); scene.remove(old.m); old.m.material.dispose();
+  }
   for (let i = 0; i < n; i++) {
     const m = new THREE.Mesh(particleGeo, new THREE.MeshBasicMaterial({ color, transparent: true }));
     m.position.set(x, y, z);
@@ -1181,11 +1283,28 @@ function animateNavi(navi, v, slot, t, dt) {
     navi.group.position.y = Math.max(-0.25, navi.group.position.y - dt * 0.25);
   } else navi.group.rotation.x *= Math.max(0, 1 - dt * 8);
 }
-let lastFrame = now();
+let lastFrame = now(), fpsFrames = 0, fpsWindowStart = now(), fpsGoodWindows = 0, frameMsEma = 16.7;
+document.addEventListener("visibilitychange", () => { lastFrame = now(); fpsWindowStart = now(); fpsFrames = 0; });
 function animate() {
   requestAnimationFrame(animate);
-  const tMs = now(), dt = clamp((tMs - lastFrame) / 1000, 0.001, 0.05);
+  if (document.hidden) { lastFrame = now(); return; }   // paused: no rendering while hidden
+  const tMs = now(), rawDtMs = tMs - lastFrame, dt = clamp(rawDtMs / 1000, 0.001, 0.05);
   lastFrame = tMs;
+  // FPS monitor: step quality to match this phone's real speed
+  if (rawDtMs > 0 && rawDtMs < 250) frameMsEma = frameMsEma * 0.92 + rawDtMs * 0.08;
+  fpsFrames++;
+  if (tMs - fpsWindowStart >= 2000) {
+    measuredFps = fpsFrames * 1000 / (tMs - fpsWindowStart);
+    refreshHz = frameMsEma < 10 ? 120 : frameMsEma < 13 ? 90 : 60;
+    fpsFrames = 0; fpsWindowStart = tMs;
+    if (qualityMode === "auto" && state && state.phase === "fight") {
+      if (measuredFps < 45 && qualityTier > 0) { qualityTier--; fpsGoodWindows = 0; applyQuality(); }
+      else if (measuredFps > Math.min(57, refreshHz - 3) && qualityTier < maxTier()) {
+        if (++fpsGoodWindows >= 2) { qualityTier++; fpsGoodWindows = 0; applyQuality(); }
+      } else fpsGoodWindows = 0;
+    }
+    updatePerfUI();
+  }
   const t = tMs / 1000;
 
   if (mode === "host" || mode === "practice") { tickEngine(dt); tickCpu(); }
@@ -1233,7 +1352,7 @@ function animate() {
   let camX = Math.sin(t * 0.35) * 0.55, camY = portrait ? 11.2 : 7.8, camZ = portrait ? 11.8 : 9.4;
   if (state && state.phase === "countdown") { camZ -= 1.6; camY -= 1.1; }
   if (state && state.phase === "over") camX = Math.sin(t * 0.55) * 2.6;
-  shake = Math.max(0, shake - dt * 1.7);
+  shake = reducedMotion ? 0 : Math.max(0, shake - dt * 1.7);
   camera.position.set(
     camX + (Math.random() - .5) * shake,
     camY + Math.sin(t * 0.9) * 0.14 + (Math.random() - .5) * shake,
@@ -1368,6 +1487,48 @@ $("practiceBtn").addEventListener("click", () => { saveProfile(); startPractice(
 $("joinCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
 $("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") { saveProfile(); joinRoom(); } });
 window.addEventListener("beforeunload", teardownPeer);
+
+/* ---------------- Graphics setting + installable app ---------------- */
+document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () => {
+  ensureAudio(); sfx.click(); buzz(12);
+  qualityMode = b.dataset.q;
+  try { localStorage.setItem(QUALITY_KEY, qualityMode); } catch(e) {}
+  if (qualityMode === "auto") qualityTier = startingTier();
+  applyQuality();
+}));
+let deferredInstall = null;
+const isStandalone = () =>
+  (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+function updateInstallUI() {
+  const panel = $("installPanel"); if (!panel) return;
+  panel.style.display = isStandalone() ? "none" : "block";
+  const help = $("installHelp");
+  if (deferredInstall) help.style.display = "none";
+}
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); deferredInstall = e; updateInstallUI();
+});
+window.addEventListener("appinstalled", () => { deferredInstall = null; updateInstallUI(); setStatus("Installed ⚡ Open NetNavi from your home screen."); });
+$("installBtn").addEventListener("click", async () => {
+  ensureAudio(); sfx.click(); buzz(12);
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch(e) {}
+    deferredInstall = null; updateInstallUI(); return;
+  }
+  const help = $("installHelp");
+  help.innerHTML = isIOS
+    ? "<b>On iPhone/iPad:</b> tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>, then <b>Add</b>."
+    : "<b>On Android:</b> tap Chrome's <b>⋮ menu</b>, then <b>Install app</b> (or <b>Add to Home screen</b>), then confirm. If you don't see it, reload the page once and try again.";
+  help.style.display = help.style.display === "block" ? "none" : "block";
+});
+updateInstallUI();
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
 
 loadLocalSave();
 applyProfileToLobby();
