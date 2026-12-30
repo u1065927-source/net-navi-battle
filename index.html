@@ -160,8 +160,6 @@
     box-shadow: 0 0 14px rgba(46,197,255,.55); }
   .qbtn:active { transform: scale(.96); }
   #perfLine { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #8fb4e8; }
-  #installBtn { background: linear-gradient(180deg,#e08a1e,#a85d08); }
-  #installHelp { display: none; margin-top: 10px; font-size: 13.5px; line-height: 1.55; color: #c6d7fa; }
   footer { text-align: center; color: #7288bb; font-size: 12px; font-weight: 700; padding: 4px 0 2px; }
   #fatal { display: none; background: #5c1224; border: 2px solid #ff5e7a; border-radius: 14px; padding: 14px; font-weight: 700; margin-bottom: 14px; }
 
@@ -262,18 +260,13 @@
       <div id="status"></div>
     </div>
 
-    <div class="panel" id="installPanel">
-      <button class="bigBtn lobbyBtn" id="installBtn" style="margin-top:0">📲 INSTALL APP</button>
-      <div id="installHelp"></div>
-    </div>
-
     <div class="panel howto">
       <b>How to battle:</b> move around your 3×3 panels to dodge. <b>BUSTER</b> shoots down your row.
       Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
       Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
       First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
     </div>
-    <footer>Build 3 · Net Navi Battle · <span id="perfFoot"></span></footer>
+    <footer>Build 4 · Net Navi Battle · <span id="perfFoot"></span></footer>
   </div>
 </div>
 
@@ -285,7 +278,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 3
+   Net Navi Battle — Build 4
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1488,7 +1481,7 @@ $("joinCode").addEventListener("input", e => { e.target.value = e.target.value.t
 $("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") { saveProfile(); joinRoom(); } });
 window.addEventListener("beforeunload", teardownPeer);
 
-/* ---------------- Graphics setting + installable app ---------------- */
+/* ---------------- Graphics setting + service worker (install via browser menu) ---------------- */
 document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () => {
   ensureAudio(); sfx.click(); buzz(12);
   qualityMode = b.dataset.q;
@@ -1496,34 +1489,6 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
   if (qualityMode === "auto") qualityTier = startingTier();
   applyQuality();
 }));
-let deferredInstall = null;
-const isStandalone = () =>
-  (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-function updateInstallUI() {
-  const panel = $("installPanel"); if (!panel) return;
-  panel.style.display = isStandalone() ? "none" : "block";
-  const help = $("installHelp");
-  if (deferredInstall) help.style.display = "none";
-}
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault(); deferredInstall = e; updateInstallUI();
-});
-window.addEventListener("appinstalled", () => { deferredInstall = null; updateInstallUI(); setStatus("Installed ⚡ Open NetNavi from your home screen."); });
-$("installBtn").addEventListener("click", async () => {
-  ensureAudio(); sfx.click(); buzz(12);
-  if (deferredInstall) {
-    deferredInstall.prompt();
-    try { await deferredInstall.userChoice; } catch(e) {}
-    deferredInstall = null; updateInstallUI(); return;
-  }
-  const help = $("installHelp");
-  help.innerHTML = isIOS
-    ? "<b>On iPhone/iPad:</b> tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>, then <b>Add</b>."
-    : "<b>On Android:</b> tap Chrome's <b>⋮ menu</b>, then <b>Install app</b> (or <b>Add to Home screen</b>), then confirm. If you don't see it, reload the page once and try again.";
-  help.style.display = help.style.display === "block" ? "none" : "block";
-});
-updateInstallUI();
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});

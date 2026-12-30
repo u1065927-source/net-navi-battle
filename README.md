@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 3
+# Net Navi Battle — Build 4
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -79,13 +79,12 @@ The game runs on the hardware each phone actually has:
   so Firebase saves/rules are untouched. The lobby and footer show the
   current tier and FPS.
 
-## Install as an app (Build 3)
+## Install as an app
 
-It's a PWA: open the Pages link, tap **📲 INSTALL APP** in the lobby
-(Android Chrome shows the real install prompt; the button explains the
-menu route if the prompt isn't available, and the iOS Share → Add to Home
-Screen route on iPhone/iPad). Installed, it opens full-screen from its own
-icon and the install panel hides itself.
+There is deliberately no install button in the game. Install it from the
+browser: Android Chrome ⋮ menu → Install app (or Add to Home screen);
+iPhone/iPad Safari Share → Add to Home Screen. Installed, it opens
+full-screen from its own icon.
 
 The service worker caches only the app shell (page, manifest, icons) so it
 opens fast and the lobby/Practice shell works offline; the page itself is
