@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070b24">
+<title>Net Navi Battle</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden; position: fixed; inset: 0;
+    background: #070b24; color: #eef4ff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 0;
+    display: none; pointer-events: none;
+  }
+  .hpRow { display: flex; gap: 10px; align-items: flex-start; }
+  .hpBox { flex: 1; min-width: 0; }
+  .hpBox.right { text-align: right; }
+  .hpName { font-weight: 800; font-size: 15px; text-shadow: 0 2px 6px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hpBarOuter {
+    height: 18px; border: 2px solid rgba(255,255,255,.75); border-radius: 6px;
+    background: rgba(0,0,0,.55); overflow: hidden; margin-top: 3px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.6);
+  }
+  .hpBar { height: 100%; width: 100%; background: linear-gradient(90deg,#37e08b,#b6ff5e); transition: width .18s ease; }
+  .hpBox.right .hpBar { margin-left: auto; background: linear-gradient(270deg,#ff5e7a,#ffb35e); }
+  .hpNum { font-size: 13px; font-weight: 700; text-shadow: 0 2px 6px #000; margin-top: 2px; }
+  #connPill {
+    align-self: center; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    background: rgba(10,16,48,.75); border: 1px solid rgba(140,190,255,.6); white-space: nowrap;
+  }
+  #gaugeRow { display: flex; align-items: center; gap: 8px; margin-top: 7px; pointer-events: auto; }
+  #gaugeLabel { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-shadow: 0 2px 6px #000; }
+  #gaugeOuter { flex: 1; height: 12px; border: 2px solid rgba(255,255,255,.6); border-radius: 6px; background: rgba(0,0,0,.55); overflow: hidden; }
+  #gaugeBar { height: 100%; width: 0%; background: linear-gradient(90deg,#2ec5ff,#c05eff); }
+  #gaugeOuter.full { border-color: #ffe95e; box-shadow: 0 0 12px #ffe95e; }
+  #redrawBtn {
+    pointer-events: auto; border: 2px solid rgba(255,255,255,.6); background: rgba(20,30,80,.85);
+    color: #fff; font-weight: 800; font-size: 13px; border-radius: 8px; padding: 6px 12px; min-height: 36px;
+  }
+  #redrawBtn.ready { background: #b8860b; border-color: #ffe95e; animation: pulse .7s infinite alternate; }
+  #redrawBtn:disabled { opacity: .45; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.07); } }
+
+  /* ---------- Chips ---------- */
+  #chips {
+    position: absolute; left: 50%; transform: translateX(-50%); z-index: 6;
+    bottom: calc(168px + env(safe-area-inset-bottom));
+    display: none; gap: 8px;
+  }
+  .chip {
+    width: 86px; min-height: 62px; border-radius: 12px; border: 2px solid rgba(255,255,255,.75);
+    color: #fff; font-weight: 800; font-size: 14px; line-height: 1.15; padding: 6px 4px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.55); cursor: pointer;
+  }
+  .chip small { display: block; font-size: 11px; font-weight: 700; opacity: .92; }
+  .chip .icon { display: block; font-size: 20px; }
+  .chip:active, .chip.pressed { transform: scale(.93); filter: brightness(1.5); }
+  .chip.empty { background: rgba(30,36,70,.6) !important; border-style: dashed; opacity: .45; }
+
+  /* ---------- Touch controls ---------- */
+  #controls { position: absolute; inset: auto 0 0 0; z-index: 6; display: none; pointer-events: none;
+    padding: 0 12px calc(10px + env(safe-area-inset-bottom)); }
+  .ctlRow { display: flex; justify-content: space-between; align-items: flex-end; }
+  #dpad { position: relative; width: 148px; height: 148px; pointer-events: auto; flex: none; }
+  .dbtn, .abtn {
+    position: absolute; border: 2px solid rgba(255,255,255,.65); color: #fff; font-weight: 900;
+    background: rgba(18,28,78,.72); backdrop-filter: blur(3px); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  .dbtn { width: 50px; height: 50px; border-radius: 14px; font-size: 22px; }
+  #btnUp { left: 49px; top: 0; } #btnDown { left: 49px; bottom: 0; }
+  #btnLeft { left: 0; top: 49px; } #btnRight { right: 0; top: 49px; }
+  #actions { position: relative; width: 168px; height: 148px; pointer-events: auto; flex: none; }
+  .abtn { border-radius: 50%; font-size: 13px; line-height: 1.1; }
+  #btnBuster { width: 84px; height: 84px; right: 0; bottom: 8px; background: rgba(190,40,70,.78); font-size: 15px; }
+  #btnCharge { width: 68px; height: 68px; right: 78px; bottom: 74px; background: rgba(190,120,10,.8); }
+  #btnShield { width: 68px; height: 68px; right: 88px; bottom: 0; background: rgba(20,110,190,.8); }
+  .dbtn:active, .abtn:active, .dbtn.pressed, .abtn.pressed { filter: brightness(1.7); transform: scale(.92); }
+  #btnCharge.charging { box-shadow: 0 0 22px #ffd23e; border-color: #ffd23e; }
+
+  #topBtns { position: absolute; z-index: 7; right: 10px; top: calc(86px + env(safe-area-inset-top)); display: none; gap: 8px; }
+  .smallBtn {
+    border: 2px solid rgba(255,255,255,.55); background: rgba(10,16,48,.75); color: #fff;
+    border-radius: 10px; min-width: 44px; min-height: 44px; font-size: 17px; font-weight: 800; cursor: pointer; padding: 4px 10px;
+  }
+  .smallBtn:active { filter: brightness(1.6); }
+
+  /* ---------- Centre banner / overlays ---------- */
+  #banner {
+    position: absolute; inset: 0; z-index: 8; display: none; align-items: center; justify-content: center;
+    flex-direction: column; gap: 14px; text-align: center; pointer-events: none; padding: 20px;
+  }
+  #bannerText { font-size: clamp(38px, 11vw, 76px); font-weight: 1000; letter-spacing: .02em;
+    text-shadow: 0 0 24px #2ec5ff, 0 4px 0 #123, 0 6px 22px #000; }
+  #bannerSub { font-size: 17px; font-weight: 700; text-shadow: 0 2px 10px #000; }
+  #banner .row { display: flex; gap: 10px; pointer-events: auto; flex-wrap: wrap; justify-content: center; }
+  .bigBtn {
+    border: 2px solid #fff; border-radius: 14px; padding: 14px 22px; font-size: 17px; font-weight: 900;
+    color: #fff; background: linear-gradient(180deg,#1e9e5a,#11703c); cursor: pointer; min-height: 54px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.55);
+  }
+  .bigBtn.alt { background: linear-gradient(180deg,#33509e,#1c2f66); }
+  .bigBtn:active { transform: scale(.95); filter: brightness(1.4); }
+
+  /* ---------- Lobby ---------- */
+  #lobby {
+    position: absolute; inset: 0; z-index: 10; overflow-y: auto; touch-action: pan-y;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+    background: radial-gradient(ellipse at 50% -10%, #24368f 0%, #0b1240 45%, #05081f 100%);
+  }
+  .card { width: 100%; max-width: 440px; text-align: center; }
+  h1 { margin: 6px 0 2px; font-size: clamp(30px, 9vw, 44px); font-weight: 1000; letter-spacing: .01em;
+    background: linear-gradient(90deg,#5ee7ff,#c05eff,#ff5e9e); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 10px rgba(46,197,255,.45)); }
+  .tagline { margin: 0 0 16px; color: #b9cdf5; font-weight: 600; font-size: 14px; }
+  .panel { background: rgba(16,24,68,.82); border: 1px solid rgba(130,180,255,.4); border-radius: 18px;
+    padding: 16px; margin-bottom: 14px; box-shadow: 0 10px 34px rgba(0,0,0,.5); text-align: left; }
+  label { display: block; font-size: 12px; font-weight: 800; letter-spacing: .07em; color: #9fc2ff; margin: 0 0 6px; }
+  input[type="text"] {
+    width: 100%; min-height: 52px; border-radius: 12px; border: 2px solid rgba(140,190,255,.55);
+    background: #0a1030; color: #fff; font-size: 18px; font-weight: 700; padding: 10px 14px; outline: none;
+  }
+  input[type="text"]:focus { border-color: #5ee7ff; box-shadow: 0 0 0 3px rgba(94,231,255,.3); }
+  #joinCode { text-transform: uppercase; letter-spacing: .35em; text-align: center; font-size: 24px; }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .swatch { width: 48px; height: 48px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); cursor: pointer; padding: 0; }
+  .swatch.sel { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35), 0 0 18px currentColor; transform: scale(1.12); }
+  .lobbyBtn { width: 100%; margin-top: 12px; }
+  .lobbyBtn.create { background: linear-gradient(180deg,#1e9e5a,#11703c); }
+  .lobbyBtn.join { background: linear-gradient(180deg,#b03a8c,#7c2260); }
+  .lobbyBtn.practice { background: linear-gradient(180deg,#33509e,#1c2f66); }
+  .lobbyBtn:disabled { opacity: .45; }
+  #roomCodeBox { display: none; text-align: center; margin-top: 12px; }
+  #roomCode { font-size: 44px; font-weight: 1000; letter-spacing: .22em; color: #ffe95e; text-shadow: 0 0 20px rgba(255,217,62,.6); }
+  #status { min-height: 22px; margin-top: 12px; font-weight: 700; font-size: 15px; color: #cfe2ff; text-align: center; }
+  #status.err { color: #ff8fa5; }
+  .howto { font-size: 13.5px; line-height: 1.55; color: #c6d7fa; }
+  .howto b { color: #fff; }
+  footer { text-align: center; color: #7288bb; font-size: 12px; font-weight: 700; padding: 4px 0 2px; }
+  #fatal { display: none; background: #5c1224; border: 2px solid #ff5e7a; border-radius: 14px; padding: 14px; font-weight: 700; margin-bottom: 14px; }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    #chips { bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .chip { width: 74px; min-height: 52px; font-size: 12px; }
+    .chip .icon { font-size: 16px; }
+    #dpad { width: 126px; height: 126px; } .dbtn { width: 44px; height: 44px; }
+    #btnUp { left: 41px; } #btnDown { left: 41px; } #btnLeft { top: 41px; } #btnRight { top: 41px; }
+    #actions { width: 150px; height: 126px; }
+    #btnBuster { width: 74px; height: 74px; } #btnCharge { right: 68px; bottom: 62px; width: 60px; height: 60px; }
+    #btnShield { right: 78px; width: 60px; height: 60px; }
+    #topBtns { top: calc(76px + env(safe-area-inset-top)); }
+  }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hpRow">
+    <div class="hpBox"><div class="hpName" id="name0">Player 1</div>
+      <div class="hpBarOuter"><div class="hpBar" id="hpBar0"></div></div><div class="hpNum" id="hpNum0">500</div></div>
+    <div id="connPill">…</div>
+    <div class="hpBox right"><div class="hpName" id="name1">Player 2</div>
+      <div class="hpBarOuter"><div class="hpBar" id="hpBar1"></div></div><div class="hpNum" id="hpNum1">500</div></div>
+  </div>
+  <div id="gaugeRow">
+    <div id="gaugeLabel">CUSTOM</div>
+    <div id="gaugeOuter"><div id="gaugeBar"></div></div>
+    <button id="redrawBtn" disabled>↻ New chips</button>
+  </div>
+</div>
+
+<div id="chips"></div>
+
+<div id="topBtns">
+  <button class="smallBtn" id="muteBtn" aria-label="Mute">🔊</button>
+  <button class="smallBtn" id="leaveBtn" aria-label="Leave battle">✕</button>
+</div>
+
+<div id="controls">
+  <div class="ctlRow">
+    <div id="dpad">
+      <button class="dbtn" id="btnUp" aria-label="Move up">▲</button>
+      <button class="dbtn" id="btnLeft" aria-label="Move left">◀</button>
+      <button class="dbtn" id="btnRight" aria-label="Move right">▶</button>
+      <button class="dbtn" id="btnDown" aria-label="Move down">▼</button>
+    </div>
+    <div id="actions">
+      <button class="abtn" id="btnCharge">HOLD<br>CHARGE</button>
+      <button class="abtn" id="btnShield">SHIELD</button>
+      <button class="abtn" id="btnBuster">BUSTER</button>
+    </div>
+  </div>
+</div>
+
+<div id="banner">
+  <div id="bannerText"></div>
+  <div id="bannerSub"></div>
+  <div class="row" id="bannerBtns"></div>
+</div>
+
+<!-- Lobby -->
+<div id="lobby">
+  <div class="card">
+    <h1>⚡ NET NAVI BATTLE ⚡</h1>
+    <p class="tagline">Jack in. Battle your brother, phone to phone.</p>
+    <div id="fatal"></div>
+
+    <div class="panel">
+      <label for="playerName">YOUR NAME</label>
+      <input type="text" id="playerName" maxlength="14" placeholder="Anthony" autocomplete="off">
+      <label style="margin-top:14px">NAVI COLOUR</label>
+      <div class="swatches" id="swatches"></div>
+      <div id="statsLine" style="margin-top:14px;font-weight:800;font-size:15px"></div>
+      <div id="saveStatus" style="margin-top:4px;font-size:13px;font-weight:700;color:#9fc2ff"></div>
+    </div>
+
+    <div class="panel">
+      <button class="bigBtn lobbyBtn create" id="createBtn">▶ CREATE ROOM</button>
+      <div id="roomCodeBox">
+        <div style="font-size:12px;font-weight:800;letter-spacing:.08em;color:#9fc2ff">GIVE YOUR BROTHER THIS CODE</div>
+        <div id="roomCode">------</div>
+      </div>
+      <label for="joinCode" style="margin-top:16px">OR JOIN WITH A CODE</label>
+      <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
+      <button class="bigBtn lobbyBtn join" id="joinBtn">▶ JOIN ROOM</button>
+      <button class="bigBtn lobbyBtn practice" id="practiceBtn">🤖 PRACTICE VS CPU</button>
+      <div id="status"></div>
+    </div>
+
+    <div class="panel howto">
+      <b>How to battle:</b> move around your 3×3 panels to dodge. <b>BUSTER</b> shoots down your row.
+      Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
+      Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
+      First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
+    </div>
+    <footer>Build 1 · Net Navi Battle</footer>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   Net Navi Battle — Build 1
+   Single-file online 3D battler. Host-authoritative over a PeerJS
+   WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
+   Original characters/assets only, built from Three.js primitives.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const now = () => performance.now();
+
+/* ---------------- CDN failure handling ---------------- */
+const hasThree = typeof THREE !== "undefined";
+const hasPeer  = typeof Peer  !== "undefined";
+if (!hasThree || !hasPeer) {
+  const f = $("fatal"); f.style.display = "block";
+  f.textContent = !hasThree
+    ? "⚠ The 3D engine (Three.js) failed to load. Check your connection and refresh the page."
+    : "⚠ The online connection library (PeerJS) failed to load. Online battles are unavailable — check your connection and refresh. Practice vs CPU still works.";
+  if (!hasThree) { $("createBtn").disabled = $("joinBtn").disabled = $("practiceBtn").disabled = true; }
+  else { $("createBtn").disabled = $("joinBtn").disabled = true; }
+}
+if (!hasThree) throw new Error("Three.js unavailable");
+
+/* ---------------- Constants ---------------- */
+const COLS = 6, ROWS = 3, PANEL = 1.55;
+const MAX_HP = 500;
+const MOVE_CD = 170, BUSTER_CD = 340, CHARGE_TIME = 1000, SHIELD_CD = 2600, SHIELD_TIME = 750;
+const GAUGE_TIME = 8000;
+const PEER_PREFIX = "netnavi-battle-v1-";
+const COLORS = [
+  { name:"Cyan",   hex:0x18b7ff, css:"#18b7ff" },
+  { name:"Red",    hex:0xff3b57, css:"#ff3b57" },
+  { name:"Green",  hex:0x2ee66b, css:"#2ee66b" },
+  { name:"Purple", hex:0xa64dff, css:"#a64dff" },
+  { name:"Gold",   hex:0xffb300, css:"#ffb300" },
+  { name:"Pink",   hex:0xff5ec4, css:"#ff5ec4" }
+];
+const CHIPS = {
+  cannon: { name:"Cannon", icon:"◎", desc:"50 dmg shot",  css:"linear-gradient(180deg,#e07b1f,#a34d08)" },
+  sword:  { name:"Sword",  icon:"⚔", desc:"60 dmg close", css:"linear-gradient(180deg,#3f7fe0,#1f4a9e)" },
+  bomb:   { name:"Bomb",   icon:"●", desc:"45 dmg 3×3",   css:"linear-gradient(180deg,#8c4de0,#55279e)" },
+  heal:   { name:"Heal",   icon:"+", desc:"Restore 70",   css:"linear-gradient(180deg,#1fae5f,#0f7038)" },
+  aegis:  { name:"Aegis",  icon:"⛨", desc:"Invincible 2.5s", css:"linear-gradient(180deg,#1597b8,#0b5f78)" }
+};
+const CHIP_KEYS = Object.keys(CHIPS);
+const panelToWorld = (c, r) => ({ x: (c - 2.5) * PANEL, z: (r - 1) * PANEL });
+
+/* ---------------- Sound (synth) + haptics ---------------- */
+let audioCtx = null, muted = false;
+function ensureAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function beep(freq, dur, type, vol, slideTo) {
+  if (muted || !audioCtx) return;
+  const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || "square"; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+  g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+}
+function noiseBurst(dur, vol) {
+  if (muted || !audioCtx) return;
+  const n = Math.floor(audioCtx.sampleRate * dur), buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+  const d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const g = audioCtx.createGain(); g.gain.value = vol || 0.16;
+  const f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+  src.connect(f).connect(g).connect(audioCtx.destination); src.start();
+}
+const sfx = {
+  click:  () => beep(700, .06, "square", .05),
+  shoot:  () => beep(920, .12, "square", .06, 240),
+  charged:() => { beep(300, .3, "sawtooth", .1, 1400); noiseBurst(.18, .08); },
+  hit:    () => { beep(180, .14, "sawtooth", .1, 70); noiseBurst(.1, .12); },
+  block:  () => beep(1200, .1, "triangle", .09, 800),
+  boom:   () => { noiseBurst(.45, .28); beep(90, .4, "sine", .2, 40); },
+  heal:   () => { beep(620, .14, "sine", .09); setTimeout(() => beep(930, .2, "sine", .09), 110); },
+  sword:  () => beep(1600, .16, "sawtooth", .07, 300),
+  chip:   () => { beep(880, .09, "square", .07); setTimeout(() => beep(1320, .12, "square", .07), 80); },
+  ko:     () => { noiseBurst(.7, .3); beep(400, .8, "sawtooth", .12, 50); },
+  count:  () => beep(520, .12, "square", .09),
+  go:     () => beep(1040, .3, "square", .11)
+};
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e) {} };
+
+/* ---------------- Saves: Firebase + localStorage mirror ----------------
+   PeerJS carries the battle; Firebase only saves profile/stats.
+   Node: netNaviBattle/players/<uid> and netNaviBattle/matches/<matchId>.
+   If Firebase is unreachable or rules deny the node, everything keeps
+   working on the localStorage mirror and the lobby says "Local only". */
+const FIREBASE_CONFIG = {"apiKey": "AIzaSyBgMz04BzFX4DERHsAGqKW0gcu9X3EvgfI", "authDomain": "kidchat-fc8ea.firebaseapp.com", "databaseURL": "https://kidchat-fc8ea-default-rtdb.europe-west1.firebasedatabase.app", "projectId": "kidchat-fc8ea", "storageBucket": "kidchat-fc8ea.firebasestorage.app", "messagingSenderId": "46220994377", "appId": "1:46220994377:web:5ac331bb8e108cbf5edc98"};
+let profile = { name:"", color:0, wins:0, losses:0, matches:0, xp:0, level:1,
+                muted:false, lastPlayed:0, lastMatchId:"" };
+let cloudState = "connecting";   // connecting | cloud | local
+let cloudUid = null, cloudDb = null, recordedForMatch = "";
+function loadLocalSave() {
+  try {
+    const raw = localStorage.getItem("netNaviSaveV1");
+    if (raw) profile = Object.assign(profile, JSON.parse(raw));
+    else {
+      const old = JSON.parse(localStorage.getItem("netNaviProfile") || "null");
+      if (old) { profile.name = old.name || ""; profile.color = old.color || 0; }
+    }
+  } catch(e) {}
+}
+function persistLocal() {
+  try { localStorage.setItem("netNaviSaveV1", JSON.stringify(profile)); } catch(e) {}
+}
+function updateSaveUI() {
+  const s = $("statsLine"), v = $("saveStatus");
+  if (s) s.textContent = "⭐ Lv " + profile.level + " · " + profile.wins + "W–" + profile.losses +
+    "L · " + profile.matches + " matches · " + profile.xp + " XP";
+  if (v) v.textContent =
+    cloudState === "cloud" ? "☁ Cloud saved" :
+    cloudState === "connecting" ? "☁ Connecting to cloud save…" :
+    "📱 Local only — cloud save unavailable (game still works)";
+}
+function applyProfileToLobby() {
+  if (profile.name) $("playerName").value = profile.name;
+  if (COLORS[profile.color]) {
+    selectedColor = profile.color;
+    $("swatches").querySelectorAll(".swatch").forEach((s, j) =>
+      s.classList.toggle("sel", j === profile.color));
+  }
+  muted = !!profile.muted;
+  $("muteBtn").textContent = muted ? "🔇" : "🔊";
+  updateSaveUI();
+}
+function saveCloud() {
+  persistLocal(); updateSaveUI();
+  if (!cloudDb || !cloudUid) return;
+  cloudDb.ref("netNaviBattle/players/" + cloudUid).set(Object.assign({}, profile, {
+    updatedAt: firebase.database.ServerValue.TIMESTAMP
+  })).then(() => { cloudState = "cloud"; updateSaveUI(); })
+    .catch(() => { cloudState = "local"; updateSaveUI(); });
+}
+function initFirebase() {
+  if (typeof firebase === "undefined") { cloudState = "local"; updateSaveUI(); return; }
+  const giveUp = setTimeout(() => {
+    if (cloudState === "connecting") { cloudState = "local"; updateSaveUI(); }
+  }, 9000);
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    cloudDb = firebase.database();
+    firebase.auth().signInAnonymously()
+      .then(cred => {
+        cloudUid = cred.user.uid;
+        return cloudDb.ref("netNaviBattle/players/" + cloudUid).once("value");
+      })
+      .then(snap => {
+        clearTimeout(giveUp);
+        const cloud = snap.val();
+        // Adopt cloud profile unless local clearly has more progress.
+        if (cloud && (cloud.matches || 0) >= profile.matches) {
+          profile = Object.assign(profile, cloud);
+          delete profile.updatedAt;
+          applyProfileToLobby();
+        }
+        cloudState = "cloud";
+        saveCloud();               // creates/refreshes own profile node
+      })
+      .catch(() => { clearTimeout(giveUp); cloudState = "local"; updateSaveUI(); });
+  } catch(e) { clearTimeout(giveUp); cloudState = "local"; updateSaveUI(); }
+}
+/* Once per online matchId: own stats only. Practice does not count. */
+function recordMatchResult(matchId, iWon) {
+  if (!matchId || profile.lastMatchId === matchId) return;
+  profile.lastMatchId = matchId;
+  profile.matches += 1;
+  if (iWon) { profile.wins += 1; profile.xp += 50; }
+  else { profile.losses += 1; profile.xp += 20; }
+  profile.level = Math.floor(profile.xp / 200) + 1;
+  profile.lastPlayed = Date.now();
+  saveCloud();
+}
+function writeMatchRecord() {
+  if (mode !== "host" || !cloudDb || !cloudUid || !state || !state.matchId) return;
+  const [a, b] = state.players;
+  cloudDb.ref("netNaviBattle/matches/" + state.matchId).set({
+    hostName: a.name, guestName: b.name,
+    winnerName: state.players[state.winner].name, winnerSlot: state.winner,
+    timestamp: firebase.database.ServerValue.TIMESTAMP,
+    durationSec: state.fightStartWall
+      ? Math.max(0, Math.round((Date.now() - state.fightStartWall) / 1000)) : 0
+  }).catch(() => { /* rules may not be merged yet; local stats still saved */ });
+}
+function maybeRecordResult() {
+  if (!state || state.phase !== "over" || mode === "practice" || !state.matchId) return;
+  if (recordedForMatch === state.matchId) return;
+  recordedForMatch = state.matchId;
+  recordMatchResult(state.matchId, state.winner === myIndex);
+  writeMatchRecord();
+}
+
+/* ---------------- Game state (host authoritative) ---------------- */
+let mode = null;            // 'host' | 'guest' | 'practice'
+let myIndex = 0;            // which player slot is "me" on this phone
+let peer = null, conn = null, roomCode = "";
+let state = null;           // authoritative on host; latest snapshot on guest
+let pendingEvents = [];     // host -> guest event queue
+let lastCountShown = -1;
+
+function randomHand() {
+  const hand = [];
+  for (let i = 0; i < 3; i++) hand.push(CHIP_KEYS[Math.floor(Math.random() * CHIP_KEYS.length)]);
+  return hand;
+}
+function makePlayer(name, colorIdx, slot) {
+  return {
+    name: (name || ("Player " + (slot + 1))).slice(0, 14),
+    color: colorIdx,
+    c: slot === 0 ? 1 : 4, r: 1,
+    hp: MAX_HP, hand: randomHand(), gauge: 0,
+    shieldUntil: 0, invulnUntil: 0, shieldReadyAt: 0,
+    moveReadyAt: 0, busterReadyAt: 0, chargeStart: 0,
+    hitAt: 0, attackAt: 0, moveAt: 0, dead: false
+  };
+}
+function genMatchId() {
+  return (roomCode || "practice").toLowerCase() + "-" + Date.now().toString(36) +
+    "-" + Math.random().toString(36).slice(2, 8);
+}
+function makeState(p0, p1) {
+  return {
+    phase: "countdown",            // countdown | fight | over
+    phaseAt: now(), count: 3, matchId: genMatchId(), fightStartWall: 0,
+    players: [p0, p1],
+    projectiles: [], bombs: [],
+    winner: -1, nextId: 1, startedAt: 0
+  };
+}
+function resetForRematch() {
+  const [a, b] = state.players;
+  state = makeState(makePlayer(a.name, a.color, 0), makePlayer(b.name, b.color, 1));
+  lastCountShown = -1;
+  emit({ k: "rematch" });
+}
+function emit(ev) { processEvent(ev); if (mode === "host") pendingEvents.push(ev); }
+
+/* Snapshot sent to guest (~20Hz). Times converted to relative flags. */
+function snapshot() {
+  const t = now();
+  return {
+    type: "state", phase: state.phase, count: state.count, winner: state.winner,
+    matchId: state.matchId,
+    players: state.players.map(p => ({
+      name: p.name, color: p.color, c: p.c, r: p.r, hp: p.hp,
+      hand: p.hand, gauge: p.gauge, dead: p.dead,
+      shield: t < p.shieldUntil || t < p.invulnUntil,
+      charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
+      hitAgo: t - p.hitAt, attackAgo: t - p.attackAt, moveAgo: t - p.moveAt
+    })),
+    projectiles: state.projectiles.map(p => ({ id: p.id, owner: p.owner, x: p.x, r: p.r, kind: p.kind })),
+    bombs: state.bombs.map(b => ({ id: b.id, owner: b.owner, c: b.c, r: b.r, fuse: clamp(1 - (b.explodeAt - t) / 900, 0, 1) })),
+    events: pendingEvents.splice(0)
+  };
+}
+
+/* ---------------- Host engine ---------------- */
+function applyInput(slot, action, arg) {
+  if (!state || state.phase !== "fight") return;
+  const p = state.players[slot], foe = state.players[1 - slot], t = now();
+  if (p.dead) return;
+  const dir = slot === 0 ? 1 : -1;
+  const minC = slot === 0 ? 0 : 3, maxC = slot === 0 ? 2 : 5;
+
+  if (action === "move") {
+    if (t < p.moveReadyAt) return;
+    const dc = arg === "left" ? -1 : arg === "right" ? 1 : 0;
+    const dr = arg === "up" ? -1 : arg === "down" ? 1 : 0;
+    const nc = clamp(p.c + dc, minC, maxC), nr = clamp(p.r + dr, 0, ROWS - 1);
+    if (nc === p.c && nr === p.r) return;
+    p.c = nc; p.r = nr; p.moveAt = t;
+    p.moveReadyAt = t + (p.chargeStart ? MOVE_CD * 1.8 : MOVE_CD);
+  }
+  else if (action === "buster") {
+    if (t < p.busterReadyAt || p.chargeStart) return;
+    p.busterReadyAt = t + BUSTER_CD; p.attackAt = t;
+    state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 7.5, dmg: 12, kind: "buster" });
+    emit({ k: "shoot", slot, c: p.c, r: p.r });
+  }
+  else if (action === "chargeStart") {
+    if (!p.chargeStart) p.chargeStart = t;
+  }
+  else if (action === "chargeRelease") {
+    if (!p.chargeStart) return;
+    const full = (t - p.chargeStart) >= CHARGE_TIME;
+    p.chargeStart = 0; p.attackAt = t;
+    if (full) {
+      state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 9, dmg: 45, kind: "charged" });
+      emit({ k: "charged", slot, c: p.c, r: p.r });
+    } else {
+      state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 7.5, dmg: 12, kind: "buster" });
+      emit({ k: "shoot", slot, c: p.c, r: p.r });
+    }
+  }
+  else if (action === "shield") {
+    if (t < p.shieldReadyAt) return;
+    p.shieldUntil = t + SHIELD_TIME; p.shieldReadyAt = t + SHIELD_CD;
+    emit({ k: "shield", slot, c: p.c, r: p.r });
+  }
+  else if (action === "redraw") {
+    if (p.gauge < 1) return;
+    p.gauge = 0; p.hand = randomHand();
+    emit({ k: "redraw", slot, c: p.c, r: p.r });
+  }
+  else if (action === "chip") {
+    const idx = arg | 0, key = p.hand[idx];
+    if (!key) return;
+    p.hand[idx] = null; p.attackAt = t;
+    emit({ k: "chip", slot, c: p.c, r: p.r, chip: key });
+    if (key === "cannon") {
+      state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 11, dmg: 50, kind: "cannon" });
+    } else if (key === "sword") {
+      emit({ k: "sword", slot, c: p.c, r: p.r });
+      if (foe.r === p.r && Math.abs(foe.c - p.c) <= 2) damage(1 - slot, 60, foe.c, foe.r);
+    } else if (key === "bomb") {
+      state.bombs.push({ id: state.nextId++, owner: slot, c: foe.c, r: foe.r, explodeAt: t + 900 });
+    } else if (key === "heal") {
+      p.hp = Math.min(MAX_HP, p.hp + 70);
+      emit({ k: "heal", slot, c: p.c, r: p.r, dmg: 70 });
+    } else if (key === "aegis") {
+      p.invulnUntil = t + 2500;
+    }
+  }
+}
+function damage(slot, dmg, c, r) {
+  const p = state.players[slot], t = now();
+  if (p.dead || state.phase !== "fight") return;
+  if (t < p.shieldUntil || t < p.invulnUntil) { emit({ k: "block", slot, c, r }); return; }
+  p.hp = Math.max(0, p.hp - dmg); p.hitAt = t; p.chargeStart = 0;
+  emit({ k: "hit", slot, c, r, dmg });
+  if (p.hp <= 0) {
+    p.dead = true; state.phase = "over"; state.winner = 1 - slot;
+    emit({ k: "ko", slot, c, r });
+  }
+}
+function tickEngine(dt) {
+  if (!state) return;
+  const t = now();
+  if (state.phase === "countdown") {
+    if (t - state.phaseAt >= 2400) {
+      state.phase = "fight"; state.startedAt = t; state.fightStartWall = Date.now(); emit({ k: "go" });
+      return;
+    }
+    state.count = clamp(3 - Math.floor((t - state.phaseAt) / 800), 1, 3);
+    if (state.count !== lastCountShown) {
+      lastCountShown = state.count;
+      emit({ k: "count" });
+    }
+    return;
+  }
+  if (state.phase !== "fight") return;
+
+  for (const p of state.players) p.gauge = clamp(p.gauge + dt * 1000 / GAUGE_TIME, 0, 1);
+
+  // Projectiles
+  state.projectiles = state.projectiles.filter(pr => {
+    pr.x += pr.dir * pr.speed * dt;
+    const foe = state.players[1 - pr.owner];
+    if (!foe.dead && foe.r === pr.r && Math.abs(pr.x - foe.c) < 0.38) {
+      damage(1 - pr.owner, pr.dmg, foe.c, foe.r);
+      return false;
+    }
+    return pr.x > -0.7 && pr.x < COLS - 0.3;
+  });
+  // Bombs
+  state.bombs = state.bombs.filter(b => {
+    if (t < b.explodeAt) return true;
+    emit({ k: "explode", slot: b.owner, c: b.c, r: b.r });
+    const foe = state.players[1 - b.owner];
+    if (Math.abs(foe.c - b.c) <= 1 && Math.abs(foe.r - b.r) <= 1) damage(1 - b.owner, 45, foe.c, foe.r);
+    return false;
+  });
+}
+
+/* Practice CPU: drives slot 1 through the same input path as a guest. */
+let cpuNextThink = 0;
+function tickCpu() {
+  if (mode !== "practice" || !state || state.phase !== "fight") return;
+  const t = now(); if (t < cpuNextThink) return;
+  cpuNextThink = t + 260 + Math.random() * 320;
+  const me = state.players[1], foe = state.players[0];
+  const roll = Math.random();
+  if (me.gauge >= 1 && me.hand.every(h => !h)) return applyInput(1, "redraw");
+  if (roll < 0.42) { // move: align row sometimes, else dodge
+    if (me.r !== foe.r && Math.random() < 0.65) applyInput(1, "move", foe.r > me.r ? "down" : "up");
+    else applyInput(1, "move", ["up","down","left","right"][Math.floor(Math.random() * 4)]);
+  } else if (roll < 0.68) applyInput(1, "buster");
+  else if (roll < 0.78) {
+    const idx = me.hand.findIndex(h => h);
+    if (idx >= 0) applyInput(1, "chip", idx); else applyInput(1, "buster");
+  } else if (roll < 0.86) applyInput(1, "shield");
+  else if (roll < 0.93) { applyInput(1, "chargeStart"); setTimeout(() => applyInput(1, "chargeRelease"), CHARGE_TIME + 60); }
+  else applyInput(1, "move", ["up","down"][Math.floor(Math.random() * 2)]);
+}
+
+/* ---------------- Networking (PeerJS) ---------------- */
+function setStatus(msg, isErr) {
+  const s = $("status"); s.textContent = msg || ""; s.className = isErr ? "err" : "";
+}
+function setConnPill(txt) { $("connPill").textContent = txt; }
+function myProfile() {
+  return { name: ($("playerName").value.trim() || "Anthony"), color: selectedColor };
+}
+function genCode() {
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let code = ""; for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+function teardownPeer() {
+  try { conn && conn.close(); } catch(e) {}
+  try { peer && peer.destroy(); } catch(e) {}
+  conn = null; peer = null;
+}
+function createRoom() {
+  ensureAudio(); sfx.click();
+  teardownPeer();
+  roomCode = genCode();
+  mode = "host"; myIndex = 0;
+  setStatus("Creating room…");
+  $("createBtn").disabled = $("joinBtn").disabled = true;
+  peer = new Peer(PEER_PREFIX + roomCode.toLowerCase(), { debug: 0 });
+  peer.on("open", () => {
+    $("roomCode").textContent = roomCode;
+    $("roomCodeBox").style.display = "block";
+    setStatus("Room ready — waiting for your brother to join with the code above…");
+  });
+  peer.on("connection", c => {
+    if (conn) { c.close(); return; }          // room full
+    conn = c; wireConnection(true);
+  });
+  peer.on("error", err => {
+    if (err.type === "unavailable-id") { createRoom(); return; }  // code collision, retry
+    setStatus("Connection error (" + err.type + "). Check your internet and try again.", true);
+    $("createBtn").disabled = $("joinBtn").disabled = false;
+  });
+}
+function joinRoom() {
+  ensureAudio(); sfx.click();
+  const code = $("joinCode").value.trim().toUpperCase();
+  if (code.length !== 6) { setStatus("Enter the 6-character room code first.", true); return; }
+  teardownPeer();
+  roomCode = code; mode = "guest"; myIndex = 1;
+  setStatus("Connecting to room " + code + "…");
+  $("createBtn").disabled = $("joinBtn").disabled = true;
+  peer = new Peer({ debug: 0 });
+  peer.on("open", () => {
+    conn = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true });
+    wireConnection(false);
+    setTimeout(() => {
+      if (mode === "guest" && !state) {
+        setStatus("No answer from that room. Check the code and that your brother still has it open.", true);
+        $("createBtn").disabled = $("joinBtn").disabled = false;
+      }
+    }, 12000);
+  });
+  peer.on("error", err => {
+    setStatus(err.type === "peer-unavailable"
+      ? "Room not found. Check the code — your brother needs Create Room open first."
+      : "Connection error (" + err.type + "). Check your internet and try again.", true);
+    $("createBtn").disabled = $("joinBtn").disabled = false;
+  });
+}
+function wireConnection(isHost) {
+  conn.on("open", () => {
+    if (!isHost) conn.send({ type: "hello", profile: myProfile() });
+    setConnPill("🟢 Connected");
+  });
+  conn.on("data", msg => {
+    if (!msg || !msg.type) return;
+    if (isHost && msg.type === "hello") {
+      const me = myProfile();
+      state = makeState(makePlayer(me.name, me.color, 0),
+                        makePlayer(msg.profile.name, msg.profile.color, 1));
+      lastCountShown = -1;
+      conn.send({ type: "welcome", code: roomCode });
+      enterBattle();
+      setStatus("");
+    }
+    else if (isHost && msg.type === "input") applyInput(1, msg.action, msg.arg);
+    else if (isHost && msg.type === "rematch") { if (state && state.phase === "over") resetForRematch(); }
+    else if (!isHost && msg.type === "welcome") {
+      state = null; enterBattle(); setStatus("");
+    }
+    else if (!isHost && msg.type === "state") {
+      const first = !state;
+      state = msg;
+      for (const ev of msg.events || []) processEvent(ev);
+      if (first) buildNavis();
+    }
+  });
+  const onGone = () => {
+    setConnPill("🔴 Disconnected");
+    if (state && state.phase !== "over") showBanner("DISCONNECTED", "The other player left or lost connection.", [
+      { label: "Back to lobby", fn: leaveToLobby }
+    ]);
+    else if (!state) setStatus("Disconnected. Try again.", true);
+  };
+  conn.on("close", onGone);
+  conn.on("error", onGone);
+}
+/* Host broadcasts authoritative state ~20Hz */
+setInterval(() => {
+  if (mode === "host" && conn && conn.open && state) conn.send(snapshot());
+}, 50);
+
+function startPractice() {
+  ensureAudio(); sfx.click();
+  teardownPeer();
+  mode = "practice"; myIndex = 0;
+  const me = myProfile();
+  const cpuColor = COLORS.findIndex((c, i) => i !== me.color);
+  state = makeState(makePlayer(me.name, me.color, 0), makePlayer("CPU Navi", cpuColor, 1));
+  lastCountShown = -1;
+  enterBattle();
+}
+function leaveToLobby() {
+  teardownPeer(); mode = null; state = null;
+  hideBanner();
+  $("hud").style.display = $("controls").style.display = $("chips").style.display = $("topBtns").style.display = "none";
+  $("lobby").style.display = "flex";
+  $("roomCodeBox").style.display = "none";
+  $("createBtn").disabled = $("joinBtn").disabled = !hasPeer;
+  setStatus("");
+}
+function sendInput(action, arg) {
+  ensureAudio();
+  if (!state || state.phase !== "fight") return;
+  if (mode === "guest") { if (conn && conn.open) conn.send({ type: "input", action, arg }); }
+  else applyInput(0, action, arg);
+}
+
+/* ---------------- Three.js scene ---------------- */
+const canvas = $("gameCanvas");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070b24);
+scene.fog = new THREE.Fog(0x070b24, 18, 42);
+const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 100);
+
+scene.add(new THREE.AmbientLight(0x8899ff, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 1.15);
+sun.position.set(4, 10, 6); scene.add(sun);
+const glowLight = new THREE.PointLight(0x2ec5ff, 1.1, 26);
+glowLight.position.set(0, 4, 3); scene.add(glowLight);
+
+/* Arena panels */
+const panelMeshes = [];
+{
+  const geo = new THREE.BoxGeometry(PANEL * 0.92, 0.2, PANEL * 0.92);
+  for (let c = 0; c < COLS; c++) {
+    panelMeshes[c] = [];
+    for (let r = 0; r < ROWS; r++) {
+      const left = c < 3;
+      const mat = new THREE.MeshStandardMaterial({
+        color: left ? 0x123a7d : 0x7d1233,
+        emissive: left ? 0x0a4d8f : 0x8f0a3a, emissiveIntensity: 0.55,
+        roughness: 0.35, metalness: 0.25
+      });
+      const m = new THREE.Mesh(geo, mat);
+      const w = panelToWorld(c, r);
+      m.position.set(w.x, -0.1, w.z);
+      scene.add(m); panelMeshes[c][r] = m;
+    }
+  }
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 60),
+    new THREE.MeshStandardMaterial({ color: 0x05081c, roughness: 1 })
+  );
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.55; scene.add(floor);
+  const grid = new THREE.GridHelper(44, 44, 0x1d3f8f, 0x101f4d);
+  grid.position.y = -0.5; scene.add(grid);
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(8.6, 0.07, 10, 90),
+    new THREE.MeshBasicMaterial({ color: 0x2ec5ff, transparent: true, opacity: 0.55 })
+  );
+  ring.rotation.x = Math.PI / 2.25; ring.position.y = 1.4; ring.name = "ring"; scene.add(ring);
+}
+/* Stars + floating data cubes */
+let starField; const floatCubes = [];
+{
+  const n = 700, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    pos[i*3] = (Math.random() - .5) * 70; pos[i*3+1] = Math.random() * 26 - 2; pos[i*3+2] = -8 - Math.random() * 30;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  starField = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xaad4ff, size: 0.09 }));
+  scene.add(starField);
+  const cubeGeo = new THREE.BoxGeometry(0.32, 0.32, 0.32);
+  for (let i = 0; i < 26; i++) {
+    const m = new THREE.Mesh(cubeGeo, new THREE.MeshStandardMaterial({
+      color: 0x14265e, emissive: [0x2ec5ff, 0xc05eff, 0xff5e9e][i % 3], emissiveIntensity: 0.7, roughness: .4
+    }));
+    m.position.set((Math.random() - .5) * 22, Math.random() * 6 + 0.5, -4 - Math.random() * 9);
+    m.userData.spin = (Math.random() - .5) * 1.6; m.userData.bob = Math.random() * 6.28;
+    scene.add(m); floatCubes.push(m);
+  }
+}
+
+/* ---------------- Navi models (primitives only) ---------------- */
+let navis = [null, null];
+function buildNavi(colorIdx, slot) {
+  const col = COLORS[colorIdx] || COLORS[0];
+  const mats = [];
+  const mat = (color, emissive, ei) => {
+    const m = new THREE.MeshStandardMaterial({ color, emissive: emissive || 0x000000,
+      emissiveIntensity: ei || 0, roughness: 0.38, metalness: 0.35 });
+    mats.push(m); return m;
+  };
+  const main = mat(col.hex, col.hex, 0.28), dark = mat(0x1a2036), white = mat(0xf2f6ff),
+        glow = mat(0xffffff, col.hex, 1.6), visor = mat(0x06121f, 0x53e9ff, 1.1);
+  const box = (w,h,d,m,x,y,z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m);
+    o.position.set(x,y,z); return o; };
+  const sph = (r,m,x,y,z) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), m);
+    o.position.set(x,y,z); return o; };
+
+  const g = new THREE.Group();
+  // Legs (pivot at hip)
+  const mkLeg = side => {
+    const leg = new THREE.Group(); leg.position.set(0.2 * side, 0.78, 0);
+    leg.add(box(0.26, 0.62, 0.3, dark, 0, -0.3, 0));
+    leg.add(box(0.3, 0.34, 0.34, main, 0, -0.18, 0.02));
+    leg.add(box(0.32, 0.16, 0.52, white, 0, -0.7, 0.1));   // boot
+    g.add(leg); return leg;
+  };
+  const legL = mkLeg(-1), legR = mkLeg(1);
+  // Torso + core + backpack
+  const torso = new THREE.Group(); torso.position.y = 1.12; g.add(torso);
+  torso.add(box(0.74, 0.72, 0.46, main, 0, 0, 0));
+  torso.add(box(0.56, 0.4, 0.08, white, 0, 0.08, 0.24));
+  const core = sph(0.13, glow, 0, 0.1, 0.3); torso.add(core);
+  torso.add(box(0.5, 0.62, 0.22, dark, 0, 0.02, -0.34));
+  torso.add(box(0.34, 0.1, 0.05, glow, 0, 0.18, -0.46));
+  torso.add(box(0.62, 0.18, 0.4, dark, 0, -0.42, 0));       // belt
+  // Arms (pivot at shoulder); right arm carries the buster cannon
+  const mkArm = side => {
+    const arm = new THREE.Group(); arm.position.set(0.5 * side, 1.38, 0);
+    arm.add(sph(0.24, main, 0, 0.02, 0));                    // shoulder pad
+    arm.add(box(0.24, 0.55, 0.26, dark, 0, -0.34, 0));
+    arm.add(sph(0.15, white, 0, -0.66, 0));                  // fist
+    g.add(arm); return arm;
+  };
+  const armL = mkArm(-1), armR = mkArm(1);
+  const cannon = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.62, 14), dark);
+  cannon.rotation.x = Math.PI / 2; cannon.position.set(0, -0.66, 0.34); armR.add(cannon);
+  const muzzle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 18), glow);
+  muzzle.position.set(0, -0.66, 0.66); armR.add(muzzle);
+  const chargeOrb = sph(0.2, new THREE.MeshBasicMaterial({ color: 0xffd23e, transparent: true, opacity: 0.9 }), 0, -0.66, 0.78);
+  chargeOrb.visible = false; armR.add(chargeOrb);
+  // Head: helmet, visor, crest, ear discs
+  const head = new THREE.Group(); head.position.y = 1.86; g.add(head);
+  head.add(sph(0.35, main, 0, 0, 0));
+  head.add(box(0.5, 0.2, 0.12, visor, 0, 0.02, 0.29));
+  head.add(box(0.1, 0.42, 0.55, glow, 0, 0.42, -0.05));      // crest fin
+  head.add(box(0.56, 0.12, 0.4, white, 0, -0.3, 0.05));      // jaw guard
+  for (const s of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 14), white);
+    ear.rotation.z = Math.PI / 2; ear.position.set(0.36 * s, 0, 0); head.add(ear);
+  }
+  // Shield bubble
+  const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.08, 22, 16),
+    new THREE.MeshBasicMaterial({ color: col.hex, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+  bubble.position.y = 1.1; bubble.visible = false; g.add(bubble);
+
+  g.rotation.y = slot === 0 ? Math.PI / 2 : -Math.PI / 2;   // face opponent
+  g.scale.setScalar(0.94);
+  scene.add(g);
+  const start = panelToWorld(slot === 0 ? 1 : 4, 1);
+  return { group: g, legL, legR, armL, armR, head, torso, core, chargeOrb, bubble, mats,
+           disp: new THREE.Vector3(start.x, 0, start.z), color: col };
+}
+function buildNavis() {
+  if (!state) return;
+  for (let i = 0; i < 2; i++) {
+    if (navis[i]) scene.remove(navis[i].group);
+    navis[i] = buildNavi(state.players[i].color, i);
+  }
+}
+
+/* Normalise host/guest player shapes for rendering + HUD */
+function view(p) {
+  const t = now();
+  if (p.shieldUntil !== undefined) return {
+    name: p.name, color: p.color, c: p.c, r: p.r, hp: p.hp, hand: p.hand, gauge: p.gauge, dead: p.dead,
+    shield: t < p.shieldUntil || t < p.invulnUntil,
+    charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
+    hitAgo: t - p.hitAt, attackAgo: t - p.attackAt, moveAgo: t - p.moveAt
+  };
+  return p; // guest snapshot already normalised
+}
+
+/* ---------------- Particles + floating text ---------------- */
+const particles = [], floaters = [];
+const particleGeo = new THREE.BoxGeometry(0.09, 0.09, 0.09);
+function burst(x, y, z, color, n, speed, life, up) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(particleGeo, new THREE.MeshBasicMaterial({ color, transparent: true }));
+    m.position.set(x, y, z);
+    const a = Math.random() * Math.PI * 2, s = speed * (0.35 + Math.random() * 0.85);
+    particles.push({ m, vx: Math.cos(a) * s, vz: Math.sin(a) * s,
+      vy: (up || 2.2) * (0.4 + Math.random()), life: life * (0.6 + Math.random() * 0.7), age: 0 });
+    scene.add(m);
+  }
+}
+function floatText(c, r, text, css) {
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 96;
+  const ctx = cv.getContext("2d");
+  ctx.font = "900 52px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.lineWidth = 10; ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.strokeText(text, 128, 62);
+  ctx.fillStyle = css; ctx.fillText(text, 128, 62);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false }));
+  const w = panelToWorld(c, r);
+  spr.position.set(w.x, 2.5, w.z); spr.scale.set(1.7, 0.64, 1);
+  scene.add(spr); floaters.push({ spr, age: 0 });
+}
+let shake = 0;
+function processEvent(ev) {
+  if (!ev) return;
+  const w = (ev.c !== undefined) ? panelToWorld(ev.c, ev.r) : { x: 0, z: 0 };
+  const col = ev.slot !== undefined && state ? (COLORS[state.players[ev.slot].color] || COLORS[0]).hex : 0xffffff;
+  switch (ev.k) {
+    case "shoot":   sfx.shoot(); burst(w.x, 1.15, w.z, 0xffe95e, 5, 1.6, .3, 1); break;
+    case "charged": sfx.charged(); burst(w.x, 1.15, w.z, 0xffd23e, 18, 3, .5, 2); shake = Math.max(shake, .12); break;
+    case "sword":   sfx.sword(); burst(w.x + (ev.slot === 0 ? 1 : -1), 1.2, w.z, 0x9fd8ff, 16, 3.2, .4, 1.6); break;
+    case "chip":    sfx.chip(); burst(w.x, 1.6, w.z, col, 12, 2, .5, 2.6); break;
+    case "redraw":  sfx.chip(); burst(w.x, 1.8, w.z, 0xc05eff, 14, 2, .6, 3); break;
+    case "shield":  sfx.block(); break;
+    case "block":   sfx.block(); floatText(ev.c, ev.r, "BLOCK", "#8fe3ff"); burst(w.x, 1.2, w.z, 0x8fe3ff, 10, 2.4, .4, 2); break;
+    case "heal":    sfx.heal(); floatText(ev.c, ev.r, "+" + ev.dmg, "#5eff9e"); burst(w.x, 1, w.z, 0x5eff9e, 18, 1.6, .8, 3.2); break;
+    case "hit":
+      sfx.hit(); floatText(ev.c, ev.r, "-" + ev.dmg, ev.slot === myIndex ? "#ff8fa5" : "#ffe95e");
+      burst(w.x, 1.25, w.z, 0xffa53e, 16, 3.4, .5, 2.6);
+      shake = Math.max(shake, ev.dmg >= 40 ? .3 : .16);
+      if (ev.slot === myIndex) buzz(ev.dmg >= 40 ? 90 : 45);
+      break;
+    case "explode":
+      sfx.boom(); burst(w.x, 0.7, w.z, 0xff7a3e, 42, 5, .8, 4.5);
+      burst(w.x, 0.7, w.z, 0xffe95e, 22, 3.4, .6, 3.4);
+      shake = Math.max(shake, .42); buzz(70); break;
+    case "ko":
+      sfx.ko(); burst(w.x, 1.2, w.z, col, 70, 6, 1.2, 5); shake = .6; buzz([80, 60, 160]); break;
+    case "count": sfx.count(); break;
+    case "go":    sfx.go(); buzz(35); break;
+    case "rematch": hideBanner(); bannerKey = ""; break;
+  }
+}
+
+/* ---------------- Projectiles / bombs meshes ---------------- */
+const projMeshes = new Map(), bombMeshes = new Map();
+const PROJ_STYLE = {
+  buster:  { color: 0xffe95e, size: 0.14 },
+  charged: { color: 0xffd23e, size: 0.3 },
+  cannon:  { color: 0xff7a3e, size: 0.26 }
+};
+function syncProjectiles(dt) {
+  const seen = new Set();
+  const list = state ? state.projectiles : [];
+  for (const pr of list) {
+    seen.add(pr.id);
+    let m = projMeshes.get(pr.id);
+    if (!m) {
+      const st = PROJ_STYLE[pr.kind] || PROJ_STYLE.buster;
+      m = new THREE.Group();
+      m.add(new THREE.Mesh(new THREE.SphereGeometry(st.size, 14, 12),
+        new THREE.MeshBasicMaterial({ color: st.color })));
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(st.size * 1.9, 14, 12),
+        new THREE.MeshBasicMaterial({ color: st.color, transparent: true, opacity: 0.28 }));
+      m.add(halo); scene.add(m); projMeshes.set(pr.id, m);
+    }
+    const w = panelToWorld(pr.x, pr.r);
+    m.position.set(w.x, 1.15, w.z);
+    m.rotation.y += dt * 9;
+    if (Math.random() < 0.75) burst(w.x, 1.15, w.z, (PROJ_STYLE[pr.kind] || PROJ_STYLE.buster).color, 1, 0.35, .3, .3);
+  }
+  for (const [id, m] of projMeshes) if (!seen.has(id)) { scene.remove(m); projMeshes.delete(id); }
+
+  const seenB = new Set();
+  const bombs = state ? state.bombs : [];
+  for (const b of bombs) {
+    seenB.add(b.id);
+    let rec = bombMeshes.get(b.id);
+    if (!rec) {
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12),
+        new THREE.MeshStandardMaterial({ color: 0x2a2f45, emissive: 0xff3b57, emissiveIntensity: 0.8 }));
+      const ringM = new THREE.Mesh(new THREE.RingGeometry(PANEL * 1.32, PANEL * 1.45, 40),
+        new THREE.MeshBasicMaterial({ color: 0xff3b57, transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
+      ringM.rotation.x = -Math.PI / 2; ringM.position.y = 0.03;
+      const w = panelToWorld(b.c, b.r); ringM.position.x = w.x; ringM.position.z = w.z;
+      scene.add(ball); scene.add(ringM);
+      rec = { ball, ringM }; bombMeshes.set(b.id, rec);
+    }
+    const fuse = b.fuse !== undefined ? b.fuse : clamp(1 - (b.explodeAt - now()) / 900, 0, 1);
+    const w = panelToWorld(b.c, b.r);
+    rec.ball.position.set(w.x, 4.2 * (1 - fuse) + 0.35, w.z);
+    rec.ringM.material.opacity = 0.4 + 0.45 * Math.abs(Math.sin(now() / 90));
+    const s = 0.55 + fuse * 0.45; rec.ringM.scale.set(s, s, 1);
+  }
+  for (const [id, rec] of bombMeshes) if (!seenB.has(id)) {
+    scene.remove(rec.ball); scene.remove(rec.ringM); bombMeshes.delete(id);
+  }
+}
+
+/* ---------------- HUD + banners ---------------- */
+let bannerKey = "", chipSignature = "";
+function showBanner(text, sub, buttons, key) {
+  if (key && key === bannerKey) return;
+  bannerKey = key || "";
+  $("bannerText").textContent = text;
+  $("bannerSub").textContent = sub || "";
+  const row = $("bannerBtns"); row.innerHTML = "";
+  for (const b of buttons || []) {
+    const btn = document.createElement("button");
+    btn.className = "bigBtn" + (b.alt ? " alt" : ""); btn.textContent = b.label;
+    btn.addEventListener("click", () => { ensureAudio(); sfx.click(); b.fn(); });
+    row.appendChild(btn);
+  }
+  $("banner").style.display = "flex";
+}
+function hideBanner() { $("banner").style.display = "none"; bannerKey = ""; }
+function requestRematch() {
+  if (mode === "guest") {
+    if (conn && conn.open) conn.send({ type: "rematch" });
+    showBanner("REMATCH?", "Waiting for the host…", [{ label: "Back to lobby", alt: true, fn: leaveToLobby }], "wait-rematch");
+  } else if (state && state.phase === "over") resetForRematch();
+}
+function renderChips(hand) {
+  const sig = hand.map(h => h || "-").join(",");
+  if (sig === chipSignature) return;
+  chipSignature = sig;
+  const box = $("chips"); box.innerHTML = "";
+  hand.forEach((key, i) => {
+    const btn = document.createElement("button");
+    if (!key) {
+      btn.className = "chip empty"; btn.innerHTML = "<span class='icon'>·</span>Used";
+      btn.disabled = true;
+    } else {
+      const ch = CHIPS[key];
+      btn.className = "chip"; btn.style.background = ch.css;
+      btn.innerHTML = "<span class='icon'>" + ch.icon + "</span>" + ch.name + "<small>" + ch.desc + "</small>";
+      btn.addEventListener("pointerdown", e => {
+        e.preventDefault(); ensureAudio(); buzz(18);
+        btn.classList.add("pressed"); sendInput("chip", i);
+      });
+    }
+    box.appendChild(btn);
+  });
+}
+function updateHUD() {
+  if (!state) return;
+  maybeRecordResult();
+  const vs = state.players.map(view);
+  for (let i = 0; i < 2; i++) {
+    $("name" + i).textContent = vs[i].name + (i === myIndex ? " (you)" : "");
+    $("hpBar" + i).style.width = clamp(vs[i].hp / MAX_HP * 100, 0, 100) + "%";
+    $("hpNum" + i).textContent = Math.ceil(vs[i].hp) + " HP";
+  }
+  const me = vs[myIndex];
+  $("gaugeBar").style.width = clamp(me.gauge * 100, 0, 100) + "%";
+  $("gaugeOuter").className = me.gauge >= 1 ? "full" : "";
+  const rb = $("redrawBtn");
+  rb.disabled = me.gauge < 1 || state.phase !== "fight";
+  rb.className = me.gauge >= 1 ? "ready" : "";
+  renderChips(me.hand);
+
+  if (state.phase === "countdown") {
+    showBanner(String(state.count), "Get ready…", [], "count" + state.count);
+  } else if (state.phase === "fight") {
+    if (bannerKey.startsWith("count") || bannerKey === "wait-rematch" || bannerKey === "connected") hideBanner();
+  } else if (state.phase === "over" && bannerKey !== "wait-rematch") {
+    const iWon = state.winner === myIndex;
+    showBanner(iWon ? "🏆 YOU WIN!" : "💥 YOU LOSE",
+      vs[state.winner].name + " wins the battle!",
+      [{ label: "↻ Rematch", fn: requestRematch },
+       { label: "Back to lobby", alt: true, fn: leaveToLobby }],
+      "over" + state.winner);
+  }
+}
+
+/* ---------------- Scene animation ---------------- */
+function animateNavi(navi, v, slot, t, dt) {
+  if (!navi) return;
+  const w = panelToWorld(v.c, v.r);
+  const target = new THREE.Vector3(w.x, 0, w.z);
+  navi.disp.lerp(target, 1 - Math.exp(-dt * (mode === "guest" ? 15 : 20)));
+  const moving = v.moveAgo < 320;
+  const bob = v.dead ? 0 : Math.sin(t * 3.2 + slot * 2) * 0.055 + (moving ? Math.abs(Math.sin(t * 16)) * 0.09 : 0);
+  navi.group.position.set(navi.disp.x, bob, navi.disp.z);
+  const swing = moving ? Math.sin(t * 17) * 0.75 : Math.sin(t * 3.2 + slot * 2) * 0.12;
+  navi.legL.rotation.x = swing; navi.legR.rotation.x = -swing;
+  navi.armL.rotation.x = -swing * 0.8;
+  // Buster arm: raised while attacking/charging
+  const attacking = v.attackAgo < 260 || v.charge > 0;
+  navi.armR.rotation.x += ((attacking ? -1.45 : swing * 0.8) - navi.armR.rotation.x) * Math.min(1, dt * 18);
+  navi.head.rotation.y = Math.sin(t * 1.7 + slot) * 0.1;
+  navi.torso.rotation.z = moving ? Math.sin(t * 17) * 0.05 : 0;
+  // Charge orb
+  navi.chargeOrb.visible = v.charge > 0.03 && !v.dead;
+  if (navi.chargeOrb.visible) {
+    const s = 0.35 + v.charge * (1.25 + Math.sin(t * 22) * 0.16);
+    navi.chargeOrb.scale.setScalar(s);
+    navi.chargeOrb.material.color.setHex(v.charge >= 1 ? 0xffffff : 0xffd23e);
+  }
+  // Shield bubble
+  navi.bubble.visible = !!v.shield && !v.dead;
+  if (navi.bubble.visible) {
+    navi.bubble.material.opacity = 0.17 + Math.abs(Math.sin(t * 7)) * 0.14;
+    navi.bubble.rotation.y += dt * 2.4;
+  }
+  // Hit flash + death
+  const flash = v.hitAgo < 240;
+  for (const m of navi.mats) {
+    if (m.emissiveIntensity !== undefined && m.userData.baseEI === undefined) m.userData.baseEI = m.emissiveIntensity;
+  }
+  navi.group.scale.setScalar(flash ? 1.0 : 0.94);
+  navi.core.scale.setScalar(1 + Math.sin(t * 5 + slot) * 0.18);
+  if (v.dead) {
+    navi.group.rotation.x += (-Math.PI / 2.15 - navi.group.rotation.x) * Math.min(1, dt * 5);
+    navi.group.position.y = Math.max(-0.25, navi.group.position.y - dt * 0.25);
+  } else navi.group.rotation.x *= Math.max(0, 1 - dt * 8);
+}
+let lastFrame = now();
+function animate() {
+  requestAnimationFrame(animate);
+  const tMs = now(), dt = clamp((tMs - lastFrame) / 1000, 0.001, 0.05);
+  lastFrame = tMs;
+  const t = tMs / 1000;
+
+  if (mode === "host" || mode === "practice") { tickEngine(dt); tickCpu(); }
+
+  // Panels pulse + occupied highlight
+  const vs = state ? state.players.map(view) : null;
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+    const m = panelMeshes[c][r];
+    let ei = 0.5 + Math.sin(t * 2.6 + c * 0.7 + r) * 0.16;
+    if (vs) for (let i = 0; i < 2; i++)
+      if (vs[i].c === c && vs[i].r === r && !vs[i].dead) ei = 1.35;
+    m.material.emissiveIntensity = ei;
+    m.position.y = -0.1 + Math.sin(t * 2 + c + r * 1.3) * 0.012;
+  }
+  if (vs) { animateNavi(navis[0], vs[0], 0, t, dt); animateNavi(navis[1], vs[1], 1, t, dt); }
+  syncProjectiles(dt);
+
+  // Particles / floaters
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.age += dt;
+    p.vy -= 6.5 * dt;
+    p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+    p.m.rotation.x += dt * 7; p.m.rotation.y += dt * 9;
+    p.m.material.opacity = clamp(1 - p.age / p.life, 0, 1);
+    if (p.age >= p.life || p.m.position.y < -0.4) { scene.remove(p.m); p.m.material.dispose(); particles.splice(i, 1); }
+  }
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i]; f.age += dt;
+    f.spr.position.y += dt * 1.15;
+    f.spr.material.opacity = clamp(1.4 - f.age, 0, 1);
+    if (f.age > 1.1) { scene.remove(f.spr); f.spr.material.map.dispose(); f.spr.material.dispose(); floaters.splice(i, 1); }
+  }
+  starField.rotation.y = t * 0.008;
+  const ring = scene.getObjectByName("ring"); if (ring) ring.rotation.z = t * 0.12;
+  for (const cube of floatCubes) {
+    cube.rotation.x += cube.userData.spin * dt; cube.rotation.y += cube.userData.spin * 1.3 * dt;
+    cube.position.y += Math.sin(t * 1.4 + cube.userData.bob) * dt * 0.35;
+  }
+  glowLight.position.x = Math.sin(t * 0.7) * 4;
+  glowLight.color.setHSL((t * 0.05) % 1, 0.75, 0.6);
+
+  // Dynamic camera
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  const portrait = aspect < 1;
+  let camX = Math.sin(t * 0.35) * 0.55, camY = portrait ? 11.2 : 7.8, camZ = portrait ? 11.8 : 9.4;
+  if (state && state.phase === "countdown") { camZ -= 1.6; camY -= 1.1; }
+  if (state && state.phase === "over") camX = Math.sin(t * 0.55) * 2.6;
+  shake = Math.max(0, shake - dt * 1.7);
+  camera.position.set(
+    camX + (Math.random() - .5) * shake,
+    camY + Math.sin(t * 0.9) * 0.14 + (Math.random() - .5) * shake,
+    camZ
+  );
+  camera.lookAt(0, 0.65, 0);
+
+  updateHUD();
+  renderer.render(scene, camera);
+}
+function onResize() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", onResize);
+window.addEventListener("orientationchange", () => setTimeout(onResize, 120));
+
+/* ---------------- Entering / leaving battle ---------------- */
+function enterBattle() {
+  $("lobby").style.display = "none";
+  $("hud").style.display = "block";
+  $("controls").style.display = "block";
+  $("chips").style.display = "flex";
+  $("topBtns").style.display = "flex";
+  chipSignature = ""; hideBanner();
+  setConnPill(mode === "practice" ? "🤖 Practice" : "🟢 Room " + roomCode);
+  if (state) buildNavis();
+  else showBanner("CONNECTED!", "Waiting for the host to start…", [], "connected");
+  onResize();
+}
+
+/* ---------------- Input ---------------- */
+function bindHold(el, onDown, onUp, repeatMs) {
+  let timer = null;
+  const start = e => {
+    e.preventDefault(); ensureAudio(); el.classList.add("pressed"); buzz(12);
+    onDown && onDown();
+    if (repeatMs) { clearInterval(timer); timer = setInterval(() => onDown && onDown(), repeatMs); }
+  };
+  const end = e => {
+    if (e) e.preventDefault();
+    el.classList.remove("pressed"); clearInterval(timer); timer = null;
+    onUp && onUp();
+  };
+  el.addEventListener("pointerdown", start);
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+  el.addEventListener("pointerleave", () => { if (timer) end(); });
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+bindHold($("btnUp"),    () => sendInput("move", "up"),    null, 185);
+bindHold($("btnDown"),  () => sendInput("move", "down"),  null, 185);
+bindHold($("btnLeft"),  () => sendInput("move", "left"),  null, 185);
+bindHold($("btnRight"), () => sendInput("move", "right"), null, 185);
+bindHold($("btnBuster"),() => sendInput("buster"),        null, 360);
+bindHold($("btnShield"),() => sendInput("shield"));
+bindHold($("btnCharge"),
+  () => { $("btnCharge").classList.add("charging"); sendInput("chargeStart"); },
+  () => { $("btnCharge").classList.remove("charging"); sendInput("chargeRelease"); });
+$("redrawBtn").addEventListener("pointerdown", e => { e.preventDefault(); buzz(18); sendInput("redraw"); });
+$("muteBtn").addEventListener("click", () => {
+  muted = !muted; $("muteBtn").textContent = muted ? "🔇" : "🔊";
+  profile.muted = muted; saveCloud();
+  if (!muted) { ensureAudio(); sfx.click(); }
+});
+$("leaveBtn").addEventListener("click", leaveToLobby);
+
+const KEY_MOVE = { ArrowUp:"up", KeyW:"up", ArrowDown:"down", KeyS:"down",
+                   ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right" };
+window.addEventListener("keydown", e => {
+  if ($("lobby").style.display !== "none" && document.activeElement &&
+      document.activeElement.tagName === "INPUT") return;
+  if (KEY_MOVE[e.code]) { e.preventDefault(); sendInput("move", KEY_MOVE[e.code]); }
+  else if (e.repeat) return;
+  else if (e.code === "KeyJ" || e.code === "KeyZ") sendInput("buster");
+  else if (e.code === "KeyK" || e.code === "KeyX") sendInput("shield");
+  else if (e.code === "KeyL" || e.code === "KeyC") { $("btnCharge").classList.add("charging"); sendInput("chargeStart"); }
+  else if (e.code === "Digit1") sendInput("chip", 0);
+  else if (e.code === "Digit2") sendInput("chip", 1);
+  else if (e.code === "Digit3") sendInput("chip", 2);
+  else if (e.code === "KeyR") sendInput("redraw");
+  else if (e.code === "KeyM") $("muteBtn").click();
+});
+window.addEventListener("keyup", e => {
+  if (e.code === "KeyL" || e.code === "KeyC") {
+    $("btnCharge").classList.remove("charging"); sendInput("chargeRelease");
+  }
+});
+document.addEventListener("touchmove", e => {
+  if ($("lobby").style.display === "none") e.preventDefault();
+}, { passive: false });
+
+/* ---------------- Lobby wiring ---------------- */
+let selectedColor = 0;
+{
+  const box = $("swatches");
+  COLORS.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "swatch" + (i === 0 ? " sel" : "");
+    b.style.background = c.css; b.style.color = c.css;
+    b.setAttribute("aria-label", c.name);
+    b.addEventListener("click", () => {
+      ensureAudio(); sfx.click(); buzz(12);
+      selectedColor = i;
+      box.querySelectorAll(".swatch").forEach((s, j) => s.classList.toggle("sel", j === i));
+      saveProfile();
+    });
+    box.appendChild(b);
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem("netNaviProfile") || "null");
+    if (saved) {
+      if (saved.name) $("playerName").value = saved.name;
+      if (typeof saved.color === "number" && COLORS[saved.color]) {
+        selectedColor = saved.color;
+        box.querySelectorAll(".swatch").forEach((s, j) => s.classList.toggle("sel", j === saved.color));
+      }
+    }
+  } catch(e) {}
+}
+function saveProfile() {
+  profile.name = $("playerName").value.trim();
+  profile.color = selectedColor;
+  profile.muted = muted;
+  saveCloud();   // writes localStorage mirror always, Firebase when available
+}
+$("playerName").addEventListener("change", saveProfile);
+$("createBtn").addEventListener("click", () => { saveProfile(); createRoom(); });
+$("joinBtn").addEventListener("click", () => { saveProfile(); joinRoom(); });
+$("practiceBtn").addEventListener("click", () => { saveProfile(); startPractice(); });
+$("joinCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+$("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") { saveProfile(); joinRoom(); } });
+window.addEventListener("beforeunload", teardownPeer);
+
+loadLocalSave();
+applyProfileToLobby();
+initFirebase();
+onResize();
+animate();
+</script>
+</body>
+</html>

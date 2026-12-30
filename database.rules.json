@@ -1,0 +1,78 @@
+{
+  "_comment": "MERGE-READY SNIPPET for Anthony's existing kidchat-fc8ea Realtime Database rules. Do NOT paste this whole file over the existing rules (that would break KidChat/SparkleBrush/etc). Copy only the netNaviBattle node below into the existing rules, as a sibling of the other apps' nodes, then Publish. See README.md.",
+  "rules": {
+    "netNaviBattle": {
+      "matches": {
+        "$matchId": {
+          "$other": {
+            ".validate": false
+          },
+          ".read": false,
+          ".validate": "newData.hasChildren(['hostName','guestName','winnerName','winnerSlot','timestamp','durationSec'])",
+          ".write": "auth != null && !data.exists() && newData.exists()",
+          "durationSec": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3600"
+          },
+          "guestName": {
+            ".validate": "newData.isString() && newData.val().length <= 14"
+          },
+          "hostName": {
+            ".validate": "newData.isString() && newData.val().length <= 14"
+          },
+          "timestamp": {
+            ".validate": "newData.isNumber()"
+          },
+          "winnerName": {
+            ".validate": "newData.isString() && newData.val().length <= 14"
+          },
+          "winnerSlot": {
+            ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+          }
+        }
+      },
+      "players": {
+        "$uid": {
+          "$other": {
+            ".validate": false
+          },
+          ".read": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['name','color','wins','losses','matches','xp','level','muted','lastPlayed','lastMatchId'])",
+          ".write": "auth != null && auth.uid === $uid",
+          "color": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+          },
+          "lastMatchId": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "lastPlayed": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "level": {
+            ".validate": "newData.isNumber() && newData.val() >= 1"
+          },
+          "losses": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "matches": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "muted": {
+            ".validate": "newData.isBoolean()"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 14"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "wins": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "xp": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        }
+      }
+    }
+  }
+}
