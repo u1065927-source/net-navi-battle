@@ -228,12 +228,12 @@
 <div id="lobby">
   <div class="card">
     <h1>⚡ NET NAVI BATTLE ⚡</h1>
-    <p class="tagline">Jack in. Battle your brother, phone to phone.</p>
+    <p class="tagline">Jack in. Battle a friend, phone to phone.</p>
     <div id="fatal"></div>
 
     <div class="panel">
       <label for="playerName">YOUR NAME</label>
-      <input type="text" id="playerName" maxlength="14" placeholder="Anthony" autocomplete="off">
+      <input type="text" id="playerName" maxlength="14" placeholder="Your name" autocomplete="off">
       <label style="margin-top:14px">NAVI COLOUR</label>
       <div class="swatches" id="swatches"></div>
       <div id="statsLine" style="margin-top:14px;font-weight:800;font-size:15px"></div>
@@ -250,7 +250,7 @@
     <div class="panel">
       <button class="bigBtn lobbyBtn create" id="createBtn">▶ CREATE ROOM</button>
       <div id="roomCodeBox">
-        <div style="font-size:12px;font-weight:800;letter-spacing:.08em;color:#9fc2ff">GIVE YOUR BROTHER THIS CODE</div>
+        <div style="font-size:12px;font-weight:800;letter-spacing:.08em;color:#9fc2ff">SHARE THIS CODE WITH YOUR OPPONENT</div>
         <div id="roomCode">------</div>
       </div>
       <label for="joinCode" style="margin-top:16px">OR JOIN WITH A CODE</label>
@@ -266,7 +266,7 @@
       Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
       First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
     </div>
-    <footer>Build 4 · Net Navi Battle · <span id="perfFoot"></span></footer>
+    <footer>Build 5 · Net Navi Battle · <span id="perfFoot"></span></footer>
   </div>
 </div>
 
@@ -278,7 +278,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 4
+   Net Navi Battle — Build 5
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -682,7 +682,7 @@ function setStatus(msg, isErr) {
 }
 function setConnPill(txt) { $("connPill").textContent = txt; }
 function myProfile() {
-  return { name: ($("playerName").value.trim() || "Anthony"), color: selectedColor };
+  return { name: ($("playerName").value.trim() || "Player"), color: selectedColor };
 }
 function genCode() {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -705,7 +705,7 @@ function createRoom() {
   peer.on("open", () => {
     $("roomCode").textContent = roomCode;
     $("roomCodeBox").style.display = "block";
-    setStatus("Room ready — waiting for your brother to join with the code above…");
+    setStatus("Room ready — waiting for your opponent to join with the code above…");
   });
   peer.on("connection", c => {
     if (conn) { c.close(); return; }          // room full
@@ -731,14 +731,14 @@ function joinRoom() {
     wireConnection(false);
     setTimeout(() => {
       if (mode === "guest" && !state) {
-        setStatus("No answer from that room. Check the code and that your brother still has it open.", true);
+        setStatus("No answer from that room. Check the code and that your opponent still has it open.", true);
         $("createBtn").disabled = $("joinBtn").disabled = false;
       }
     }, 12000);
   });
   peer.on("error", err => {
     setStatus(err.type === "peer-unavailable"
-      ? "Room not found. Check the code — your brother needs Create Room open first."
+      ? "Room not found. Check the code — the host needs Create Room open first."
       : "Connection error (" + err.type + "). Check your internet and try again.", true);
     $("createBtn").disabled = $("joinBtn").disabled = false;
   });
