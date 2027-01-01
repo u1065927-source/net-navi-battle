@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 17
+# Net Navi Battle — Build 18
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -16,7 +16,7 @@ the icon PNGs make it installable (below).
 - **Practice vs CPU** works solo with no connection.
 - Battle: each Navi owns a 3×3 side of a 6×3 panel arena. Move to dodge,
   Buster shots, hold-to-charge heavy shot, Shield, and a 3-chip hand
-  (Cannon, Sword, Wide Sword, Long Sword, Bomb, Heal, Aegis) with a CUSTOM gauge that refills the hand.
+  (Cannon, Sword, Wide Sword, Long Sword, Fire/Aqua/Elec/Wood Swords, Cust Sword, Step Sword, Bomb, Heal, Aegis) with a CUSTOM gauge that refills the hand. Elemental swords deal double damage on weakness (colour = element); holding Sword + Wide Sword + Long Sword and using one unleashes the Life Sword combo (200 dmg, 2x3 area).
 - Touch controls on phones; keyboard on desktop (WASD/arrows, J buster,
   K shield, hold L charge, 1–3 chips, R redraw, M mute).
 
@@ -103,7 +103,7 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 17
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 18
   refines the PET menu: fixed-aspect shield shell with smooth curvature
   and a broad rounded bottom, gold trim, attached grip, small screen with
   square anime Navi portrait, red JACK IN core button (creates a room),
