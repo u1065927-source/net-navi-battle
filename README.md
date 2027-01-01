@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 40
+# Net Navi Battle — Build 41
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -283,3 +283,7 @@ cache name together for every release.
 
 
 Navi Customizer: place shaped programs on a 5x5 grid (solid programs avoid the command line, plus programs must touch it); builds save on-device and apply in battle.
+
+
+## Build 41 — armour mix-and-match (13 sources)
+Seven X armours + Proto Soul, Colonel Soul, X (Zero4), Zero, ZX Vent, ZX Aile segmented into head/torso/shoulders/arms/legs/feet in `models/armour-parts.glb` (regenerate: `models/build_armour_parts.py`). Full sets selectable as complete models; Mix & Match overlays parts on the rigged EXE base, bone-attached so they follow skeletal animation. Armour file lazy-loads on first selection. Cosmetic, saved + synced. Peter's Build 40 Chip Bag preserved.

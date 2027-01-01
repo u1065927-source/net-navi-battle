@@ -504,6 +504,11 @@
   #rookieState { flex:1; font-size:12.5px; font-weight:800; letter-spacing:.05em; color:#bfe3ff; }
   /* Six starter rookies (Build 33): Male/Female A/B/C palette cards. */
   #starterGrid, #formGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 10px; }
+  .armourRow { align-items:center; }
+  .armourStrip { display:flex; gap:6px; overflow-x:auto; padding:4px 2px; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
+  .armourChip { flex:0 0 auto; padding:8px 12px; border-radius:999px; border:1px solid #2b6ea8;
+    background:rgba(10,30,70,.85); color:#bfe3ff; font-size:12px; font-weight:700; cursor:pointer; }
+  .armourChip.active { background:linear-gradient(160deg,#18b7ff,#0b5fd7); color:#fff; border-color:#7df9ff; }
   #formGrid { grid-template-columns:repeat(5,1fr); }
   .starterBtn { padding:9px 6px 8px; border-radius:12px; cursor:pointer; text-align:center;
     border:2px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06);
@@ -677,13 +682,11 @@
       <div class="panel" id="lookPanel">
         <label>NAVI LOOKS — CUSTOMISE YOUR NAVI</label>
         <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
-          Pick one of six plain <b>Starter Rookies</b> — Male or Female, three palettes each,
-          all with full-face visor helmets. Mix and match head, torso, shoulders, arms, legs
-          and feet to evolve your Navi — swapping any part leaves the rookie armour behind
-          (body type and palette carry over), and tapping a starter brings the rookie back
-          anytime. The starter palette is your armour/accent colours; <b>Navi Colour</b> above
-          stays your element and PET shell colour. Looks are cosmetic only, saved on this
-          phone, and your opponent sees your style in battle.
+          <b>Full sets:</b> EXE, Falzar, Gregar, ShadowMan and seven X armours as complete
+          models. <b>Mix &amp; Match:</b> armour parts sit on top of the standard EXE base
+          body and follow its animation — cycle head, torso, shoulders, arms, legs and feet
+          through 13 sources: seven X armours, Proto/Colonel Soul, X, Zero, ZX Vent/Aile. Cosmetic only, saved
+          on this phone, and your opponent sees your style in battle.
           This is your actual battle Navi — drag to spin it, swap parts and watch it change.
         </div>
         <div id="lookPreviewWrap"><div id="lookPreview" role="img" aria-label="3D preview of your battle Navi — drag to rotate">
@@ -696,16 +699,26 @@
           <button class="starterBtn formBtn" type="button" data-form="falzar">FALZAR<small>Beast · wings</small></button>
           <button class="starterBtn formBtn" type="button" data-form="gregar">GREGAR<small>Beast · wolf</small></button>
           <button class="starterBtn formBtn" type="button" data-form="shadowman">SHADOWMAN<small>Ninja · Muramasa</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="code">CUSTOM<small>Rookie / parts</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="armour">MIX &amp; MATCH<small>Armour on EXE base</small></button>
         </div>
         <div class="lookPresetRow"><span id="rookieState"></span></div>
-        <div id="starterGrid" role="group" aria-label="Choose your starter rookie">
-          <button class="starterBtn" type="button" data-starter="mA" aria-label="Starter ♂ Male A, Grey-blue · Cyan">♂ Male A<span class="sw"><i style="background:#7d93ad"></i><i style="background:#18c8f2"></i></span><small>Grey-blue · Cyan</small></button>
-          <button class="starterBtn" type="button" data-starter="mB" aria-label="Starter ♂ Male B, Sand-grey · Amber">♂ Male B<span class="sw"><i style="background:#b3a58d"></i><i style="background:#ff9a1f"></i></span><small>Sand-grey · Amber</small></button>
-          <button class="starterBtn" type="button" data-starter="mC" aria-label="Starter ♂ Male C, Slate-green · Mint">♂ Male C<span class="sw"><i style="background:#4f7d6d"></i><i style="background:#3dffa8"></i></span><small>Slate-green · Mint</small></button>
-          <button class="starterBtn" type="button" data-starter="fA" aria-label="Starter ♀ Female A, Grey-blue · Cyan">♀ Female A<span class="sw"><i style="background:#7d93ad"></i><i style="background:#18c8f2"></i></span><small>Grey-blue · Cyan</small></button>
-          <button class="starterBtn" type="button" data-starter="fB" aria-label="Starter ♀ Female B, Dusty rose · Coral">♀ Female B<span class="sw"><i style="background:#a98a94"></i><i style="background:#ff6f91"></i></span><small>Dusty rose · Coral</small></button>
-          <button class="starterBtn" type="button" data-starter="fC" aria-label="Starter ♀ Female C, Lavender · Violet">♀ Female C<span class="sw"><i style="background:#8d84b8"></i><i style="background:#9d5cff"></i></span><small>Lavender · Violet</small></button>
+        <div class="lookPresetRow"><span>FULL SETS — X ARMOURS, SOULS, X, ZERO, ZX</span></div>
+        <div id="starterGrid" role="group" aria-label="Choose a full X armour set">
+          <button class="starterBtn formBtn" type="button" data-form="x-normal">NORMAL<small>X1 · base</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-light">LIGHT<small>X1</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-giga">GIGA<small>X2</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-max">MAX<small>X3</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-force">FORCE<small>X4</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-falcon">FALCON<small>X5 · wings</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-gaea">GAEA<small>X5 · heavy</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-proto">PROTO SOUL<small>EXE Soul</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-colonel">COLONEL SOUL<small>EXE Soul</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-xzero">X<small>Zero4</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-zero">ZERO<small>Zero4</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-zxvent">ZX VENT<small>Model ZX</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="x-zxaile">ZX AILE<small>Model ZX</small></button>
+          <button class="starterBtn" type="button" id="armourPresetBtn">FULL SET → MIX<small>Use set as mix base</small></button>
+          <button class="starterBtn" type="button" id="armourRandomBtn">RANDOM MIX<small>Surprise me</small></button>
         </div>
         <div id="lookRows"></div>
       </div>
@@ -763,7 +776,7 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 40 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 41 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -783,7 +796,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 40
+   Net Navi Battle — Build 41
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1166,14 +1179,22 @@ function saveCust() {
 }
 
 /* ---------------- Navi looks (cosmetic parts) ---------------- */
-const LOOK_PARTS = [
-  { key:"head",      label:"Head",      options:["Classic","Horned","Scout","Royal"] },
-  { key:"torso",     label:"Torso",     options:["Classic","Heavy","Sleek","Grand Core"] },
-  { key:"shoulders", label:"Shoulders", options:["Classic","Spiked","Bulwark","Winged"] },
-  { key:"arms",      label:"Arms",      options:["Classic","Gauntlets","Sleek","Blade Fins"] },
-  { key:"legs",      label:"Legs",      options:["Classic","Heavy","Swift"] },
-  { key:"feet",      label:"Feet",      options:["Classic Boots","Heavy Boots","Hover","Claw Toe"] }
+/* Build 40: armour mix-and-match. Each slot picks one of seven X
+   armours; parts sit on top of the rigged EXE base body and follow
+   its bones. Full sets remain selectable as complete models. */
+const ARMOURS = [
+  { id:"normal", label:"Normal" }, { id:"light", label:"Light" },
+  { id:"giga", label:"Giga" }, { id:"max", label:"Max" },
+  { id:"force", label:"Force" }, { id:"falcon", label:"Falcon" },
+  { id:"gaea", label:"Gaea" }, { id:"proto", label:"Proto Soul" },
+  { id:"colonel", label:"Colonel Soul" }, { id:"xzero", label:"X (Zero4)" },
+  { id:"zero", label:"Zero" }, { id:"zxvent", label:"ZX Vent" },
+  { id:"zxaile", label:"ZX Aile" }
 ];
+const LOOK_PARTS = ["head","torso","shoulders","arms","legs","feet"].map(key => ({
+  key, label: key[0].toUpperCase() + key.slice(1),
+  options: ARMOURS.map(a => a.label)
+}));
 /* Six Starter Rookies (Build 33): Male/Female x A/B/C palettes, plain
    humble armour, full-face visor helmets for all. Crest: A point fin,
    B notched fin, C swept fin. Palette = armour/accent; the chosen Navi
@@ -1210,8 +1231,10 @@ function sanitizeLook(look) {
   // over as the custom armour/accent base.
   out.body = out.rookie ? STARTER_ROOKIES[out.rookie].body
            : (look && look.body === "f") ? "f" : "m";
-  out.form = ["exe", "falzar", "gregar", "shadowman", "code"].includes(look && look.form)
-    ? look.form : "exe";
+  const FORM_IDS = ["exe", "falzar", "gregar", "shadowman", "armour",
+                    ...ARMOURS.map(a => "x-" + a.id)];
+  out.form = (look && look.form === "code") ? "armour"   // old CUSTOM migrates to armour mix
+    : FORM_IDS.includes(look && look.form) ? look.form : "exe";
   out.palette = out.rookie ? out.rookie
               : (look && typeof look.palette === "string" && STARTER_ROOKIES[look.palette])
                 ? look.palette : 0;
@@ -2687,6 +2710,93 @@ function buildSculptedNavi(colorIdx, slot, lookIn, targetScene, entry) {
            sculpted: true, rigged, sculptedParts: Object.keys(parts) };
 }
 
+/* ================= Armour mix-and-match (Build 40) =================
+   models/armour-parts.glb: 7 X armours segmented into named parts
+   (normal_head, falcon_torso, gaea_armL_lower, ...), normalised
+   height 1.8, feet y=0, facing +Z, shared pose. Full set = all parts
+   of one armour as a statue. Mix = parts overlaid on the rigged EXE
+   base, bone.attach()ed at idle so they follow skeletal animation. */
+const armourParts = { status: "idle", template: null, file: "models/armour-parts.glb" };
+function loadArmourParts() {
+  if (armourParts.status !== "idle") return;
+  try { if (new URLSearchParams(location.search).get("model") === "off") {
+    armourParts.status = "absent"; return; } } catch (e) {}
+  if (typeof THREE.GLTFLoader !== "function") { armourParts.status = "absent"; return; }
+  armourParts.status = "loading";
+  new THREE.GLTFLoader().load(armourParts.file,
+    gltf => { armourParts.template = gltf.scene; armourParts.status = "ready";
+      try { rebuildLookPreview(); } catch (e) {}
+      try { if (typeof state !== "undefined" && state) buildNavis(); } catch (e) {} },
+    undefined, () => { armourParts.status = "absent"; });
+}
+const ARMOUR_SUBPARTS = {
+  head: ["head"], torso: ["torso"], shoulders: ["shoulders"],
+  arms: ["armL_upper", "armL_lower", "armR_upper", "armR_lower"],
+  legs: ["legL_upper", "legL_lower", "legR_upper", "legR_lower"],
+  feet: ["feetL", "feetR"]
+};
+function armourPartMesh(armourId, sub) {
+  if (!armourParts.template) return null;
+  let found = null;
+  armourParts.template.traverse(o => { if (!found && o.name === armourId + "_" + sub) found = o; });
+  return found ? found.clone(true) : null;
+}
+function buildArmourFullSet(colorIdx, slot, lookIn, targetScene, armourId) {
+  const group = new THREE.Group();
+  for (const subs of Object.values(ARMOUR_SUBPARTS))
+    for (const sub of subs) {
+      const m = armourPartMesh(armourId, sub);
+      if (m) group.add(m);
+    }
+  if (!group.children.length) return null;
+  return buildSculptedNavi(colorIdx, slot, lookIn, targetScene,
+    { template: group, animations: [], file: "armour-" + armourId });
+}
+/* Overlay selected parts on animated EXE base. Parts are placed in
+   group space aligned to the fitted EXE (height SCULPTED_TARGET_H),
+   per-slot scale multipliers compensate EXE's chibi proportions,
+   then bone.attach() preserves world transform so idle/attack/win
+   clips carry the armour. */
+function attachArmourParts(navi, look) {
+  const S = SCULPTED_TARGET_H / 1.8;
+  const MULT = { head: 1.28, torso: 1.14, shoulders: 1.12, arms: 1.06, legs: 1.02, feet: 1.08 };
+  const BONES = {
+    head: [/bip head/], torso: [/spine1/], shoulders: [/spine1/],
+    armL_upper: [/l upperarm/], armL_lower: [/l forearm/],
+    armR_upper: [/r upperarm/], armR_lower: [/r forearm/],
+    legL_upper: [/l thigh/], legL_lower: [/l calf/],
+    legR_upper: [/r thigh/], legR_lower: [/r calf/],
+    feetL: [/l foot/], feetR: [/r foot/]
+  };
+  const placed = [];
+  for (const part of LOOK_PARTS) {
+    const armourId = ARMOURS[look[part.key] % ARMOURS.length].id;
+    for (const sub of ARMOUR_SUBPARTS[part.key]) {
+      const mesh = armourPartMesh(armourId, sub);
+      if (!mesh) continue;
+      mesh.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true;
+        const fix = m => { if (m && m.map && THREE.SRGBColorSpace !== undefined)
+          m.map.colorSpace = THREE.SRGBColorSpace; return m; };
+        o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material); } });
+      const box = new THREE.Box3().setFromObject(mesh);
+      const c = box.getCenter(new THREE.Vector3());
+      const m = MULT[part.key] || 1;
+      mesh.scale.setScalar(S * m);
+      mesh.position.copy(c).multiplyScalar(S * (1 - m));
+      mesh.position.y += 0.02;
+      navi.group.add(mesh);
+      placed.push({ mesh, sub });
+    }
+  }
+  navi.group.updateMatrixWorld(true);
+  for (const { mesh, sub } of placed) {
+    const bone = sculptedFindBone(navi.group, BONES[sub] || [/spine1/]);
+    if (bone && bone !== mesh) bone.attach(mesh);
+  }
+  navi.armourMix = true;
+  return navi;
+}
+
 /* ================= Battle chip model (models/chip.glb) =================
    One geometry, per-chip generated label textures. Flourish only:
    chip-use fly-in + CUSTOM redraw fan; HUD cards keep readable UI. */
@@ -2791,7 +2901,18 @@ function updateChipFx(dt) {
 /* ================= end sculpted model import ================= */
 
 function buildNavi(colorIdx, slot, lookIn, targetScene) {
-  const formEntry = sculptedForms[sanitizeLook(lookIn).form];
+  const formLook = sanitizeLook(lookIn);
+  if (formLook.form.startsWith("x-") || formLook.form === "armour") loadArmourParts();
+  if (formLook.form.startsWith("x-") && armourParts.status === "ready") {
+    const full = buildArmourFullSet(colorIdx, slot, lookIn, targetScene, formLook.form.slice(2));
+    if (full) return full;
+  }
+  if (formLook.form === "armour" && armourParts.status === "ready" &&
+      sculptedForms.exe.status === "ready" && sculptedForms.exe.template) {
+    const base = buildSculptedNavi(colorIdx, slot, lookIn, targetScene, sculptedForms.exe);
+    return attachArmourParts(base, formLook);
+  }
+  const formEntry = sculptedForms[formLook.form];
   if (formEntry && formEntry.status === "ready" && formEntry.template)
     return buildSculptedNavi(colorIdx, slot, lookIn, targetScene, formEntry);
   const look = sanitizeLook(lookIn);
@@ -4755,36 +4876,35 @@ function renderLooks() {
       falzar: "FORM: FALZAR — beast form (statue pose, effects still fire).",
       gregar: "FORM: GREGAR — beast form. The CPU fights as Gregar too.",
       shadowman: "FORM: SHADOWMAN — ninja Navi with Muramasa, full skeletal animation (idle, slash, heavy, win, hit, logout).",
-      code: "FORM: CUSTOM — your Starter Rookie / part-built Navi below." }[myLook.form || "exe"];
-  document.querySelectorAll(".starterBtn").forEach(b => {
-    const on = myLook.rookie === b.dataset.starter;
-    b.classList.toggle("active", on);
-    b.setAttribute("aria-pressed", on ? "true" : "false");
-  });
-  if (rookieState) rookieState.textContent = myLook.rookie
-    ? "★ STARTER ROOKIE — " + STARTER_ROOKIES[myLook.rookie].label + " · " +
-      STARTER_ROOKIES[myLook.rookie].palette + ". Swap any part to evolve (body + palette carry over)."
-    : "Custom look — tap a starter above to return to a Starter Rookie.";
+      armour: "FORM: MIX & MATCH — armour parts on the animated EXE base. Cycle parts below." }[myLook.form || "exe"] ||
+    ("FORM: " + (myLook.form || "").replace("x-", "").toUpperCase() + " ARMOUR — full set model.");
+  if (rookieState) rookieState.textContent =
+    "MIX: " + LOOK_PARTS.map(p => p.label + " " + ARMOURS[myLook[p.key]].label).join(" · ");
   const box = $("lookRows"); box.innerHTML = "";
   for (const part of LOOK_PARTS) {
-    const row = document.createElement("div"); row.className = "lookRow";
-    const name = document.createElement("div"); name.className = "lookName"; name.textContent = part.label;
-    const prev = document.createElement("button"); prev.textContent = "◀";
-    prev.setAttribute("aria-label", "Previous " + part.label);
-    const val = document.createElement("div"); val.className = "lookVal";
-    val.textContent = myLook.rookie ? "Rookie" : part.options[myLook[part.key]];
-    const next = document.createElement("button"); next.textContent = "▶";
-    next.setAttribute("aria-label", "Next " + part.label);
-    const cycle = d => {
-      ensureAudio(); sfx.click(); buzz(12);
-      if (myLook.rookie)  // exit rookie: Classic base, body + palette carry over…
-        myLook = sanitizeLook({ body: myLook.body, palette: myLook.rookie, form: myLook.form });
-      myLook[part.key] = ((myLook[part.key] + d) % part.options.length + part.options.length) % part.options.length;  // …plus this part
-      saveLook(); renderLooks(); rebuildLookPreview();
-    };
-    prev.addEventListener("click", () => cycle(-1));
-    next.addEventListener("click", () => cycle(1));
-    row.append(name, prev, val, next);
+    const row = document.createElement("div"); row.className = "lookRow armourRow";
+    const name = document.createElement("div"); name.className = "lookName";
+    name.textContent = part.label;
+    const strip = document.createElement("div"); strip.className = "armourStrip";
+    strip.setAttribute("role", "group");
+    strip.setAttribute("aria-label", part.label + " armour source");
+    ARMOURS.forEach((a, i) => {
+      const chip = document.createElement("button");
+      chip.type = "button"; chip.className = "armourChip";
+      chip.textContent = a.label;
+      const on = myLook[part.key] === i && myLook.form === "armour";
+      chip.classList.toggle("active", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+      chip.addEventListener("click", () => {
+        ensureAudio(); sfx.click(); buzz(12); loadArmourParts();
+        myLook = sanitizeLook({ ...myLook, form: "armour" });
+        myLook[part.key] = i;
+        saveLook(); renderLooks(); rebuildLookPreview();
+      });
+      strip.appendChild(chip);
+      if (on) requestAnimationFrame(() => chip.scrollIntoView({ inline: "center", block: "nearest" }));
+    });
+    row.append(name, strip);
     box.appendChild(row);
   }
 }
@@ -4795,12 +4915,20 @@ document.querySelectorAll(".formBtn").forEach(b =>
     myLook = sanitizeLook({ ...myLook, form: b.dataset.form });
     saveLook(); renderLooks(); rebuildLookPreview();
   }));
-document.querySelectorAll(".starterBtn:not(.formBtn)").forEach(b =>
-  b.addEventListener("click", () => {
-    ensureAudio(); sfx.click(); buzz(12);
-    myLook = sanitizeLook({ rookie: b.dataset.starter, form: myLook.form });
-    saveLook(); renderLooks(); rebuildLookPreview();
-  }));
+$("armourPresetBtn").addEventListener("click", () => {
+  ensureAudio(); sfx.click(); buzz(12);
+  const idx = myLook.form.startsWith("x-")
+    ? ARMOURS.findIndex(a => "x-" + a.id === myLook.form) : 0;
+  const mix = {}; for (const p of LOOK_PARTS) mix[p.key] = Math.max(0, idx);
+  myLook = sanitizeLook({ ...myLook, ...mix, form: "armour" });
+  saveLook(); renderLooks(); rebuildLookPreview();
+});
+$("armourRandomBtn").addEventListener("click", () => {
+  ensureAudio(); sfx.click(); buzz(12);
+  const mix = {}; for (const p of LOOK_PARTS) mix[p.key] = Math.floor(Math.random() * ARMOURS.length);
+  myLook = sanitizeLook({ ...myLook, ...mix, form: "armour" });
+  saveLook(); renderLooks(); rebuildLookPreview();
+});
 
 /* NAVI LOOKS preview (Build 30, model Build 32): live 3D turntable of the ACTUAL
    battle model — same buildNavi builder, current colour + Looks —
@@ -4951,7 +5079,7 @@ function rebuildLookPreview() {
   lookPreviewKick();
   if (reducedMotion) lookPreviewFrame(performance.now(), true);
 }
-loadSculptedNavi(); loadChipModel();   // async model swaps when loaded
+loadSculptedNavi(); loadChipModel();  // armour-parts.glb lazy-loads on first armour selection   // async model swaps when loaded
 rebuildLookPreview();
 $("joinCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
 $("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") { saveProfile(); joinRoom(); } });
@@ -4971,7 +5099,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 40;
+const CURRENT_BUILD = 41;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
