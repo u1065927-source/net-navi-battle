@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 26
+# Net Navi Battle — Build 28
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -103,17 +103,26 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 26
-  refines the PET menu motion (FLIP transform-only zoom, reserved status
-  readouts, no landing snap, cropped dead shell): the whole PET animates in, holds, then zooms into
-  its screen (73% of shell width, framed by shell + gold trim) until the
-  semi-futuristic holo display is almost full-screen; PET button zooms
-  back out, tap skips the intro, reduced motion goes straight to zoomed.
-  Fixed-aspect shield shell, broad rounded bottom, attached grip, square
-  anime Navi portrait, red JACK IN core (creates a room), holo panels
-  below the device; shell colour follows the chosen Navi colour.
-- `navi.webp` — anime Navi art shown on the PET screen (original,
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 28:
+  short, stubby PET (360x595 shell like the Advanced PET photo — screen
+  in the upper half, red JACK IN core close below it, broad rounded
+  bottom wrapping tight underneath, no empty shell). The whole PET
+  animates in, holds, then zooms into its screen (73% of shell width,
+  framed by shell + gold trim) until the semi-futuristic holo display
+  is almost full-screen; PET button zooms back out, tap skips the
+  intro, reduced motion goes straight to zoomed. Shell colour follows
+  the chosen Navi colour; holo panels sit below the device. NAVI LOOKS
+  preview is the full-body anime artwork on a glowing disc (colour
+  tints the glow/disc; part choices apply in battle — no second WebGL
+  renderer in the menu). Battle Navi rebuilt smoother and rounder
+  (lathe torso, capsule limbs, rounded helmet with gold crest fin,
+  anime face with glowing eyes, red core in gold ring, chunky cannon);
+  all Looks variants and animations preserved, segment counts follow
+  the graphics tier.
+- `navi.webp` — anime Navi portrait shown on the PET screen (original,
   generated for this game; cached in the app shell).
+- `navi-full.webp` — full-body anime Navi artwork for the NAVI LOOKS
+  preview (original, generated for this game; cached in the app shell).
 - `manifest.webmanifest` + `icon-192.png`, `icon-512.png`,
   `icon-maskable-512.png`, `apple-touch-icon.png` — installable-app identity
   (original geometric emblem, generated for this game).

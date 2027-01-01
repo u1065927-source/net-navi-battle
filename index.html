@@ -150,9 +150,13 @@
   #petZoomBtn:active { transform: scale(.96); }
   /* PET device: fixed aspect ratio matching the shell SVG viewBox, so
      the curves/trim are never stretched. Panels sit below the device. */
-  .petWrap { position: relative; z-index: 1; margin: 0 auto;
-    width: min(358px, 100%, calc((100dvh - 44px) * 0.4737)); }
-  .petDevice { position: relative; aspect-ratio: 360 / 760;
+  /* Short and stubby like the Advanced PET photo: 360x595 shell,
+     screen in the upper half, core close below it, rounded bottom
+     wrapping tight underneath. --ps scales content with device width
+     (set in JS; zoom multiplies it), so proportions never distort. */
+  .petWrap { --ps: .93; position: relative; z-index: 1; margin: 0 auto;
+    width: min(364px, 100%, calc((100dvh - 44px) * 0.605)); }
+  .petDevice { position: relative; aspect-ratio: 360 / 595;
     filter: drop-shadow(0 18px 28px rgba(0,0,0,.55)); }
   .petDevice.petIn { animation: petIn .7s cubic-bezier(.22,.61,.21,1) both; }
   @keyframes petIn { from { opacity: 0; transform: translateY(40px) scale(.94); }
@@ -168,13 +172,13 @@
   .petDevice.petAnimating .tagline, .petDevice.petAnimating #statsLine { text-shadow: none; }
   .petWrap.petZoomedCrop { overflow: hidden; }
   .petShell { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .petContent { position: absolute; inset: 0; padding: calc(24px*var(--ps)) 5% calc(32px*var(--ps));
+  .petContent { position: absolute; inset: 0; padding: calc(14px*var(--ps)) 5% calc(20px*var(--ps));
     display: flex; flex-direction: column; }
   .petPanels { margin-top: 20px; text-align: left; }
   .petPanels .panel:first-child { margin-top: 0; }
   h1.petLogo { margin: 0; color: #fff; font-style: italic; font-weight: 1000;
-    letter-spacing: .16em; font-size: calc(28px*var(--ps)); line-height: 1; text-shadow: 2px 2px 0 rgba(4,39,95,.85); }
-  .tagline { margin: calc(5px*var(--ps)) 0 calc(9px*var(--ps)); color: #dff3ff; font-weight: 700; font-size: calc(11.5px*var(--ps));
+    letter-spacing: .16em; font-size: calc(25px*var(--ps)); line-height: 1; text-shadow: 2px 2px 0 rgba(4,39,95,.85); }
+  .tagline { margin: calc(4px*var(--ps)) 0 calc(6px*var(--ps)); color: #dff3ff; font-weight: 700; font-size: calc(11.5px*var(--ps));
     text-shadow: 0 1px 4px rgba(0,0,0,.6); }
   /* Screen fits INSIDE the PET frame: 73% of shell width, centred,
      shell + gold trim (at ~11%/89%) framing both sides. Semi-futuristic
@@ -200,15 +204,15 @@
   .petScreen:before { top: 3px; right: 3px; border-left: none; border-bottom: none; }
   .petScreen:after { bottom: 3px; left: 3px; border-right: none; border-top: none; }
   .petStatus { display: flex; justify-content: space-between; gap: 8px; align-items: center;
-    flex-wrap: nowrap; min-height: calc(28px*var(--ps));
+    flex-wrap: nowrap; min-height: calc(27px*var(--ps));
     padding: calc(6px*var(--ps)) calc(8px*var(--ps)); font-size: calc(11px*var(--ps)); font-weight: 800; letter-spacing: .06em;
     background: linear-gradient(90deg, rgba(0,10,34,.78), rgba(6,40,84,.55), rgba(0,10,34,.78));
     border-bottom: 1px solid rgba(94,231,255,.5); text-shadow: 0 0 7px rgba(94,231,255,.85); }
   #saveStatus { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden;
     text-overflow: ellipsis; color: #cfe9ff; }
   #petPerf { flex: none; min-width: calc(112px*var(--ps)); text-align: right; color: #9be7ff; white-space: nowrap; }
-  .petHero { display: flex; gap: calc(8px*var(--ps)); align-items: center; padding: calc(8px*var(--ps)) calc(8px*var(--ps)) 0; }
-  .petNavi { flex: none; width: calc(72px*var(--ps)); height: calc(72px*var(--ps)); object-fit: cover; object-position: 50% 16%;
+  .petHero { display: flex; gap: calc(8px*var(--ps)); align-items: center; padding: calc(6px*var(--ps)) calc(8px*var(--ps)) 0; }
+  .petNavi { flex: none; width: calc(66px*var(--ps)); height: calc(66px*var(--ps)); object-fit: cover; object-position: 50% 16%;
     border-radius: 6px 14px 6px 14px; border: 1px solid rgba(94,231,255,.65);
     box-shadow: 0 0 14px rgba(46,197,255,.45), 0 6px 12px rgba(0,0,0,.5); background: #07122e; }
   .petHeroMain { flex: 1; min-width: 0; }
@@ -217,18 +221,21 @@
   #playerName { min-height: calc(44px*var(--ps)); font-size: calc(16px*var(--ps)); padding: calc(7px*var(--ps)) calc(9px*var(--ps)); border-radius: 4px 12px 4px 12px;
     background: linear-gradient(160deg, rgba(8,32,72,.92), rgba(3,12,36,.95));
     border-color: rgba(94,231,255,.65); box-shadow: inset 0 0 14px rgba(46,197,255,.25); }
-  #statsLine { overflow-wrap: anywhere; min-height: calc(31px*var(--ps)); margin-top: calc(5px*var(--ps)); font-weight: 800; font-size: calc(11.5px*var(--ps)); line-height: 1.35;
+  #statsLine { overflow-wrap: anywhere; min-height: calc(29px*var(--ps)); margin-top: calc(4px*var(--ps)); font-weight: 800; font-size: calc(11.5px*var(--ps)); line-height: 1.35;
     text-shadow: 0 0 6px rgba(94,231,255,.55); }
-  .petBars { margin-top: calc(4px*var(--ps)); font-size: calc(11px*var(--ps)); line-height: 1.2; font-weight: 800; letter-spacing: .12em; color: #9be7ff; }
-  .petBar { height: calc(6px*var(--ps)); border-radius: 99px; background: rgba(0,0,0,.6); overflow: hidden; margin: calc(1px*var(--ps)) 0 calc(3px*var(--ps));
+  .petBars { margin-top: calc(3px*var(--ps)); display: grid; gap: calc(3px*var(--ps));
+    font-size: calc(11px*var(--ps)); line-height: 1.2; font-weight: 800; letter-spacing: .12em; color: #9be7ff; }
+  .petBarRow { display: flex; align-items: center; gap: calc(6px*var(--ps)); }
+  .petBarRow span { flex: none; width: calc(20px*var(--ps)); }
+  .petBar { flex: 1; height: calc(7px*var(--ps)); border-radius: 99px; background: rgba(0,0,0,.6); overflow: hidden; margin: 0;
     border: 1px solid rgba(94,231,255,.35); box-shadow: inset 0 1px 3px #000, 0 0 8px rgba(46,197,255,.3); }
   .petBar i { display: block; height: 100%; border-radius: 99px; }
   .petBar .hpFill { width: 100%; background: linear-gradient(90deg,#37e08b,#b6ff5e);
     box-shadow: 0 0 9px rgba(92,255,150,.85); }
   #petXpFill { width: 0%; background: linear-gradient(90deg,#2ec5ff,#c05eff); transition: width .3s ease;
     box-shadow: 0 0 9px rgba(120,190,255,.85); }
-  .petMenu { padding: calc(7px*var(--ps)) calc(8px*var(--ps)) calc(2px*var(--ps)); display: grid; gap: calc(6px*var(--ps)); }
-  .petMenu .lobbyBtn { margin-top: 0; min-height: calc(45px*var(--ps)); padding: calc(9px*var(--ps)) calc(11px*var(--ps)); font-size: calc(14px*var(--ps));
+  .petMenu { padding: calc(6px*var(--ps)) calc(8px*var(--ps)) calc(2px*var(--ps)); display: grid; gap: calc(5px*var(--ps)); }
+  .petMenu .lobbyBtn { margin-top: 0; min-height: calc(48px*var(--ps)); padding: calc(9px*var(--ps)) calc(11px*var(--ps)); font-size: calc(14px*var(--ps));
     letter-spacing: .05em; border: 1.5px solid rgba(174,233,255,.9);
     border-radius: 4px 14px 4px 14px; text-align: left; position: relative; overflow: hidden;
     text-shadow: 0 1px 4px rgba(0,0,0,.65), 0 0 9px rgba(160,240,255,.45);
@@ -244,7 +251,7 @@
   .lobbyBtn:disabled { opacity: .45; }
   /* Reserved code/status area: screen height stays put when a room
      code appears, so the core never gets pushed off the shell. */
-  .petCodeArea { min-height: calc(64px*var(--ps)); display: flex; flex-direction: column; justify-content: center; }
+  .petCodeArea { min-height: calc(48px*var(--ps)); display: flex; flex-direction: column; justify-content: center; }
   #roomCodeBox { display: none; text-align: center; padding: 4px 8px 0; }
   #roomCode { font-size: calc(24px*var(--ps)); line-height: 1.15; font-weight: 1000; letter-spacing: .16em; padding-left: .16em;
     white-space: nowrap; color: #ffe95e; text-shadow: 0 0 20px rgba(255,217,62,.6); }
@@ -252,9 +259,9 @@
     font-size: calc(12.5px*var(--ps)); color: #d8f6ff; text-align: center; text-shadow: 0 0 7px rgba(94,231,255,.6); }
   #status.err { color: #ff8fa5; }
   /* Big red core = JACK IN (creates a room), battle chip beside it. */
-  .petCoreRow { position: relative; margin-top: auto; padding-top: calc(12px*var(--ps)); }
+  .petCoreRow { position: relative; margin-top: auto; padding-top: calc(10px*var(--ps)); }
   #coreBtn {
-    display: block; width: calc(100px*var(--ps)); height: calc(100px*var(--ps)); margin: 0 auto; border-radius: 50%; cursor: pointer;
+    display: block; width: calc(94px*var(--ps)); height: calc(94px*var(--ps)); margin: 0 auto; border-radius: 50%; cursor: pointer;
     border: calc(7px*var(--ps)) solid #e3b23c; color: #fff; font-weight: 1000; font-size: calc(15px*var(--ps)); letter-spacing: .08em;
     background: radial-gradient(circle at 36% 30%,#ff9a9a,#d81b3e 55%,#7d081d);
     box-shadow: 0 10px 20px rgba(0,0,0,.55), inset 0 5px 9px rgba(255,255,255,.5), inset 0 -12px 18px rgba(0,0,0,.5);
@@ -265,9 +272,9 @@
   #coreBtn span { position: relative; }
   #coreBtn:active { transform: scale(.95); filter: brightness(1.25); }
   .petDevice:has(#createBtn:disabled) #coreBtn { opacity: .45; }
-  .petJack { text-align: center; margin-top: calc(7px*var(--ps)); color: #eaffff; font-size: calc(11px*var(--ps)); font-weight: 1000;
+  .petJack { text-align: center; margin-top: calc(6px*var(--ps)); color: #eaffff; font-size: calc(11px*var(--ps)); font-weight: 1000;
     letter-spacing: .24em; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
-  .petChip { position: absolute; right: 1.5%; bottom: calc(34px*var(--ps)); width: calc(50px*var(--ps)); pointer-events: none;
+  .petChip { position: absolute; right: 2%; bottom: calc(26px*var(--ps)); width: calc(48px*var(--ps)); pointer-events: none;
     background: linear-gradient(165deg,#9fd8f5,#3d8fd1); border-radius: 10px 10px 4px 4px;
     padding: 7px 6px 15px; transform: rotate(8deg);
     box-shadow: 0 12px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6); }
@@ -338,14 +345,13 @@
     #banner .bigBtn { min-height: 48px; padding: 10px 18px; }
     .card { max-width: 480px; }
     .petWrap { width: 300px; }
-    .petContent { padding-top: calc(18px*var(--ps)); }
-    h1.petLogo { font-size: calc(24px*var(--ps)); }
-    .tagline { margin-bottom: calc(7px*var(--ps)); }
-    .petNavi { width: calc(64px*var(--ps)); height: calc(64px*var(--ps)); }
+    .petContent { padding-top: calc(14px*var(--ps)); }
+    h1.petLogo { font-size: calc(23px*var(--ps)); }
+    .petNavi { width: calc(60px*var(--ps)); height: calc(60px*var(--ps)); }
     .tagline { display: none; }
-    .petContent { padding-bottom: calc(20px*var(--ps)); }
-    .petCodeArea { min-height: calc(52px*var(--ps)); }
-    #coreBtn { width: calc(92px*var(--ps)); height: calc(92px*var(--ps)); }
+    .petContent { padding-bottom: calc(14px*var(--ps)); }
+    .petCodeArea { min-height: calc(46px*var(--ps)); }
+    #coreBtn { width: calc(88px*var(--ps)); height: calc(88px*var(--ps)); }
     .panel { padding: 13px; margin-top: 11px; }
   }
   /* Small landscape (e.g. 568x320, incl. notch safe-areas): shrink the
@@ -377,8 +383,8 @@
     .chip { width: 74px; min-height: 52px; font-size: 12px; }
     .chip .icon { font-size: 16px; }
     #topBtns { top: calc(124px + env(safe-area-inset-top)); }
-    .petContent { padding: calc(20px*var(--ps)) 4% calc(28px*var(--ps)); }
-    .petNavi { width: calc(68px*var(--ps)); height: calc(68px*var(--ps)); }
+    .petContent { padding: calc(14px*var(--ps)) 4% calc(18px*var(--ps)); }
+    .petNavi { width: calc(64px*var(--ps)); height: calc(64px*var(--ps)); }
     .panel { padding: 13px; }
     .swatch { width: 46px; height: 46px; }
   }
@@ -391,21 +397,21 @@
     #connPill { max-width: 28vw; font-size: 10px; padding: 3px 6px; }
     .chip { width: 70px; }
     #redrawBtn { font-size: 12px; padding: 6px 9px; }
-    .petContent { padding: calc(12px*var(--ps)) 4% calc(18px*var(--ps)); }
-    h1.petLogo { font-size: calc(22px*var(--ps)); }
-    .tagline { font-size: calc(11px*var(--ps)); margin-bottom: calc(6px*var(--ps)); }
-    .petNavi { width: calc(58px*var(--ps)); height: calc(58px*var(--ps)); }
+    .petContent { padding: calc(10px*var(--ps)) 4% calc(14px*var(--ps)); }
+    h1.petLogo { font-size: calc(21px*var(--ps)); }
+    .tagline { font-size: calc(11px*var(--ps)); margin-bottom: calc(4px*var(--ps)); }
+    .petNavi { width: calc(54px*var(--ps)); height: calc(54px*var(--ps)); }
     #statsLine { font-size: calc(11px*var(--ps)); }
-    .petMenu { gap: calc(5px*var(--ps)); padding-top: calc(5px*var(--ps)); }
+    .petMenu { gap: calc(4px*var(--ps)); padding-top: calc(5px*var(--ps)); }
     .petMenu .lobbyBtn { font-size: calc(13.5px*var(--ps)); min-height: calc(44px*var(--ps)); }
-    .petCodeArea { min-height: calc(52px*var(--ps)); }
-    .petChip { width: calc(44px*var(--ps)); right: 1%; }
-    .petCoreRow { padding-top: calc(10px*var(--ps)); }
-    #coreBtn { width: calc(88px*var(--ps)); height: calc(88px*var(--ps)); }
+    .petCodeArea { min-height: calc(44px*var(--ps)); }
+    .petChip { width: calc(42px*var(--ps)); right: 1%; }
+    .petCoreRow { padding-top: calc(8px*var(--ps)); }
+    #coreBtn { width: calc(84px*var(--ps)); height: calc(84px*var(--ps)); }
   }
 
   @media (orientation: portrait) and (max-height: 620px) {
-    .petWrap { width: min(330px, 100%); }
+    .petWrap { width: min(330px, 100%, calc((100dvh - 44px) * 0.605)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .petDevice.petIn { animation: none; }
@@ -437,9 +443,37 @@
     border:2px solid rgba(255,255,255,.18); border-radius:10px; padding:8px 4px; font-size:14px; }
 
   #lookPreviewWrap { display:flex; justify-content:center; margin:6px 0 12px; }
-  #lookPreview { width:min(320px,100%); height:300px; border-radius:16px; display:block;
-    background:radial-gradient(ellipse at 50% 78%, rgba(83,200,255,.35), rgba(10,20,50,.15) 62%, rgba(0,0,0,.25));
-    border:2px solid rgba(255,255,255,.18); }
+  /* Anime hero sprite on a glowing disc; --lookTint follows Navi colour.
+     Same footprint as the old 3D preview, no second WebGL renderer. */
+  #lookPreview { --lookTint:#18b7ff; position:relative; width:min(320px,100%); height:300px;
+    border-radius:16px; overflow:hidden; isolation:isolate;
+    background:
+      radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--lookTint) 26%, transparent), transparent 62%),
+      radial-gradient(ellipse at 50% 82%, color-mix(in srgb, var(--lookTint) 38%, transparent), transparent 58%),
+      linear-gradient(180deg,#0a1a42,#050d26 72%);
+    border:2px solid color-mix(in srgb, var(--lookTint) 55%, rgba(255,255,255,.18));
+    box-shadow:inset 0 0 34px color-mix(in srgb, var(--lookTint) 30%, transparent), inset 0 1px 0 rgba(255,255,255,.25); }
+  #lookPreview:before { content:""; position:absolute; inset:0; z-index:0; opacity:.5;
+    background:repeating-linear-gradient(0deg, rgba(140,230,255,.07) 0 1px, transparent 1px 4px); }
+  .lookDisc { position:absolute; z-index:1; left:50%; bottom:14px; width:196px; height:44px;
+    transform:translateX(-50%); border-radius:50%;
+    background:radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--lookTint) 72%, #fff) 0%, color-mix(in srgb, var(--lookTint) 55%, #0a2a66) 46%, rgba(4,12,36,.9) 78%);
+    box-shadow:0 0 26px color-mix(in srgb, var(--lookTint) 65%, transparent), 0 10px 18px rgba(0,0,0,.55),
+      inset 0 2px 3px rgba(255,255,255,.65), inset 0 -6px 10px rgba(0,0,0,.5); }
+  .lookDisc:after { content:""; position:absolute; inset:7px 16px; border-radius:50%;
+    border:2px solid rgba(220,250,255,.55); }
+  #lookSprite { position:absolute; z-index:2; left:50%; bottom:24px; height:272px; width:auto;
+    transform:translateX(-50%); pointer-events:none; user-select:none; -webkit-user-drag:none;
+    filter:drop-shadow(0 0 14px color-mix(in srgb, var(--lookTint) 45%, transparent)) drop-shadow(0 12px 12px rgba(0,0,0,.55));
+    -webkit-mask-image:radial-gradient(ellipse 88% 96% at 50% 46%, #000 72%, transparent 99%);
+            mask-image:radial-gradient(ellipse 88% 96% at 50% 46%, #000 72%, transparent 99%);
+    animation:lookBob 3.2s ease-in-out infinite; }
+  @keyframes lookBob { 0%,100% { transform:translateX(-50%) translateY(0); }
+    50% { transform:translateX(-50%) translateY(-7px); } }
+  #lookPreviewTag { position:absolute; z-index:3; left:10px; right:10px; bottom:8px; text-align:center;
+    font-size:10.5px; font-weight:900; letter-spacing:.14em; color:#dff6ff;
+    text-shadow:0 1px 5px #000, 0 0 12px color-mix(in srgb, var(--lookTint) 70%, transparent); }
+  @media (prefers-reduced-motion: reduce) { #lookSprite { animation:none; } }
 </style>
 </head>
 <body>
@@ -497,7 +531,7 @@
     <div class="petZoomBar"><button id="petZoomBtn" aria-label="Zoom to PET screen">⛶ SCREEN</button></div>
     <div class="petWrap">
       <div class="petDevice">
-        <svg class="petShell" viewBox="0 0 360 760" aria-hidden="true">
+        <svg class="petShell" viewBox="0 0 360 595" aria-hidden="true">
           <defs>
             <linearGradient id="petShellG" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="#2b9be8" style="stop-color:color-mix(in srgb, var(--shell) 62%, #ffffff)"/>
@@ -511,21 +545,21 @@
               <stop offset="0" stop-color="#d7dee8"/><stop offset="1" stop-color="#8d99a9"/>
             </linearGradient>
             <clipPath id="petClip">
-              <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 355 320 485 296 590 C276 675 232 736 180 744 C128 736 84 675 64 590 C40 485 31 355 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z"/>
+              <path d="M180 10 C250 4 312 18 330 58 C342 86 340 150 336 230 C331 330 318 430 288 505 C262 562 224 582 180 582 C136 582 98 562 72 505 C42 430 29 330 24 230 C20 150 18 86 30 58 C48 18 110 4 180 10 Z"/>
             </clipPath>
           </defs>
           <!-- grey grip, attached to the right side of the shell -->
-          <path d="M318 205 C348 218 358 250 354 315 C350 378 338 410 312 424 L312 388 C330 376 336 348 334 312 C332 272 326 248 310 238 Z" fill="url(#petGripG)" stroke="#6d7887" stroke-width="2"/>
+          <path d="M316 150 C346 162 356 196 352 248 C348 298 334 326 310 338 L310 306 C328 294 336 270 337 240 C338 206 330 188 314 180 Z" fill="url(#petGripG)" stroke="#6d7887" stroke-width="2"/>
           <!-- shell: continuous curvature, broad rounded bottom -->
-          <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 355 320 485 296 590 C276 675 232 736 180 744 C128 736 84 675 64 590 C40 485 31 355 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z" fill="url(#petShellG)" stroke="rgba(2,20,60,.65)" stroke-width="3"/>
+          <path d="M180 10 C250 4 312 18 330 58 C342 86 340 150 336 230 C331 330 318 430 288 505 C262 562 224 582 180 582 C136 582 98 562 72 505 C42 430 29 330 24 230 C20 150 18 86 30 58 C48 18 110 4 180 10 Z" fill="url(#petShellG)" stroke="rgba(2,20,60,.65)" stroke-width="3"/>
           <g clip-path="url(#petClip)">
-            <ellipse cx="100" cy="130" rx="155" ry="270" fill="#ffffff" opacity=".13" transform="rotate(-16 100 130)"/>
-            <path d="M58 84 C42 210 46 360 70 486" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity=".10"/>
+            <ellipse cx="100" cy="110" rx="150" ry="205" fill="#ffffff" opacity=".13" transform="rotate(-16 100 110)"/>
+            <path d="M58 76 C44 180 46 300 64 410" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity=".10"/>
           </g>
-          <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 355 320 485 296 590 C276 675 232 736 180 744 C128 736 84 675 64 590 C40 485 31 355 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z" fill="none" stroke="#ffffff" stroke-width="2" opacity=".28" transform="translate(6.3 15.2) scale(.965 .96)"/>
+          <path d="M180 10 C250 4 312 18 330 58 C342 86 340 150 336 230 C331 330 318 430 288 505 C262 562 224 582 180 582 C136 582 98 562 72 505 C42 430 29 330 24 230 C20 150 18 86 30 58 C48 18 110 4 180 10 Z" fill="none" stroke="#ffffff" stroke-width="2" opacity=".28" transform="translate(6.3 12) scale(.965 .955)"/>
           <!-- gold trim at an even inset, converging into the rounded bottom -->
-          <path d="M40 78 C34 205 38 370 58 505 C76 618 122 700 180 712 C238 700 284 618 302 505 C322 370 326 205 320 78" fill="none" stroke="url(#petTrimG)" stroke-width="7" stroke-linecap="round"/>
-          <path d="M40 78 C34 205 38 370 58 505 C76 618 122 700 180 712 C238 700 284 618 302 505 C322 370 326 205 320 78" fill="none" stroke="#fff3c4" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+          <path d="M42 70 C36 180 38 320 56 430 C72 512 118 556 180 560 C242 556 288 512 304 430 C322 320 324 180 318 70" fill="none" stroke="url(#petTrimG)" stroke-width="7" stroke-linecap="round"/>
+          <path d="M42 70 C36 180 38 320 56 430 C72 512 118 556 180 560 C242 556 288 512 304 430 C322 320 324 180 318 70" fill="none" stroke="#fff3c4" stroke-width="2" stroke-linecap="round" opacity=".5"/>
         </svg>
         <div class="petContent">
           <h1 class="petLogo">PET</h1>
@@ -539,8 +573,10 @@
                 <label for="playerName">YOUR NAME</label>
                 <input type="text" id="playerName" maxlength="14" placeholder="Your name" autocomplete="off">
                 <div id="statsLine"></div>
-                <div class="petBars">HP 500<div class="petBar"><i class="hpFill"></i></div>
-                  XP<div class="petBar"><i id="petXpFill"></i></div></div>
+                <div class="petBars">
+                  <div class="petBarRow"><span>HP</span><div class="petBar"><i class="hpFill"></i></div></div>
+                  <div class="petBarRow"><span>XP</span><div class="petBar"><i id="petXpFill"></i></div></div>
+                </div>
               </div>
             </div>
             <div class="petMenu">
@@ -595,8 +631,13 @@
         <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
           Mix and match head, torso, shoulders, arms, legs and feet. Looks are cosmetic only,
           saved on this phone, and your opponent sees your style in battle.
+          The artwork below is your Navi; the part choices below apply to the 3D Navi in battle.
         </div>
-        <div id="lookPreviewWrap"><canvas id="lookPreview" aria-label="3D preview of your Navi"></canvas></div>
+        <div id="lookPreviewWrap"><div id="lookPreview" role="img" aria-label="Anime artwork of your Navi standing on a glowing disc">
+          <div class="lookDisc" aria-hidden="true"></div>
+          <img id="lookSprite" src="navi-full.webp" alt="" aria-hidden="true" draggable="false">
+          <div id="lookPreviewTag">LOOKS APPLY IN BATTLE</div>
+        </div></div>
         <div id="lookRows"></div>
       </div>
 
@@ -626,7 +667,7 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 26 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 28 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -639,7 +680,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 26
+   Net Navi Battle — Build 28
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1503,214 +1544,436 @@ let starField; const floatCubes = [];
 }
 applyQuality();   // now renderer + effects objects all exist
 
-/* ---------------- Navi models (primitives only) ---------------- */
+/* ---------------- Navi models (rounded primitives, anime proportions) ---------------- */
 let navis = [null, null];
+/* Geometry cache shared by both Navis and across rebuilds: rounded
+   parts are reused instead of re-created every battle. */
+const naviGeoCache = new Map();
+function naviGeo(key, make) {
+  let geo = naviGeoCache.get(key);
+  if (!geo) { geo = make(); naviGeoCache.set(key, geo); }
+  return geo;
+}
+/* Painted canvas textures (Build 28): anime face + armour panel lines,
+   generated in code, cached per colour — no external assets. */
+const naviTexCache = new Map();
+function naviCanvasTex(key, w, h, draw) {
+  let tex = naviTexCache.get(key);
+  if (tex) return tex;
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  draw(cv.getContext("2d"), w, h);
+  tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  naviTexCache.set(key, tex); return tex;
+}
+function faceTexture() {
+  // Sphere UV: the +z front of the face sits at u=0.25, so the painted
+  // face is centred at x=64 on a 256 canvas; the rest is plain skin.
+  return naviCanvasTex("face", 256, 256, (x) => {
+    const skinG = x.createLinearGradient(0, 0, 0, 256);
+    skinG.addColorStop(0, "#ffd9b0"); skinG.addColorStop(1, "#f2b183");
+    x.fillStyle = skinG; x.fillRect(0, 0, 256, 256);
+    const cx = 64;
+    for (const sd of [-1, 1]) {
+      const ex = cx + sd * 27;
+      // big anime eye: white, cyan iris, pupil, highlights, lash line
+      x.fillStyle = "#ffffff";
+      x.beginPath(); x.ellipse(ex, 138, 13, 19, 0, 0, 7); x.fill();
+      const iris = x.createLinearGradient(0, 120, 0, 158);
+      iris.addColorStop(0, "#8ff7ff"); iris.addColorStop(.55, "#0e9fd8"); iris.addColorStop(1, "#063a7d");
+      x.fillStyle = iris;
+      x.beginPath(); x.ellipse(ex, 140, 10.5, 16, 0, 0, 7); x.fill();
+      x.fillStyle = "#04182e";
+      x.beginPath(); x.ellipse(ex, 142, 5, 9, 0, 0, 7); x.fill();
+      x.fillStyle = "#ffffff";
+      x.beginPath(); x.arc(ex - 3.5, 132, 3.6, 0, 7); x.fill();
+      x.beginPath(); x.arc(ex + 3.5, 149, 2, 0, 7); x.fill();
+      x.strokeStyle = "#101828"; x.lineWidth = 5; x.lineCap = "round";
+      x.beginPath(); x.arc(ex, 136, 14, Math.PI * 1.08, Math.PI * 1.92); x.stroke();
+      // brow
+      x.strokeStyle = "#233a75"; x.lineWidth = 4.5;
+      x.beginPath(); x.moveTo(ex - 13, 108 + (sd < 0 ? 2 : 0));
+      x.quadraticCurveTo(ex, 101, ex + 13, 107 + (sd > 0 ? 2 : 0)); x.stroke();
+      // blush
+      x.fillStyle = "rgba(255,130,160,.5)";
+      x.beginPath(); x.ellipse(cx + sd * 42, 168, 10, 5, 0, 0, 7); x.fill();
+    }
+    x.strokeStyle = "#d98a5a"; x.lineWidth = 2.5; x.lineCap = "round";
+    x.beginPath(); x.moveTo(cx + 1, 156); x.lineTo(cx - 1.5, 166); x.stroke();   // nose
+    x.strokeStyle = "#8a3b2e"; x.lineWidth = 3.5;
+    x.beginPath(); x.arc(cx, 172, 10, Math.PI * .18, Math.PI * .82); x.stroke(); // smile
+  });
+}
+function armourTexture(colorIdx, kind) {
+  const col = COLORS[colorIdx] || COLORS[0];
+  return naviCanvasTex("arm" + kind + colorIdx, 256, 256, (x) => {
+    const base = kind === "main" ? col.css : kind === "white" ? "#eef4ff" : kind === "suit" ? "#182c66" : "#232a42";
+    const g = x.createLinearGradient(0, 0, 90, 256);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(.28, base); g.addColorStop(1, "#0a1024");
+    x.fillStyle = base; x.fillRect(0, 0, 256, 256);
+    x.globalAlpha = kind === "main" ? .34 : .22; x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    x.globalAlpha = 1;
+    x.strokeStyle = "rgba(4,10,28,.55)"; x.lineWidth = 3;   // panel seams
+    for (const y of [42, 104, 168, 222]) { x.beginPath(); x.moveTo(0, y); x.lineTo(256, y); x.stroke(); }
+    for (const px of [58, 128, 198]) { x.beginPath(); x.moveTo(px, 0); x.lineTo(px, 256); x.stroke(); }
+    x.strokeStyle = "rgba(255,255,255,.4)"; x.lineWidth = 1.6;
+    for (const y of [46, 108, 172]) { x.beginPath(); x.moveTo(0, y); x.lineTo(256, y); x.stroke(); }
+    x.fillStyle = "rgba(4,10,28,.65)";                      // vents
+    for (let i = 0; i < 4; i++) x.fillRect(168, 56 + i * 13, 58, 6);
+    for (let i = 0; i < 3; i++) x.fillRect(24, 182 + i * 13, 44, 6);
+    x.fillStyle = kind === "dark" ? "#ffd23e" : "rgba(255,255,255,.85)";  // warning stripes
+    for (let i = 0; i < 5; i++) { x.save(); x.translate(16 + i * 22, 238); x.rotate(-.6); x.fillRect(0, 0, 11, 26); x.restore(); }
+    x.fillStyle = "rgba(160,240,255,.9)";                   // circuit traces
+    x.fillRect(120, 110, 64, 4); x.fillRect(180, 110, 4, 46); x.fillRect(150, 152, 34, 4);
+    x.beginPath(); x.arc(120, 112, 5, 0, 7); x.arc(184, 158, 5, 0, 7); x.fill();
+    x.fillStyle = "rgba(4,10,28,.8)";                       // rivets
+    for (const [rx, ry] of [[14,14],[242,14],[14,242],[242,242],[128,14],[128,242]]) {
+      x.beginPath(); x.arc(rx, ry, 4, 0, 7); x.fill();
+    }
+  });
+}
+const naviOutlineMat = () => naviTexCache.get("outlineMat") ||
+  naviTexCache.set("outlineMat", new THREE.MeshBasicMaterial({ color: 0x060a18, side: THREE.BackSide })).get("outlineMat");
 function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const look = sanitizeLook(lookIn);
   const col = COLORS[colorIdx] || COLORS[0];
+  /* Segment counts follow the graphics tier: Eco stays cheap,
+     High/Ultra get properly round silhouettes. */
+  const SEG = [12, 16, 22, 26][clamp(qualityTier, 0, 3)];
   const mats = [];
-  const mat = (color, emissive, ei) => {
+  const mat = (color, emissive, ei, rough) => {
     const m = new THREE.MeshStandardMaterial({ color, emissive: emissive || 0x000000,
-      emissiveIntensity: ei || 0, roughness: 0.38, metalness: 0.35 });
+      emissiveIntensity: ei || 0, roughness: rough === undefined ? 0.34 : rough, metalness: 0.18 });
     mats.push(m); return m;
   };
-  const main = mat(col.hex, col.hex, 0.28), dark = mat(0x1a2036), white = mat(0xf2f6ff),
-        glow = mat(0xffffff, col.hex, 1.6), visor = mat(0x06121f, 0x53e9ff, 1.1);
-  const box = (w,h,d,m,x,y,z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m);
-    o.position.set(x,y,z); return o; };
-  const sph = (r,m,x,y,z) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), m);
-    o.position.set(x,y,z); return o; };
-  const cyl = (rt,rb,h,m,x,y,z,seg) => { const o = new THREE.Mesh(
-    new THREE.CylinderGeometry(rt, rb, h, seg || 14), m); o.position.set(x,y,z); return o; };
-  const trim = mat(0xffd23e, 0xffb300, 0.35);   // gold accent trim
+  const main  = mat(0xffffff, col.hex, 0.16);          // coloured armour (painted texture)
+  main.map = armourTexture(colorIdx, "main");
+  const suit  = mat(0xffffff, 0x0a1c4d, 0.2, 0.5);   // deep navy bodysuit
+  suit.map = armourTexture(colorIdx, "suit");
+  const dark  = mat(0xffffff, 0x000000, 0, 0.45);
+  dark.map = armourTexture(colorIdx, "dark");
+  const white = mat(0xffffff, 0xbfd9ff, 0.06, 0.28);  // white armour trim
+  white.map = armourTexture(colorIdx, "white");
+  const skin  = mat(0xffffff, 0x442200, 0.12, 0.6);   // painted anime face
+  skin.map = faceTexture(); skin.emissiveMap = skin.map;
+  const hair  = mat(0x16265e, 0x000000, 0, 0.55);     // fringe under helmet
+  const glow  = mat(0xffffff, col.hex, 1.7, 0.2);     // glowing accents
+  const eyes  = mat(0xdffcff, 0x2fd8ff, 2.2, 0.15);   // glowing cyan eyes
+  const coreM = mat(0xd81b3e, 0xff2b4d, 0.85, 0.22);  // red chest core
+  const trim  = mat(0xffd23e, 0xffb300, 0.4, 0.3);    // gold trim / crest
+
+  /* Rounded-part helpers. Spheres are unit geometry scaled per mesh;
+     capsules/cylinders/cones/tori are cached by size + segments. */
+  const sph = (r, m, x, y, z, sx, sy, sz) => {
+    const o = new THREE.Mesh(naviGeo("sph" + SEG, () => new THREE.SphereGeometry(1, SEG, Math.max(8, SEG - 4))), m);
+    o.position.set(x, y, z); o.scale.set(r * (sx || 1), r * (sy || 1), r * (sz || 1)); return o;
+  };
+  const cap = (r, len, m, x, y, z, rx, ry, rz) => {
+    const o = new THREE.Mesh(naviGeo(`cap${r},${len},${SEG}`,
+      () => new THREE.CapsuleGeometry(r, len, 4, SEG)), m);
+    o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); return o;
+  };
+  const cyl = (rt, rb, h, m, x, y, z, rx, ry, rz) => {
+    const o = new THREE.Mesh(naviGeo(`cyl${rt},${rb},${h},${SEG}`,
+      () => new THREE.CylinderGeometry(rt, rb, h, SEG)), m);
+    o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); return o;
+  };
+  const cone = (r, h, m, x, y, z, rx, ry, rz, sx, sz) => {
+    const o = new THREE.Mesh(naviGeo(`cone${r},${h},${SEG}`,
+      () => new THREE.ConeGeometry(r, h, SEG)), m);
+    o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0);
+    o.scale.set(sx || 1, 1, sz || 1); return o;
+  };
+  const tor = (r, tube, m, x, y, z, rx, ry, rz) => {
+    const o = new THREE.Mesh(naviGeo(`tor${r},${tube},${SEG}`,
+      () => new THREE.TorusGeometry(r, tube, Math.max(8, SEG >> 1), SEG + 6)), m);
+    o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); return o;
+  };
+  const box = (w, h, d, m, x, y, z) => {   // thin plates/fins/blade only
+    const o = new THREE.Mesh(naviGeo(`box${w},${h},${d}`,
+      () => new THREE.BoxGeometry(w, h, d)), m);
+    o.position.set(x, y, z); return o;
+  };
+
+  /* Extruded curved fin (crest / side fins / wings): a swept shape with
+     real thickness instead of a flattened cone. */
+  const fin = (w, h, depth, m, x, y, z, rx, ry, rz) => {
+    const o = new THREE.Mesh(naviGeo(`fin${w},${h},${depth}`, () => {
+      const sh = new THREE.Shape();
+      sh.moveTo(-w / 2, 0);
+      sh.quadraticCurveTo(-w * .42, h * .62, w * .34, h);
+      sh.quadraticCurveTo(w * .16, h * .52, w / 2, h * .08);
+      sh.quadraticCurveTo(0, -h * .06, -w / 2, 0);
+      const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true,
+        bevelThickness: depth * .35, bevelSize: depth * .3, bevelSegments: 2, curveSegments: 10 });
+      geo.translate(0, 0, -depth / 2); return geo;
+    }), m);
+    o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); return o;
+  };
 
   const g = new THREE.Group();
-  // Legs (pivot at hip)
+
+  /* ---- Legs (pivot at hip): capsule thigh/shin, rounded guards,
+         chunky rounded boots like the artwork ---- */
   const mkLeg = side => {
-    const leg = new THREE.Group(); leg.position.set(0.2 * side, 0.78, 0);
-    leg.add(box(0.26, 0.62, 0.3, dark, 0, -0.3, 0));
-    leg.add(box(0.3, 0.34, 0.34, main, 0, -0.18, 0.02));    // thigh armour
-    leg.add(box(0.32, 0.07, 0.36, trim, 0, -0.02, 0.02));   // thigh trim line
-    const knee = sph(0.13, white, 0, -0.4, 0.14); knee.scale.z = 0.7; leg.add(knee);
-    leg.add(box(0.28, 0.3, 0.1, main, 0, -0.56, 0.13));     // shin guard
-    leg.add(box(0.1, 0.22, 0.04, glow, 0, -0.56, 0.19));    // shin light strip
-    leg.add(box(0.32, 0.16, 0.52, white, 0, -0.7, 0.1));    // boot
-    leg.add(box(0.34, 0.06, 0.54, dark, 0, -0.79, 0.1));    // boot sole
-    leg.add(box(0.33, 0.07, 0.2, main, 0, -0.66, 0.28));    // boot toe cap
-    if (look.legs === 1) {                                    // Heavy legs
-      leg.add(box(0.38, 0.44, 0.42, main, 0, -0.22, 0));
-      leg.add(box(0.4, 0.08, 0.44, trim, 0, -0.42, 0));
-    } else if (look.legs === 2) {                             // Swift legs: calf fins
-      const fin = box(0.05, 0.42, 0.3, glow, 0, -0.5, -0.24);
-      fin.rotation.x = 0.35; leg.add(fin);
+    const leg = new THREE.Group(); leg.position.set(0.19 * side, 0.94, 0); leg.scale.set(1, 1.14, 1); // longer legs
+    leg.add(cap(0.145, 0.3, suit, 0, -0.26, 0));                       // thigh
+    leg.add(sph(0.17, main, 0, -0.16, 0.03, 1, 1.25, 1));              // thigh armour
+    leg.add(tor(0.155, 0.028, trim, 0, -0.02, 0.01, Math.PI / 2));     // thigh trim ring
+    leg.add(sph(0.125, white, 0, -0.44, 0.1, 1, 1.1, 0.75));           // knee guard
+    leg.add(cap(0.115, 0.24, suit, 0, -0.58, 0));                      // shin
+    leg.add(sph(0.145, main, 0, -0.58, 0.07, 0.95, 1.45, 0.8));        // shin guard
+    leg.add(cap(0.032, 0.2, glow, 0, -0.58, 0.17));                    // shin light strip
+    leg.add(sph(0.17, white, 0, -0.78, 0.1, 1, 0.62, 1.65));           // boot body
+    leg.add(sph(0.155, main, 0, -0.72, 0.2, 1, 0.7, 1.15));            // boot toe cap
+    leg.add(cap(0.09, 0.3, dark, 0, -0.87, 0.1, Math.PI / 2));          // rounded sole
+    leg.add(cap(0.03, 0.12, glow, 0, -0.7, 0.34, Math.PI / 2));         // toe light
+    leg.add(sph(0.155, white, 0, -0.34, 0.09, 0.95, 0.55, 0.7));        // layered thigh plate
+    leg.add(sph(0.13, white, 0, -0.7, 0.12, 0.9, 0.5, 0.65));           // layered shin plate
+    leg.add(cap(0.085, 0.34, white, 0, -0.9, 0.12, Math.PI / 2));       // boot sole stripe
+    if (look.legs === 1) {                                              // Heavy legs
+      leg.add(sph(0.21, main, 0, -0.24, 0, 1, 1.35, 1.05));
+      leg.add(tor(0.19, 0.035, trim, 0, -0.46, 0, Math.PI / 2));
+      leg.add(sph(0.18, white, 0, -0.6, 0.06, 1, 1.3, 0.9));
+    } else if (look.legs === 2) {                                       // Swift: calf fins
+      leg.add(cone(0.13, 0.46, glow, 0, -0.52, -0.24, -2.75, 0, 0, 0.32, 1));
     }
-    if (look.feet === 1) {                                    // Heavy boots
-      leg.add(box(0.42, 0.24, 0.62, main, 0, -0.68, 0.12));
-      leg.add(box(0.44, 0.07, 0.64, trim, 0, -0.8, 0.12));
-    } else if (look.feet === 2) {                             // Hover feet
-      const disc = cyl(0.3, 0.36, 0.09, dark, 0, -0.82, 0.08, 18); leg.add(disc);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.035, 8, 22), glow);
-      ring.rotation.x = Math.PI / 2; ring.position.set(0, -0.86, 0.08); leg.add(ring);
-    } else if (look.feet === 3) {                             // Claw toe
-      for (let f = -1; f <= 1; f++) {
-        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.26, 8), trim);
-        claw.rotation.x = Math.PI / 2.3; claw.position.set(f * 0.11, -0.74, 0.44); leg.add(claw);
-      }
+    if (look.feet === 1) {                                              // Heavy boots
+      leg.add(sph(0.21, main, 0, -0.76, 0.12, 1.05, 0.72, 1.7));
+      leg.add(cap(0.1, 0.4, trim, 0, -0.88, 0.12, Math.PI / 2));
+    } else if (look.feet === 2) {                                       // Hover feet
+      leg.add(cyl(0.27, 0.34, 0.1, dark, 0, -0.84, 0.08));
+      leg.add(tor(0.31, 0.04, glow, 0, -0.89, 0.08, Math.PI / 2));
+    } else if (look.feet === 3) {                                       // Claw toe
+      for (let f = -1; f <= 1; f++)
+        leg.add(cone(0.055, 0.28, trim, f * 0.11, -0.8, 0.46, Math.PI / 2.25));
     }
     g.add(leg); return leg;
   };
   const legL = mkLeg(-1), legR = mkLeg(1);
-  // Torso + core + backpack
-  const torso = new THREE.Group(); torso.position.y = 1.12; g.add(torso);
-  torso.add(box(0.74, 0.72, 0.46, main, 0, 0, 0));
-  torso.add(box(0.56, 0.4, 0.08, white, 0, 0.08, 0.24));    // chest plate
-  for (const sd of [-1, 1]) {                                 // angled pec plates
-    const pec = box(0.3, 0.3, 0.06, main, 0.17 * sd, 0.16, 0.29);
-    pec.rotation.z = -0.18 * sd; pec.rotation.y = 0.22 * sd; torso.add(pec);
-    torso.add(box(0.2, 0.05, 0.04, glow, 0.2 * sd, 0.3, 0.31));  // chest light strips
+
+  /* ---- Torso: lathe profile (broad chest tapering to a slim waist),
+         flattened front-to-back, chest plates, red core in gold ring ---- */
+  const torso = new THREE.Group(); torso.position.y = 1.3; torso.scale.set(0.96, 1.04, 1); g.add(torso); // slimmer waist
+  const torsoGeo = naviGeo("torso" + SEG, () => {
+    const pts = [[0.02,-0.42],[0.24,-0.4],[0.29,-0.26],[0.33,-0.08],[0.4,0.12],[0.42,0.28],[0.36,0.42],[0.2,0.5],[0.02,0.52]]
+      .map(p => new THREE.Vector2(p[0], p[1]));
+    return new THREE.LatheGeometry(pts, SEG + 4);
+  });
+  const torsoMesh = new THREE.Mesh(torsoGeo, main);
+  torsoMesh.scale.set(1, 1, 0.74); torso.add(torsoMesh);
+  torso.add(sph(0.3, suit, 0, -0.3, 0, 1, 0.85, 0.72));                // waist/abs suit
+  for (const sd of [-1, 1]) {                                           // pec plates
+    const pec = sph(0.2, white, 0.18 * sd, 0.2, 0.2, 1.05, 0.95, 0.5);
+    pec.rotation.z = -0.22 * sd; pec.rotation.y = 0.3 * sd; torso.add(pec);
+    torso.add(cap(0.028, 0.14, glow, 0.21 * sd, 0.33, 0.26, 0, 0, Math.PI / 2.3 * sd)); // chest light
+    torso.add(cap(0.035, 0.3, glow, 0.3 * sd, -0.08, 0.17, 0.25, 0, 0.35 * sd));       // side light stripe
   }
-  const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.04, 8, 22), trim);
-  coreRing.position.set(0, 0.1, 0.3); torso.add(coreRing);   // gold core ring
-  const core = sph(0.13, glow, 0, 0.1, 0.3); torso.add(core);
-  for (let i = 0; i < 3; i++)                                 // ab lines
-    torso.add(box(0.34 - i * 0.05, 0.035, 0.04, dark, 0, -0.14 - i * 0.11, 0.24));
-  torso.add(cyl(0.16, 0.2, 0.18, dark, 0, 0.44, 0));         // neck collar
-  torso.add(box(0.5, 0.62, 0.22, dark, 0, 0.02, -0.34));     // backpack
-  torso.add(box(0.34, 0.1, 0.05, glow, 0, 0.18, -0.46));
-  for (const sd of [-1, 1]) {                                 // backpack vents + antennae
-    torso.add(box(0.12, 0.3, 0.04, main, 0.15 * sd, -0.12, -0.46));
-    const ant = cyl(0.015, 0.015, 0.5, white, 0.2 * sd, 0.55, -0.36);
-    ant.rotation.z = -0.18 * sd; torso.add(ant);
-    torso.add(sph(0.04, glow, 0.245 * sd, 0.79, -0.36));
+  torso.add(tor(0.165, 0.042, trim, 0, 0.14, 0.28));                    // gold core ring
+  const core = new THREE.Group(); core.position.set(0, 0.14, 0.29); torso.add(core);
+  core.add(sph(0.135, coreM, 0, 0, 0, 1, 1, 0.62));                     // red core (group: pulse scales it)
+  core.add(sph(0.05, white, -0.045, 0.05, 0.07, 1, 1, 0.5));            // core highlight
+  torso.add(tor(0.19, 0.055, white, 0, 0.47, 0, Math.PI / 2));          // collar
+  torso.add(sph(0.3, dark, 0, 0.04, -0.3, 1, 1.25, 0.62));              // backpack
+  torso.add(cap(0.04, 0.2, glow, 0, 0.22, -0.46, 0, 0, Math.PI / 2));   // backpack light
+  for (const sd of [-1, 1]) {
+    torso.add(cap(0.055, 0.22, main, 0.15 * sd, -0.14, -0.44));         // backpack vents
+    const ant = cyl(0.016, 0.016, 0.5, white, 0.2 * sd, 0.56, -0.32, 0, 0, -0.18 * sd);
+    torso.add(ant);
+    torso.add(sph(0.042, glow, 0.245 * sd, 0.8, -0.32));                // antenna tips
   }
-  torso.add(box(0.62, 0.18, 0.4, dark, 0, -0.42, 0));        // belt
-  torso.add(box(0.2, 0.13, 0.05, trim, 0, -0.42, 0.21));     // belt buckle
-  for (const sd of [-1, 1]) torso.add(box(0.14, 0.22, 0.34, main, 0.36 * sd, -0.46, 0)); // hip guards
-  if (look.torso === 1) {                                     // Heavy torso
-    torso.add(box(0.9, 0.6, 0.56, main, 0, 0.05, -0.02));
-    torso.add(box(0.92, 0.1, 0.58, trim, 0, -0.24, -0.02));
-    torso.add(box(0.5, 0.34, 0.08, white, 0, 0.12, 0.28));
-  } else if (look.torso === 2) {                              // Sleek torso stripe
-    torso.add(box(0.16, 0.66, 0.05, glow, 0, 0, 0.27));
-    torso.add(box(0.78, 0.08, 0.5, white, 0, 0.34, 0));
-  } else if (look.torso === 3) {                              // Grand Core
-    const bigRing = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.055, 8, 26), glow);
-    bigRing.position.set(0, 0.1, 0.32); torso.add(bigRing);
-    torso.add(sph(0.19, glow, 0, 0.1, 0.32));
+  const belt = tor(0.3, 0.075, white, 0, -0.42, 0, Math.PI / 2);        // belt
+  belt.scale.set(1, 0.78, 1); torso.add(belt);
+  torso.add(sph(0.11, glow, 0, -0.42, 0.24, 0.85, 1.1, 0.45));         // belt gem
+  for (const sd of [-1, 1])
+    torso.add(sph(0.15, main, 0.33 * sd, -0.46, 0, 0.75, 1.25, 1.05));  // hip guards
+  for (let ap = 0; ap < 3; ap++)                                        // layered ab plates
+    torso.add(sph(0.19 - ap * 0.02, ap % 2 ? main : white, 0, -0.16 - ap * 0.13, 0.2, 1.05, 0.42, 0.55));
+  for (const sd of [-1, 1])
+    torso.add(sph(0.16, main, 0.34 * sd, 0.3, 0.1, 0.55, 0.9, 0.9));     // chest side plates
+  if (look.torso === 1) {                                               // Heavy torso
+    torso.add(sph(0.46, main, 0, 0.08, -0.03, 1.05, 0.95, 0.82));
+    const band = tor(0.45, 0.045, trim, 0, -0.22, -0.03, Math.PI / 2);
+    band.scale.set(1, 0.8, 1); torso.add(band);
+    torso.add(sph(0.3, white, 0, 0.16, 0.26, 1.15, 0.85, 0.45));
+    torso.add(tor(0.165, 0.042, trim, 0, 0.14, 0.38));
+    torso.add(sph(0.135, coreM, 0, 0.14, 0.39, 1, 1, 0.62));
+  } else if (look.torso === 2) {                                        // Sleek torso
+    torso.add(cap(0.05, 0.52, glow, 0, -0.05, 0.27));                   // centre light stripe
+    torso.add(tor(0.37, 0.04, white, 0, 0.36, 0, Math.PI / 2));
+  } else if (look.torso === 3) {                                        // Grand Core
+    torso.add(tor(0.27, 0.055, glow, 0, 0.14, 0.3));
+    torso.add(sph(0.2, coreM, 0, 0.14, 0.31, 1, 1, 0.6));
   }
-  // Arms (pivot at shoulder); right arm carries the buster cannon
+
+  /* ---- Arms (pivot at shoulder): rounded pads, capsule limbs;
+         right arm carries the chunky buster cannon ---- */
   const mkArm = side => {
-    const arm = new THREE.Group(); arm.position.set(0.5 * side, 1.38, 0);
-    arm.add(sph(0.24, main, 0, 0.02, 0));                    // shoulder pad
-    const padTop = sph(0.19, white, 0.03 * side, 0.13, 0); padTop.scale.y = 0.65; arm.add(padTop);
-    const padTrim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.03, 8, 20), trim);
-    padTrim.rotation.x = Math.PI / 2.4; padTrim.position.y = -0.08; arm.add(padTrim);
-    arm.add(sph(0.07, glow, 0.2 * side, 0.05, 0.1));         // shoulder light
-    arm.add(box(0.24, 0.55, 0.26, dark, 0, -0.34, 0));
-    arm.add(box(0.28, 0.3, 0.3, main, 0, -0.48, 0.02));      // forearm guard
-    arm.add(box(0.29, 0.06, 0.31, trim, 0, -0.36, 0.02));    // forearm trim
-    arm.add(sph(0.15, white, 0, -0.66, 0));                  // fist
-    for (let f = -1; f <= 1; f++)                            // finger ridges
-      arm.add(box(0.07, 0.12, 0.07, dark, f * 0.09, -0.74, 0.1));
-    if (look.shoulders === 1) {                               // Spiked shoulders
-      for (let sp = -1; sp <= 1; sp++) {
-        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.42, 8), trim);
-        spike.position.set(0.14 * side + sp * 0.05, 0.32, sp * 0.13);
-        spike.rotation.z = -0.5 * side; arm.add(spike);
-      }
-    } else if (look.shoulders === 2) {                        // Bulwark shoulders
-      const big = sph(0.34, main, 0.06 * side, 0.06, 0); big.scale.y = 0.85; arm.add(big);
-      arm.add(box(0.1, 0.34, 0.44, white, 0.34 * side, -0.05, 0));
-    } else if (look.shoulders === 3) {                        // Winged shoulders
-      const wing = box(0.06, 0.62, 0.4, main, 0.22 * side, 0.3, -0.12);
-      wing.rotation.z = -0.55 * side; arm.add(wing);
-      const wingGlow = box(0.04, 0.5, 0.3, glow, 0.3 * side, 0.36, -0.12);
-      wingGlow.rotation.z = -0.55 * side; arm.add(wingGlow);
+    const arm = new THREE.Group(); arm.position.set(0.5 * side, 1.6, 0);
+    arm.add(sph(0.26, main, 0.02 * side, 0.04, 0, 1, 0.95, 1));         // shoulder pad
+    arm.add(sph(0.2, white, 0.05 * side, 0.17, 0, 1, 0.6, 1));          // pad cap
+    arm.add(tor(0.24, 0.032, trim, 0.02 * side, -0.1, 0, Math.PI / 2.15));
+    arm.add(sph(0.065, glow, 0.24 * side, 0.06, 0.12));                 // shoulder light
+    arm.add(cap(0.115, 0.3, suit, 0.03 * side, -0.32, 0, 0, 0, 0.1 * side));   // upper arm
+    arm.add(cap(0.14, 0.28, main, 0.05 * side, -0.52, 0.01, 0, 0, 0.06 * side)); // forearm armour
+    arm.add(tor(0.145, 0.03, trim, 0.05 * side, -0.4, 0.01, Math.PI / 2));
+    arm.add(cap(0.03, 0.18, glow, 0.17 * side, -0.52, 0.08));           // forearm light
+    arm.add(sph(0.145, white, 0.06 * side, -0.74, 0, 0.95, 1.05, 0.95)); // fist
+    arm.add(sph(0.2, main, 0.03 * side, 0.12, 0.02, 1, 0.72, 1));        // layered shoulder plate
+    if (side < 0) {                                                     // glove fingers (free hand)
+      for (let fg = 0; fg < 4; fg++)
+        arm.add(cap(0.032, 0.09, white, 0.06 * side + (fg - 1.5) * 0.055, -0.88, 0.05, 0.5, 0, (fg - 1.5) * 0.14));
+      arm.add(cap(0.034, 0.08, white, 0.06 * side + 0.13, -0.78, 0.08, 0.3, 0, -0.8)); // thumb
     }
-    if (look.arms === 1) {                                    // Gauntlets
-      arm.add(box(0.4, 0.46, 0.42, main, 0, -0.52, 0.02));
-      arm.add(box(0.42, 0.08, 0.44, trim, 0, -0.72, 0.02));
-    } else if (look.arms === 2) {                             // Sleek arms
-      arm.add(box(0.1, 0.5, 0.05, glow, 0.14 * side, -0.36, 0.1));
-    } else if (look.arms === 3) {                             // Blade fins
-      const fin = box(0.05, 0.55, 0.26, glow, 0.2 * side, -0.42, -0.08);
-      fin.rotation.z = 0.25 * side; arm.add(fin);
+    if (look.shoulders === 1) {                                         // Spiked shoulders
+      for (let sp = -1; sp <= 1; sp++)
+        arm.add(cone(0.085, 0.46, trim, 0.16 * side + sp * 0.05, 0.36, sp * 0.14, 0, 0, -0.5 * side));
+    } else if (look.shoulders === 2) {                                  // Bulwark shoulders
+      arm.add(sph(0.36, main, 0.08 * side, 0.08, 0, 1, 0.9, 1));
+      arm.add(sph(0.3, white, 0.36 * side, -0.08, 0, 0.35, 1.05, 1.1));
+    } else if (look.shoulders === 3) {                                  // Winged shoulders
+      arm.add(cone(0.24, 0.78, main, 0.26 * side, 0.34, -0.14, 0, 0, -0.6 * side, 0.3, 1));
+      arm.add(cone(0.17, 0.62, glow, 0.34 * side, 0.4, -0.14, 0, 0, -0.6 * side, 0.28, 1));
+    }
+    if (look.arms === 1) {                                              // Gauntlets
+      arm.add(cap(0.2, 0.3, main, 0.05 * side, -0.56, 0.02));
+      arm.add(tor(0.2, 0.04, trim, 0.05 * side, -0.78, 0.02, Math.PI / 2));
+    } else if (look.arms === 2) {                                       // Sleek arms
+      arm.add(cap(0.04, 0.42, glow, 0.18 * side, -0.42, 0.1));
+    } else if (look.arms === 3) {                                       // Blade fins
+      arm.add(cone(0.16, 0.62, glow, 0.24 * side, -0.46, -0.1, Math.PI, 0, 0.3 * side, 0.3, 1));
     }
     g.add(arm); return arm;
   };
   const armL = mkArm(-1), armR = mkArm(1);
-  const cannon = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.62, 14), dark);
-  cannon.rotation.x = Math.PI / 2; cannon.position.set(0, -0.66, 0.34); armR.add(cannon);
-  const muzzle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 18), glow);
-  muzzle.position.set(0, -0.66, 0.66); armR.add(muzzle);
-  for (let i = 0; i < 3; i++) {                               // cannon barrel rings
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.19 - i * 0.012, 0.028, 8, 18), i === 1 ? trim : main);
-    ring.position.set(0, -0.66, 0.2 + i * 0.17); armR.add(ring);
-  }
-  armR.add(box(0.08, 0.08, 0.4, glow, 0, -0.46, 0.34));      // cannon top light rail
-  const chargeOrb = sph(0.2, new THREE.MeshBasicMaterial({ color: 0xffd23e, transparent: true, opacity: 0.9 }), 0, -0.66, 0.78);
-  chargeOrb.visible = false; armR.add(chargeOrb);
-  // Sword blade the buster arm transforms into for the Sword chip.
-  // Group origin is at the fist, blade extends forward (+z local), so
-  // scaling the group on z grows/shrinks the blade out of the buster.
+
+  /* Buster cannon: rounded housing + tapered barrel + glowing rings.
+     Group origin at the fist so the sword transform can shrink it. */
+  const cannon = new THREE.Group(); cannon.position.set(0.06, -0.74, 0.3); armR.add(cannon);
+  cannon.add(sph(0.24, main, 0, 0, -0.08, 1, 1, 1.25));                 // housing
+  cannon.add(cyl(0.155, 0.2, 0.55, dark, 0, 0, 0.24, Math.PI / 2));     // tapered barrel
+  cannon.add(sph(0.19, white, 0, 0.14, 0.02, 1, 0.55, 1.3));            // top shell
+  for (let i = 0; i < 3; i++)
+    cannon.add(tor(0.185 - i * 0.014, 0.03, i === 1 ? trim : main, 0, 0, 0.08 + i * 0.17));
+  cannon.add(cap(0.035, 0.34, glow, 0, 0.2, 0.24, Math.PI / 2));        // top light rail
+  cannon.add(cyl(0.13, 0.13, 0.04, dark, 0, 0, 0.52, Math.PI / 2));     // muzzle bore
+  cannon.add(sph(0.075, glow, 0, 0, 0.54, 1, 1, 0.4));                  // muzzle glow core
+  for (const sd of [-1, 1])                                             // cannon side vents
+    for (let vt = 0; vt < 3; vt++)
+      cannon.add(box(0.03, 0.045, 0.16, dark, 0.21 * sd, 0.07 - vt * 0.07, 0.02));
+  const muzzle = tor(0.155, 0.048, glow, 0.06, -0.74, 0.84); armR.add(muzzle);
+  const chargeOrb = new THREE.Mesh(
+    naviGeo("orb" + SEG, () => new THREE.SphereGeometry(0.2, SEG, Math.max(8, SEG - 4))),
+    new THREE.MeshBasicMaterial({ color: 0xffd23e, transparent: true, opacity: 0.9 }));
+  chargeOrb.position.set(0.06, -0.74, 0.96); chargeOrb.visible = false; armR.add(chargeOrb);
+
+  /* Sword blade the buster arm transforms into for the Sword chip.
+     Group origin at the fist, blade extends forward (+z local), so
+     scaling the group on z grows/shrinks the blade out of the buster. */
   const swordBlade = new THREE.Group();
-  swordBlade.position.set(0, -0.66, 0.3); swordBlade.visible = false; armR.add(swordBlade);
-  const bladeMat = mat(0xeaf7ff, 0x53c8ff, 1.25);
-  swordBlade.add(box(0.36, 0.1, 0.14, glow, 0, 0, 0.1));            // guard
-  swordBlade.add(box(0.07, 0.27, 1.25, bladeMat, 0, 0, 0.78));      // blade
-  swordBlade.add(box(0.03, 0.09, 1.25, glow, 0, 0.11, 0.78));       // glowing edge
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.44, 4), bladeMat);
-  tip.rotation.x = Math.PI / 2; tip.scale.x = 0.35; tip.position.set(0, 0, 1.6);
-  swordBlade.add(tip);
-  // Head: helmet, visor, crest, ear discs
-  const head = new THREE.Group(); head.position.y = 1.86; g.add(head);
-  head.add(sph(0.35, main, 0, 0, 0));                        // helmet
-  const face = sph(0.29, white, 0, -0.06, 0.1); face.scale.set(0.92, 0.95, 0.85); head.add(face);
-  head.add(box(0.52, 0.22, 0.14, visor, 0, 0.04, 0.28));     // visor
-  for (const sd of [-1, 1]) head.add(sph(0.045, glow, 0.13 * sd, 0.04, 0.36));  // glowing eyes
-  head.add(box(0.54, 0.07, 0.1, trim, 0, 0.2, 0.27));        // brow trim
-  head.add(box(0.1, 0.42, 0.55, glow, 0, 0.42, -0.05));      // crest fin
-  head.add(box(0.06, 0.3, 0.4, white, 0, 0.4, -0.02));       // crest inner fin
-  for (const sd of [-1, 1]) {                                 // helmet side fins
-    const fin = box(0.05, 0.34, 0.42, main, 0.3 * sd, 0.24, -0.08);
-    fin.rotation.z = -0.35 * sd; head.add(fin);
-    head.add(box(0.04, 0.2, 0.3, glow, 0.36 * sd, 0.3, -0.08));
+  swordBlade.position.set(0.06, -0.74, 0.3); swordBlade.visible = false; armR.add(swordBlade);
+  const bladeMat = mat(0xeaf7ff, 0x53c8ff, 1.25, 0.2);
+  swordBlade.add(cap(0.055, 0.3, glow, 0, 0, 0.08, 0, 0, Math.PI / 2)); // rounded guard
+  swordBlade.add(sph(0.09, trim, 0, 0, 0.08, 1, 1, 0.7));               // guard gem
+  swordBlade.add(box(0.06, 0.26, 1.2, bladeMat, 0, 0, 0.76));           // blade
+  swordBlade.add(cap(0.032, 1.1, glow, 0, 0.13, 0.76, Math.PI / 2));    // glowing edge
+  swordBlade.add(cone(0.16, 0.46, bladeMat, 0, 0, 1.58, Math.PI / 2, 0, 0, 0.32, 1)); // tip
+
+  /* ---- Head: rounded helmet, anime face, gold crest fin,
+         round ear covers with glowing centres ---- */
+  const head = new THREE.Group(); head.position.y = 2.12; head.scale.setScalar(1.13); g.add(head); // bigger helmet
+  head.add(sph(0.37, main, 0, 0.03, -0.02, 1, 1.04, 1.02));             // helmet dome
+  head.add(sph(0.3, skin, 0, -0.1, 0.13, 0.88, 0.92, 0.82));            // face
+  head.add(sph(0.34, main, 0, 0.16, 0.06, 1.02, 0.72, 0.98));           // helmet brow shell
+  for (let f = -2; f <= 2; f++) {                                       // fringe spikes
+    const spike = cone(0.085, 0.3 - Math.abs(f) * 0.04, hair,
+      f * 0.115, 0.02 - Math.abs(f) * 0.015, 0.33, Math.PI * 0.94, 0, f * 0.16, 1, 0.55);
+    head.add(spike);
   }
-  head.add(box(0.56, 0.12, 0.4, white, 0, -0.3, 0.05));      // jaw guard
-  head.add(box(0.24, 0.05, 0.05, dark, 0, -0.24, 0.3));      // mouth vent
-  for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 14), white);
-    ear.rotation.z = Math.PI / 2; ear.position.set(0.36 * s, 0, 0); head.add(ear);
-    const earCore = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 12), glow);
-    earCore.rotation.z = Math.PI / 2; earCore.position.set(0.37 * s, 0, 0); head.add(earCore);
+  for (const sd of [-1, 1]) {
+    // eyes/brows/blush are painted in the face texture now
+    head.add(sph(0.16, main, 0.3 * sd, -0.16, 0.1, 0.55, 1.05, 0.95));    // cheek guards
+    head.add(fin(0.3, 0.46, 0.045, main, 0.32 * sd, 0.14, -0.08, -0.25, 0.5 * sd, -0.5 * sd)); // extruded side fin
+    head.add(fin(0.2, 0.34, 0.03, glow, 0.38 * sd, 0.18, -0.08, -0.25, 0.5 * sd, -0.5 * sd));
+    const ear = cyl(0.15, 0.15, 0.11, white, 0.37 * sd, -0.02, 0, 0, 0, Math.PI / 2);
+    head.add(ear);                                                        // ear cover
+    head.add(tor(0.15, 0.03, trim, 0.42 * sd, -0.02, 0, 0, Math.PI / 2)); // ear ring
+    head.add(sph(0.075, glow, 0.43 * sd, -0.02, 0, 0.45, 1, 1));          // glowing ear centre
   }
-  if (look.head === 1) {                                      // Horned
-    for (const sd of [-1, 1]) {
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.55, 10), trim);
-      horn.position.set(0.3 * sd, 0.42, 0); horn.rotation.z = -0.55 * sd; head.add(horn);
-    }
-  } else if (look.head === 2) {                               // Scout: antenna + wide visor
-    head.add(box(0.62, 0.16, 0.16, visor, 0, 0.08, 0.26));
-    const ant = cyl(0.02, 0.02, 0.6, white, 0.28, 0.55, -0.05);
-    ant.rotation.z = -0.22; head.add(ant);
-    head.add(sph(0.06, glow, 0.35, 0.84, -0.05));
-  } else if (look.head === 3) {                               // Royal crown
-    for (let sp = -2; sp <= 2; sp++) {
-      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.34 - Math.abs(sp) * 0.05, 8), trim);
-      spike.position.set(sp * 0.14, 0.44, 0.08 - Math.abs(sp) * 0.04); head.add(spike);
-    }
-    head.add(box(0.62, 0.09, 0.3, trim, 0, 0.3, 0.05));
+  // nose/smile painted in the face texture
+  head.add(sph(0.2, white, 0, -0.34, 0.14, 1.25, 0.5, 0.85));            // jaw guard
+  head.add(fin(0.34, 0.68, 0.05, trim, 0, 0.3, -0.12, -0.38, Math.PI / 2, 0)); // extruded gold crest
+  head.add(fin(0.22, 0.5, 0.03, glow, 0, 0.32, -0.1, -0.38, Math.PI / 2, 0));  // crest glow core
+  if (look.head === 1) {                                                 // Horned
+    for (const sd of [-1, 1])
+      head.add(cone(0.1, 0.58, trim, 0.31 * sd, 0.44, 0, 0, 0, -0.55 * sd));
+  } else if (look.head === 2) {                                          // Scout: visor + antenna
+    head.add(sph(0.3, mat(0x06121f, 0x53e9ff, 0.9, 0.2), 0, -0.04, 0.24, 1.05, 0.42, 0.62));
+    head.add(cyl(0.02, 0.02, 0.62, white, 0.29, 0.56, -0.05, 0, 0, -0.22));
+    head.add(sph(0.06, glow, 0.36, 0.86, -0.05));
+  } else if (look.head === 3) {                                          // Royal crown
+    for (let sp = -2; sp <= 2; sp++)
+      head.add(cone(0.07, 0.36 - Math.abs(sp) * 0.05, trim,
+        sp * 0.145, 0.46, 0.1 - Math.abs(sp) * 0.045));
+    const band = tor(0.34, 0.045, trim, 0, 0.3, 0.02, Math.PI / 2);
+    band.scale.set(1, 0.92, 1); head.add(band);
   }
-  // Shield bubble
-  const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.08, 22, 16),
+
+  /* Shield bubble */
+  const bubble = new THREE.Mesh(
+    naviGeo("bubble" + SEG, () => new THREE.SphereGeometry(1.08, SEG + 4, SEG)),
     new THREE.MeshBasicMaterial({ color: col.hex, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
-  bubble.position.y = 1.1; bubble.visible = false; g.add(bubble);
+  bubble.position.y = 1.3; bubble.scale.set(1, 1.18, 1); bubble.visible = false; g.add(bubble);
+
+  /* Scarf/ribbon behind the neck: segmented planes, sine-flow animated
+     in animateNavi (cheap cloth). Colour follows the Navi. */
+  const scarfMat = mat(col.hex, col.hex, 0.3, 0.55);
+  scarfMat.side = THREE.DoubleSide; scarfMat.map = armourTexture(colorIdx, "main");
+  const scarf = [];
+  let scarfParent = torso, scarfY = 0.44;
+  for (let sg = 0; sg < 5; sg++) {
+    const segG = new THREE.Group();
+    segG.position.set(0, sg === 0 ? scarfY : -0.17, sg === 0 ? -0.24 : 0);
+    const seg = new THREE.Mesh(
+      naviGeo("scarf" + sg, () => new THREE.PlaneGeometry(0.3 - sg * 0.028, 0.2, 1, 1)), scarfMat);
+    seg.position.y = -0.09; segG.add(seg);
+    if (sg === 4) {  // glowing scarf tip
+      const tip = new THREE.Mesh(naviGeo("scarfTip", () => new THREE.PlaneGeometry(0.16, 0.07)), glow);
+      tip.material = glow; tip.position.y = -0.2; segG.add(tip);
+    }
+    scarfParent.add(segG); scarf.push(segG); scarfParent = segG;
+  }
+  torso.add(tor(0.21, 0.07, scarfMat, 0, 0.46, -0.04, Math.PI / 2));    // scarf wrap
+
+  /* Toon outlines: inverted hulls on major parts only (draw-call sane).
+     Eco skips them; higher tiers outline smaller parts too. */
+  const outlineMin = [Infinity, 0.31, 0.25, 0.2][clamp(qualityTier, 0, 3)];
+  if (outlineMin !== Infinity) {
+    const targets = [];
+    g.traverse(o => {
+      if (!o.isMesh || o === bubble || o === chargeOrb) return;
+      if (!o.material || o.material.transparent) return;
+      if (o.material.emissiveIntensity > 1) return;      // glow parts stay clean
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const r = o.geometry.boundingSphere.radius *
+        Math.max(Math.abs(o.scale.x), Math.abs(o.scale.y), Math.abs(o.scale.z));
+      if (r >= outlineMin) targets.push([r, o]);
+    });
+    // Cap outline draw calls: only the largest parts get inked.
+    targets.sort((a, b) => b[0] - a[0]);
+    const outlineCap = [0, 14, 22, 30][clamp(qualityTier, 0, 3)];
+    for (const [, o] of targets.slice(0, outlineCap)) {
+      const ol = new THREE.Mesh(o.geometry, naviOutlineMat());
+      ol.scale.setScalar(qualityTier >= 3 ? 1.045 : 1.06);
+      ol.raycast = () => {}; o.add(ol);
+    }
+  }
 
   g.rotation.y = slot === 0 ? Math.PI / 2 : -Math.PI / 2;   // face opponent
-  g.scale.setScalar(0.94);
+  g.scale.setScalar(0.86);
   (targetScene || scene).add(g);
   const start = panelToWorld(slot === 0 ? 1 : 4, 1);
-  return { group: g, legL, legR, armL, armR, head, torso, core, chargeOrb, cannon, muzzle, swordBlade, bladeMat, bubble, mats,
+  return { group: g, legL, legR, armL, armR, head, torso, core, chargeOrb, cannon, muzzle, swordBlade, bladeMat, bubble, mats, scarf, glowMat: glow, coreMat: coreM,
            disp: new THREE.Vector3(start.x, 0, start.z), color: col };
 }
 function buildNavis() {
@@ -2103,6 +2366,17 @@ function animateNavi(navi, v, slot, t, dt) {
     navi.cannon.scale.setScalar(1); navi.muzzle.scale.setScalar(1);
   }
   navi.head.rotation.y = Math.sin(t * 1.7 + slot) * 0.1;
+  // Scarf flow: idle sway + stronger streaming while moving/jumping
+  if (navi.scarf) {
+    const flow = moving ? 1 : 0.35, jumpK = (jumpAgo >= 0 && jumpAgo < 380) ? 1.4 : 0;
+    navi.scarf.forEach((segG, i) => {
+      segG.rotation.x = -0.32 - flow * 0.22 - jumpK * 0.3 + Math.sin(t * (moving ? 11 : 4.5) + i * 1.15 + slot * 2) * 0.16 * flow;
+      segG.rotation.z = Math.sin(t * 3.4 + i * 0.9 + slot) * 0.09;
+    });
+  }
+  // Circuit light strips pulse; chest core flares while charging
+  if (navi.glowMat) navi.glowMat.emissiveIntensity = 1.55 + Math.sin(t * 4.2 + slot * 2) * 0.45 + (v.charge || 0) * 1.4;
+  if (navi.coreMat) navi.coreMat.emissiveIntensity = 0.85 + (v.charge || 0) * 2.2;
   navi.torso.rotation.z = moving ? Math.sin(t * 17) * 0.05 : 0;
   // Charge orb
   navi.chargeOrb.visible = v.charge > 0.03 && !v.dead;
@@ -2122,8 +2396,8 @@ function animateNavi(navi, v, slot, t, dt) {
   for (const m of navi.mats) {
     if (m.emissiveIntensity !== undefined && m.userData.baseEI === undefined) m.userData.baseEI = m.emissiveIntensity;
   }
-  navi.group.scale.setScalar(flash ? 1.0 : 0.94);
-  navi.core.scale.setScalar(1 + Math.sin(t * 5 + slot) * 0.18);
+  navi.group.scale.setScalar(flash ? 0.92 : 0.86);
+  navi.core.scale.setScalar(1 + Math.sin(t * 5 + slot) * 0.18 + (v.charge || 0) * 0.35);
   if (v.dead) {
     navi.group.rotation.x += (-Math.PI / 2.15 - navi.group.rotation.x) * Math.min(1, dt * 5);
     navi.group.position.y = Math.max(-0.25, navi.group.position.y - dt * 0.25);
@@ -2372,7 +2646,7 @@ const petWrapEl = document.querySelector(".petWrap");
 const petDeviceEl = document.querySelector(".petDevice");
 const petBezelEl = document.querySelector(".petBezel");
 const petReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let petState = "hero", petIntroDone = false, petHeroW = 0, petTimers = [];
+let petState = "hero", petIntroDone = false, petHeroW = 0, petHeroPs = .93, petTimers = [];
 function petClearTimers() { petTimers.forEach(clearTimeout); petTimers = []; }
 function petSetZoomBtn() {
   const zoomed = petState === "zoomed";
@@ -2380,7 +2654,13 @@ function petSetZoomBtn() {
   $("petZoomBtn").setAttribute("aria-label", zoomed ? "Zoom out to whole PET" : "Zoom to PET screen");
 }
 function petDesiredTop() {
-  return Math.max(84, Math.min(104, window.innerHeight * 0.12));
+  return Math.max(64, Math.min(104, window.innerHeight * 0.12));
+}
+/* Content is designed at 360px device width; --ps tracks the real
+   hero width so the stubby shell proportions hold at every size. */
+function petSetHeroScale() {
+  petHeroPs = petWrapEl.getBoundingClientRect().width / 360;
+  petWrapEl.style.setProperty("--ps", petHeroPs);
 }
 let petAnim = null;
 function petFinishAnim() { if (petAnim) { try { petAnim.finish(); } catch(e) {} } }
@@ -2392,7 +2672,7 @@ function petApplyZoomLayout(scale, desiredTop) {
   const card = document.querySelector("#lobby .card");
   const width = petHeroW * scale;
   petWrapEl.classList.remove("petZoomedCrop");
-  petWrapEl.style.setProperty("--ps", scale);
+  petWrapEl.style.setProperty("--ps", petHeroPs * scale);
   petWrapEl.style.width = width + "px";
   petWrapEl.style.marginLeft = ((card.clientWidth - width) / 2) + "px";
   petWrapEl.style.height = "";
@@ -2411,6 +2691,7 @@ function petClearZoomLayout() {
   petWrapEl.style.width = ""; petWrapEl.style.marginLeft = "";
   petWrapEl.style.marginTop = ""; petWrapEl.style.height = "";
   void petWrapEl.offsetWidth;
+  petSetHeroScale();
 }
 /* Animate device from a previous bezel rect to its current layout rect,
    transform + opacity only, one continuous easeInOut curve. */
@@ -2443,6 +2724,7 @@ function petZoomIn(animate) {
   petDeviceEl.classList.remove("petIn");
   void petWrapEl.offsetWidth;
   petHeroW = petWrapEl.getBoundingClientRect().width;
+  petHeroPs = petHeroW / 360;
   const from = petBezelEl.getBoundingClientRect();
   let scale = Math.min(window.innerWidth * 0.92 / from.width, 1.5);
   const heightScale = (window.innerHeight - 150) / from.height;
@@ -2493,6 +2775,10 @@ window.addEventListener("orientationchange", () => setTimeout(() => {
     petState = "hero"; petZoomIn(false);
   }
 }, 280));
+petSetHeroScale();
+window.addEventListener("resize", () => {
+  if (petState === "hero" || petState === "intro") petSetHeroScale();
+});
 if (petReducedMotion || petIntroDone) petZoomIn(false);
 else {
   petState = "intro"; petSetZoomBtn();
@@ -2585,58 +2871,23 @@ function renderLooks() {
 }
 renderLooks();
 
-/* Live 3D preview of your Navi in the Looks panel */
-let lookPreview = null;
-function initLookPreview() {
-  if (!hasThree) return;
-  const canvas = $("lookPreview");
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 320 / 300, 0.1, 50);
-  camera.position.set(0, 1.65, 5.6); camera.lookAt(0, 1.15, 0);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-  const key = new THREE.DirectionalLight(0xffffff, 1.15); key.position.set(3, 5, 4); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x53c8ff, 0.7); rim.position.set(-4, 3, -3); scene.add(rim);
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.1, 28),
-    new THREE.MeshStandardMaterial({ color: 0x16264d, emissive: 0x1f6fe0, emissiveIntensity: 0.35, roughness: 0.4, metalness: 0.4 }));
-  disc.position.y = -0.06; scene.add(disc);
-  lookPreview = { renderer, scene, camera, navi: null, last: performance.now() };
-  const resize = () => {
-    const w = canvas.clientWidth || 320, h = canvas.clientHeight || 300;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  };
-  resize(); window.addEventListener("resize", resize);
-  rebuildLookPreview();
-  const tick = () => {
-    requestAnimationFrame(tick);
-    if ($("lobby").style.display === "none") return;   // battle running: save battery
-    const t = performance.now(), dt = Math.min(0.05, (t - lookPreview.last) / 1000);
-    lookPreview.last = t;
-    if (lookPreview.navi) {
-      lookPreview.navi.group.rotation.y += dt * 0.7;                    // slow turntable
-      lookPreview.navi.group.position.y = Math.sin(t / 480) * 0.05;     // gentle bob
-      if (lookPreview.navi.core) {
-        const pulse = 1 + Math.sin(t / 260) * 0.16;
-        lookPreview.navi.core.scale.setScalar(pulse);
-      }
-    }
-    renderer.render(scene, camera);
-  };
-  requestAnimationFrame(tick);
-}
+/* Anime sprite preview in the Looks panel. The full-body artwork is
+   the hero shot; colour choice tints the glow/disc/frame (the art
+   itself is left untouched — hue-rotating it wrecked skin and gold).
+   No second WebGL renderer in the menu: cheaper on FPS and battery.
+   Looks variants still apply to the smoother 3D Navi in battle. */
 function rebuildLookPreview() {
-  if (!lookPreview) return;
-  if (lookPreview.navi) {
-    lookPreview.scene.remove(lookPreview.navi.group);
-    lookPreview.navi.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-    for (const m of lookPreview.navi.mats) m.dispose();
-  }
-  lookPreview.navi = buildNavi(selectedColor, 0, myLook, lookPreview.scene);
-  lookPreview.navi.group.rotation.y = 0.55;
-  lookPreview.navi.group.position.set(0, 0, 0);
+  const box = $("lookPreview");
+  if (!box) return;
+  const col = COLORS[selectedColor] || COLORS[0];
+  box.style.setProperty("--lookTint", col.css);
+  const chosen = LOOK_PARTS.map(part => part.options[myLook[part.key]])
+    .filter(v => !/^Classic/.test(v));
+  $("lookPreviewTag").textContent = chosen.length
+    ? "IN BATTLE: " + chosen.join(" · ").toUpperCase()
+    : "LOOKS APPLY IN BATTLE";
 }
-initLookPreview();
+rebuildLookPreview();
 $("joinCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
 $("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") { saveProfile(); joinRoom(); } });
 window.addEventListener("beforeunload", teardownPeer);
@@ -2654,7 +2905,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 26;
+const CURRENT_BUILD = 28;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
