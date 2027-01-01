@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 56
+# Net Navi Battle — Build 57
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
