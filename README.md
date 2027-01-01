@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 52
+# Net Navi Battle — Build 53
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -411,3 +411,19 @@ battle; EXE body hidden.
 
 Peter's Build 46 (combat continues during chip selection, no pause)
 is merged in full underneath.
+
+
+## Build 53 — proportions in both orientations
+
+Full responsive pass. Landscape lobby is two columns (PET | panels)
+instead of a tiny PET in empty space; PET sized by column width so
+menu text and 44px+ tap targets survive rotation. Battle controls
+scale as one fluid system (vmin/dvh), chip row sits between the
+control clusters in landscape and above them in portrait, HUD/banner
+type clamps with the smaller dimension. Arena camera is continuous
+in aspect (no portrait/landscape jump) and fills the band between
+HUD and chips both ways. One relayout path handles rotate, resize
+and split-screen mid-session — PET zoom, renderer and camera
+recompute without reload and lobby scroll position is preserved.
+Verified headless at 412x915, 915x412, 360x740, 740x360, 320x568,
+568x320 plus rotate-mid-lobby and rotate-mid-battle.

@@ -638,7 +638,7 @@
   #petZoomBtn { min-height:34px; padding:4px 10px; font-size:11px; opacity:.92; }
   .panel { scroll-margin-top:52px; }
   .petPanels { display:flex; flex-direction:column; }
-  #howtoPanel{order:1} #joinPanel{order:2} #custPanel{order:3} #bagPanel{order:4} #lookPanel{order:5} #colourPanel{order:6}
+  #howtoPanel{order:1} #joinPanel{order:2} #custPanel{order:3} #bagPanel{order:4} #lookPanel{order:5} #colourPanel{order:6} .petPanels footer{order:7}
   .petStatus { font-size:calc(10px*var(--ps)); gap:5px; }
   #petPerf { min-width:0; font-size:calc(9.5px*var(--ps)); }
   #saveStatus { text-overflow:clip; }
@@ -679,6 +679,118 @@
 
   #btnBuster { flex-direction:column; gap:1px; font-size:13px; letter-spacing:0; }
   #btnBuster small { text-align:center; }
+
+  /* ===== Build 53: proportion properly in both orientations =====
+     Fluid sizing keyed to the smaller viewport dimension (vmin/dvh),
+     landscape lobby becomes two columns (PET | panels) instead of a
+     tiny PET marooned in empty space, battle controls scale as one
+     system, and every tap target stays >= 44px. */
+  :root { --ctl: clamp(112px, 34vmin, 168px); }
+  #petZoomBtn { min-height: 44px; min-width: 56px; }
+  .petMenu .lobbyBtn { min-height: max(44px, calc(48px*var(--ps))); }
+  #playerName, #naviName { min-height: max(44px, calc(44px*var(--ps))); }
+  .custProg { min-height: 44px; }
+  .custBtns button { min-height: 44px; }
+  .bagChip { min-height: 44px; }
+  .starterBtn { min-height: 44px; }
+  #lookPreview { width: min(360px, 100%); height: clamp(230px, 52dvh, 320px); }
+  .presetCard { flex-basis: clamp(132px, 42vmin, 156px); width: clamp(132px, 42vmin, 156px);
+    height: clamp(196px, 60vmin, 224px); }
+  .presetDeck { padding-left: calc(50% - clamp(66px, 21vmin, 78px));
+    padding-right: calc(50% - clamp(66px, 21vmin, 78px)); }
+  .presetCard img { width: clamp(108px, 36vmin, 132px); height: clamp(108px, 36vmin, 132px); }
+  .bagGrid { grid-template-columns: repeat(auto-fill, minmax(min(128px, 42vw), 1fr)); }
+  .custCell { width: clamp(44px, 13.5vw, 52px); height: clamp(44px, 13.5vw, 52px); }
+  .custGrid { grid-template-columns: repeat(5, clamp(44px, 13.5vw, 52px)); }
+
+  /* Battle controls as one fluid system: D-pad and actions share a
+     size, buttons position by fraction so they never drift apart. */
+  #dpad { width: var(--ctl); height: var(--ctl); }
+  .dbtn { width: calc(var(--ctl) / 3); height: calc(var(--ctl) / 3);
+    min-width: 44px; min-height: 44px; font-size: clamp(18px, 6vmin, 24px); }
+  #btnUp { left: calc(var(--ctl) / 3); } #btnDown { left: calc(var(--ctl) / 3); }
+  #btnLeft { top: calc(var(--ctl) / 3); } #btnRight { top: calc(var(--ctl) / 3); }
+  #actions { width: calc(var(--ctl) * 1.06); height: calc(var(--ctl) * .92); }
+  #btnBuster { width: clamp(64px, 22vmin, 84px); height: clamp(64px, 22vmin, 84px); }
+  #btnShield { width: clamp(54px, 18vmin, 68px); height: clamp(54px, 18vmin, 68px);
+    right: clamp(70px, 24vmin, 98px); }
+  #chips { bottom: calc(var(--ctl) + 26px + env(safe-area-inset-bottom)); }
+  .chip { min-height: clamp(54px, 17vmin, 68px); }
+  #topBtns { top: calc(clamp(104px, 30vmin, 124px) + env(safe-area-inset-top)); }
+  #bannerText { font-size: clamp(34px, 13vmin, 76px); }
+  #bannerSub { font-size: clamp(14px, 4.2vmin, 17px); }
+
+  /* Portrait: arena band between HUD and chips; controls compact so
+     the arena, not dead space, owns the middle of the screen. */
+  @media (orientation: portrait) {
+    :root { --ctl: clamp(126px, 38vw, 156px); }
+    #chips { width: min(470px, calc(100vw - 16px)); }
+  }
+  /* Landscape battle: chips live BETWEEN the two control clusters,
+     never underneath shield/buster. */
+  @media (orientation: landscape) {
+    :root { --ctl: clamp(112px, 40dvh, 152px); }
+    #chips { width: min(440px, calc(100vw - var(--ctl) * 2.25 - 40px));
+      bottom: calc(8px + env(safe-area-inset-bottom)); }
+    #controls { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+    #hud { padding-top: calc(5px + env(safe-area-inset-top)); }
+    .hpBarOuter { height: 14px; }
+    #gaugeOuter { height: 10px; }
+    #redrawBtn { min-height: 44px; }
+  }
+  @media (orientation: landscape) and (max-height: 360px) {
+    :root { --ctl: clamp(108px, 38dvh, 122px); }
+    #chips { width: min(400px, calc(100vw - var(--ctl) * 2.25 - 32px)); }
+    .chip { font-size: 11px; } .chip .icon { font-size: 14px; }
+  }
+
+  /* Landscape lobby: PET column + panels column. The PET is sized by
+     column width (lobby scrolls), so menu text/buttons stay readable
+     and tappable instead of shrinking with viewport height. */
+  @media (orientation: landscape) and (min-width: 640px) {
+    .card { max-width: 1120px; display: grid; align-items: start;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      column-gap: clamp(14px, 2.5vw, 28px); }
+    #fatal { grid-column: 1 / -1; }
+    .petZoomBar { grid-column: 1 / -1; }
+    .petWrap { grid-column: 1; width: 100%; }
+    .petPanels { grid-column: 2; margin-top: 0; min-width: 0; }
+    .petPanels .panel:first-child { margin-top: 0; }
+    .tagline { display: block; }
+    .custWrap { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
+    .custPalette { flex: 1 1 220px; width: auto; }
+    #custStats { flex: 1 1 100%; }
+    #custToast { flex: 1 1 100%; }
+  }
+  @media (orientation: landscape) and (min-width: 640px) and (max-height: 500px) {
+    .petNavi { width: calc(48px*var(--ps)); height: calc(48px*var(--ps)); }
+    #statsLine { min-height: 0; }
+    .petCodeArea { min-height: calc(34px*var(--ps)); }
+    #coreBtn { width: calc(76px*var(--ps)); height: calc(76px*var(--ps)); }
+  }
+  /* Narrow landscape phones (568px): still two columns, tighter. */
+  @media (orientation: landscape) and (max-width: 639px) {
+    .card { max-width: 100%; display: grid; align-items: start;
+      grid-template-columns: minmax(218px, 252px) minmax(0, 1fr); column-gap: 12px; }
+    #fatal, .petZoomBar { grid-column: 1 / -1; }
+    .petWrap { grid-column: 1; width: 100%; }
+    .petPanels { grid-column: 2; margin-top: 0; min-width: 0; }
+    .petNavi { display: none; }
+    #statsLine { min-height: 0; font-size: 10.5px; }
+    .petBars { display: none; }
+    .petCodeArea { min-height: 30px; }
+    #coreBtn { width: 64px; height: 64px; font-size: 12px; }
+    .petJack { font-size: 9px; }
+    .panel { padding: 11px; }
+    .custCell { width: 44px; height: 44px; }
+    .custGrid { grid-template-columns: repeat(5, 44px); }
+  }
+  /* Small portrait: compact hero so 44px menu buttons fit the shell. */
+  @media (orientation: portrait) and (max-width: 400px) {
+    .petNavi { width: calc(50px*var(--ps)); height: calc(50px*var(--ps)); }
+    #statsLine { min-height: 0; }
+    .petCodeArea { min-height: calc(36px*var(--ps)); }
+  }
 </style>
 </head>
 <body>
@@ -708,7 +820,7 @@ window.__bootUpdate = (function() {
     fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function(r) { return r.ok ? r.json() : null; })
       .then(function(v) {
-        if (v && v.build > 52) {
+        if (v && v.build > 53) {
           try { sessionStorage.setItem("nnbUpdateReload",
             JSON.stringify({ at: Date.now() })); } catch (e) {}
           location.reload();
@@ -980,7 +1092,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 52 · Net Navi Battle</footer>
+      <footer>Build 53 · Net Navi Battle</footer>
     </div>
   </div>
 </div>
@@ -4977,11 +5089,15 @@ function animate() {
   glowLight.position.x = Math.sin(t * 0.7) * 4;
   glowLight.color.setHSL((t * 0.05) % 1, 0.75, 0.6);
 
-  // Dynamic camera
+  // Dynamic camera (Build 53): continuous in aspect — no portrait/
+  // landscape jump. Narrow screens pull up/back just enough to keep
+  // the whole 6-wide arena in frame; wide screens come in low so the
+  // arena fills the band between HUD and chips in both orientations.
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-  const portrait = aspect < 1;
-  let camX = Math.sin(t * 0.35) * 0.55, camY = portrait ? 15.5 : 7.8, camZ = portrait ? 15.0 : 9.4;
-  camera.fov = portrait ? 62 : 52; camera.updateProjectionMatrix();
+  const k = clamp((aspect - 0.45) / 1.55, 0, 1); // 0 portrait -> 1 landscape
+  let camX = Math.sin(t * 0.35) * 0.55;
+  let camY = 12.6 - 5.4 * k, camZ = 12.2 - 3.6 * k;
+  camera.fov = 60 - 10 * k; camera.updateProjectionMatrix();
   if (state && state.phase === "countdown") { camZ -= 1.6; camY -= 1.1; }
   if (state && state.phase === "over") camX = Math.sin(t * 0.55) * 2.6;
   shake = reducedMotion ? 0 : Math.max(0, shake - dt * 1.7);
@@ -4990,18 +5106,22 @@ function animate() {
     camY + Math.sin(t * 0.9) * 0.14 + (Math.random() - .5) * shake,
     camZ
   );
-  camera.lookAt(0, portrait ? -0.9 : 0.65, 0);
+  camera.lookAt(0, -0.55 + 1.0 * k, 0);
 
   updateHUD();
   renderer.render(scene, camera);
 }
 function onResize() {
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  const vv = window.visualViewport;
+  const w = Math.round(vv ? vv.width : window.innerWidth);
+  const h = Math.round(vv ? vv.height : window.innerHeight);
+  renderer.setSize(w, h);
+  camera.aspect = w / Math.max(1, h);
   camera.updateProjectionMatrix();
 }
 window.addEventListener("resize", onResize);
 window.addEventListener("orientationchange", () => setTimeout(onResize, 120));
+if (window.visualViewport) window.visualViewport.addEventListener("resize", onResize);
 
 /* ---------------- Entering / leaving battle ---------------- */
 function enterBattle() {
@@ -5193,11 +5313,12 @@ function petFinishAnim() { if (petAnim) { try { petAnim.finish(); } catch(e) {} 
    Wrap height crops just below CREATE ROOM — no dead blue slab. */
 function petApplyZoomLayout(scale, desiredTop) {
   const card = document.querySelector("#lobby .card");
-  const width = petHeroW * scale;
+  const landscapeGrid = window.innerWidth > window.innerHeight && window.innerWidth >= 568;
+  const width = landscapeGrid ? petHeroW : petHeroW * scale;
   petWrapEl.classList.remove("petZoomedCrop");
-  petWrapEl.style.setProperty("--ps", petHeroPs * scale);
+  petWrapEl.style.setProperty("--ps", (width / 360) * petPsFactor);
   petWrapEl.style.width = width + "px";
-  petWrapEl.style.marginLeft = ((card.clientWidth - width) / 2) + "px";
+  petWrapEl.style.marginLeft = landscapeGrid ? "0px" : ((card.clientWidth - width) / 2) + "px";
   petWrapEl.style.height = "";
   void petWrapEl.offsetWidth; // settle layout before measuring
   const delta = desiredTop - petBezelEl.getBoundingClientRect().top;
@@ -5256,7 +5377,8 @@ function petZoomIn(animate) {
   petHeroW = petWrapEl.getBoundingClientRect().width;
   petHeroPs = petHeroW / 360 * petPsFactor;
   const from = petBezelEl.getBoundingClientRect();
-  let scale = Math.min(window.innerWidth * 0.92 / from.width, 1.5);
+  let scale = Math.min(window.innerWidth * 0.92 / from.width, 1.5,
+    (window.innerWidth - 8) / Math.max(1, petHeroW));
   const heightScale = (window.innerHeight - 150) / from.height;
   scale = Math.max(1.12, Math.min(scale, Math.max(1.28, heightScale)));
   // Build 50: cap zoom so the JACK IN core stays above the fold,
@@ -5308,18 +5430,37 @@ petDeviceEl.addEventListener("click", e => {
     e.preventDefault(); e.stopPropagation(); petZoomIn(true); }
   else if (petState === "zooming") { e.preventDefault(); e.stopPropagation(); petFinishAnim(); }
 }, true);
-window.addEventListener("orientationchange", () => setTimeout(() => {
+/* Build 53: ONE relayout path for rotate / resize / split-screen.
+   Recomputes PET zoom (or hero scale) for the new viewport without
+   reload and without losing the lobby scroll position. */
+let petRelayoutT = 0, petLastW = window.innerWidth, petLastH = window.innerHeight;
+function petRelayout() {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (Math.abs(w - petLastW) < 2 && Math.abs(h - petLastH) < 2) return;
+  petLastW = w; petLastH = h;
   if (petAnim) { petAnim.cancel(); petAnim = null;
     petDeviceEl.classList.remove("petAnimating"); }
+  const lobby = $("lobby");
+  const ratio = lobby.scrollHeight > 0 ? lobby.scrollTop / lobby.scrollHeight : 0;
   if (petState === "zoomed" || petState === "zooming") {
     petClearZoomLayout();
     petState = "hero"; petZoomIn(false);
+  } else {
+    petSetHeroScale();
   }
-}, 280));
+  requestAnimationFrame(() => {
+    if (lobby.style.display !== "none" && ratio > 0)
+      lobby.scrollTop = ratio * lobby.scrollHeight;
+  });
+}
+function petRelayoutSoon() {
+  clearTimeout(petRelayoutT);
+  petRelayoutT = setTimeout(petRelayout, 90);
+}
+window.addEventListener("orientationchange", () => setTimeout(petRelayout, 200));
+window.addEventListener("resize", petRelayoutSoon);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", petRelayoutSoon);
 petSetHeroScale();
-window.addEventListener("resize", () => {
-  if (petState === "hero" || petState === "intro" || petState === "presenting") petSetHeroScale();
-});
 const petModelEligible = !petReducedMotion && typeof THREE !== "undefined" &&
   typeof THREE.GLTFLoader === "function" &&
   (() => { try { return new URLSearchParams(location.search).get("model") !== "off"; }
@@ -5992,7 +6133,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 52;
+const CURRENT_BUILD = 53;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
