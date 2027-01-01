@@ -129,7 +129,7 @@
   .bigBtn.alt { background: linear-gradient(180deg,#33509e,#1c2f66); }
   .bigBtn:active { transform: scale(.95); filter: brightness(1.4); }
 
-  /* ---------- Lobby: PET menu (Build 16) ---------- */
+  /* ---------- Lobby: PET menu (Build 17) ---------- */
   :root { --shell: #18b7ff; }
   #lobby {
     position: absolute; inset: 0; z-index: 10; overflow-y: auto; touch-action: pan-y;
@@ -139,23 +139,22 @@
     background: radial-gradient(ellipse at 50% -10%, #24368f 0%, #0b1240 45%, #05081f 100%);
   }
   .card { width: 100%; max-width: 440px; min-width: 0; text-align: center; }
-  /* Shield-shaped PET shell: smooth bezier SVG stretched behind the
-     flowing content, gold trim, grey grip on the right. */
-  .petWrap { position: relative; margin-right: 26px; }
-  .petGrip {
-    position: absolute; right: -26px; top: 150px; width: 44px; height: 190px; z-index: 0;
-    border: 15px solid #aeb9c6; border-left: none; border-radius: 0 36px 36px 0;
-    box-shadow: 4px 6px 12px rgba(0,0,0,.5), inset -3px 0 5px rgba(0,0,0,.3);
-  }
-  .pet { position: relative; z-index: 1; filter: drop-shadow(0 18px 28px rgba(0,0,0,.55)); }
-  .petShell { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .petContent { position: relative; padding: 24px 34px 64px; }
+  /* PET device: fixed aspect ratio matching the shell SVG viewBox, so
+     the curves/trim are never stretched. Panels sit below the device. */
+  .petWrap { position: relative; max-width: 358px; margin: 0 auto; }
+  .petDevice { position: relative; aspect-ratio: 360 / 720;
+    filter: drop-shadow(0 18px 28px rgba(0,0,0,.55)); }
+  .petShell { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .petContent { position: absolute; inset: 0; padding: 24px 30px 36px;
+    display: flex; flex-direction: column; }
+  .petPanels { margin-top: 20px; text-align: left; }
+  .petPanels .panel:first-child { margin-top: 0; }
   h1.petLogo { margin: 0; color: #fff; font-style: italic; font-weight: 1000;
     letter-spacing: .16em; font-size: 30px; line-height: 1; text-shadow: 2px 2px 0 rgba(4,39,95,.85); }
-  .tagline { margin: 5px 0 12px; color: #dff3ff; font-weight: 700; font-size: 12.5px;
+  .tagline { margin: 5px 0 10px; color: #dff3ff; font-weight: 700; font-size: 12.5px;
     text-shadow: 0 1px 4px rgba(0,0,0,.6); }
   /* Small screen in the upper half — clearly narrower than the shell. */
-  .petBezel { width: 86%; max-width: 302px; margin: 0 auto; padding: 9px; border-radius: 16px;
+  .petBezel { width: 100%; max-width: 302px; margin: 0 auto; padding: 9px; border-radius: 16px;
     background: linear-gradient(160deg,#1a2438,#070d1c);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 -2px 6px #000, 0 5px 14px rgba(0,0,0,.45); }
   .petScreen { border-radius: 9px; overflow: hidden; text-align: left; color: #eaf6ff;
@@ -165,21 +164,21 @@
     padding: 6px 9px; font-size: 10px; font-weight: 800; background: rgba(0,0,0,.5); }
   #saveStatus { overflow-wrap: anywhere; color: #cfe9ff; }
   #petPerf { flex: none; color: #9be7ff; white-space: nowrap; }
-  .petHero { display: flex; gap: 9px; align-items: center; padding: 9px 11px 2px; }
-  .petNavi { flex: none; width: 82px; height: 103px; object-fit: cover; object-position: top;
+  .petHero { display: flex; gap: 9px; align-items: center; padding: 8px 10px 0; }
+  .petNavi { flex: none; width: 92px; height: 92px; object-fit: cover; object-position: 50% 16%;
     border-radius: 10px; box-shadow: 0 6px 12px rgba(0,0,0,.5); background: #07122e; }
   .petHeroMain { flex: 1; min-width: 0; }
   .petHeroMain label { margin-bottom: 3px; }
   #playerName { min-height: 44px; font-size: 16px; padding: 8px 10px; }
-  #statsLine { overflow-wrap: anywhere; margin-top: 7px; font-weight: 800; font-size: 12.5px; line-height: 1.35; }
-  .petBars { margin-top: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: .05em; color: #b9dcff; }
-  .petBar { height: 7px; border-radius: 99px; background: rgba(0,0,0,.55); overflow: hidden; margin: 2px 0 5px;
+  #statsLine { overflow-wrap: anywhere; margin-top: 5px; font-weight: 800; font-size: 12px; line-height: 1.3; }
+  .petBars { margin-top: 4px; font-size: 9.5px; font-weight: 800; letter-spacing: .05em; color: #b9dcff; }
+  .petBar { height: 7px; border-radius: 99px; background: rgba(0,0,0,.55); overflow: hidden; margin: 1px 0 4px;
     box-shadow: inset 0 1px 3px #000; }
   .petBar i { display: block; height: 100%; border-radius: 99px; }
   .petBar .hpFill { width: 100%; background: linear-gradient(90deg,#37e08b,#b6ff5e); }
   #petXpFill { width: 0%; background: linear-gradient(90deg,#2ec5ff,#c05eff); transition: width .3s ease; }
-  .petMenu { padding: 7px 11px 3px; display: grid; gap: 7px; }
-  .petMenu .lobbyBtn { margin-top: 0; min-height: 48px; padding: 10px 12px; font-size: 15px;
+  .petMenu { padding: 6px 10px 2px; display: grid; gap: 6px; }
+  .petMenu .lobbyBtn { margin-top: 0; min-height: 45px; padding: 9px 12px; font-size: 15px;
     border: 1.5px solid #aee9ff; border-radius: 12px; text-align: left;
     box-shadow: 0 4px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5); }
   .lobbyBtn { width: 100%; margin-top: 12px; }
@@ -188,16 +187,19 @@
   .lobbyBtn.practice { background: linear-gradient(180deg,#4066bd,#1c2f66); }
   .lobbyBtn.loadout { background: linear-gradient(180deg,#a06c14,#5f3c08); }
   .lobbyBtn:disabled { opacity: .45; }
-  #roomCodeBox { display: none; text-align: center; padding: 8px 8px 2px; }
-  #roomCode { font-size: clamp(28px, 10vw, 40px); font-weight: 1000; letter-spacing: .16em; padding-left: .16em;
+  /* Reserved code/status area: screen height stays put when a room
+     code appears, so the core never gets pushed off the shell. */
+  .petCodeArea { min-height: 72px; display: flex; flex-direction: column; justify-content: center; }
+  #roomCodeBox { display: none; text-align: center; padding: 4px 8px 0; }
+  #roomCode { font-size: clamp(24px, 9vw, 34px); line-height: 1.15; font-weight: 1000; letter-spacing: .16em; padding-left: .16em;
     white-space: nowrap; color: #ffe95e; text-shadow: 0 0 20px rgba(255,217,62,.6); }
-  #status { overflow-wrap: anywhere; min-height: 20px; padding: 6px 10px 10px; font-weight: 700;
+  #status { overflow-wrap: anywhere; padding: 4px 10px 6px; font-weight: 700;
     font-size: 13.5px; color: #cfe2ff; text-align: center; }
   #status.err { color: #ff8fa5; }
   /* Big red core = JACK IN (creates a room), battle chip beside it. */
-  .petCoreRow { position: relative; margin-top: 24px; }
+  .petCoreRow { position: relative; margin-top: auto; padding-top: 12px; }
   #coreBtn {
-    display: block; width: 112px; height: 112px; margin: 0 auto; border-radius: 50%; cursor: pointer;
+    display: block; width: 106px; height: 106px; margin: 0 auto; border-radius: 50%; cursor: pointer;
     border: 7px solid #e3b23c; color: #fff; font-weight: 1000; font-size: 15px; letter-spacing: .08em;
     background: radial-gradient(circle at 36% 30%,#ff9a9a,#d81b3e 55%,#7d081d);
     box-shadow: 0 10px 20px rgba(0,0,0,.55), inset 0 5px 9px rgba(255,255,255,.5), inset 0 -12px 18px rgba(0,0,0,.5);
@@ -207,10 +209,10 @@
     background: linear-gradient(135deg,transparent 46%,rgba(43,2,8,.85) 47%,rgba(43,2,8,.85) 53%,transparent 54%); }
   #coreBtn span { position: relative; }
   #coreBtn:active { transform: scale(.95); filter: brightness(1.25); }
-  .pet:has(#createBtn:disabled) #coreBtn { opacity: .45; }
-  .petJack { text-align: center; margin-top: 9px; color: #eaffff; font-size: 11px; font-weight: 1000;
+  .petDevice:has(#createBtn:disabled) #coreBtn { opacity: .45; }
+  .petJack { text-align: center; margin-top: 7px; color: #eaffff; font-size: 11px; font-weight: 1000;
     letter-spacing: .24em; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
-  .petChip { position: absolute; right: -8px; bottom: -6px; width: 64px; pointer-events: none;
+  .petChip { position: absolute; right: -16px; bottom: 26px; width: 56px; pointer-events: none;
     background: linear-gradient(165deg,#9fd8f5,#3d8fd1); border-radius: 10px 10px 4px 4px;
     padding: 7px 6px 15px; transform: rotate(8deg);
     box-shadow: 0 12px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6); }
@@ -223,7 +225,7 @@
   /* PET-styled panels below the core for the remaining controls. */
   .panel { min-width: 0; overflow-wrap: anywhere; text-align: left;
     background: rgba(6,18,54,.72); border: 1px solid rgba(155,231,255,.45); border-radius: 16px;
-    padding: 14px; margin-top: 14px; box-shadow: 0 10px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); }
+    padding: 15px; margin-top: 12px; box-shadow: 0 10px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); }
   label { display: block; font-size: 12px; font-weight: 800; letter-spacing: .07em; color: #9fc2ff; margin: 0 0 6px; }
   input[type="text"] {
     width: 100%; min-width: 0; min-height: 52px; border-radius: 12px; border: 2px solid rgba(140,190,255,.55);
@@ -243,9 +245,9 @@
     box-shadow: 0 0 14px rgba(46,197,255,.55); }
   .qbtn:active { transform: scale(.96); }
   #perfLine { overflow-wrap: anywhere; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #8fb4e8; }
-  footer { text-align: center; color: #cfe9ff; font-size: 12px; font-weight: 700; padding: 14px 0 2px;
+  footer { text-align: center; color: #cfe9ff; font-size: 12px; font-weight: 700; padding: 16px 8px 2px; overflow-wrap: anywhere;
     text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-  #fatal { overflow-wrap: anywhere; display: none; width: 86%; max-width: 302px; margin: 0 auto 12px;
+  #fatal { overflow-wrap: anywhere; display: none; width: 100%; max-width: 358px; margin: 0 auto 14px;
     background: #5c1224; border: 2px solid #ff5e7a; border-radius: 14px; padding: 14px; font-weight: 700; text-align: left; }
 
 
@@ -268,7 +270,8 @@
     #bannerSub { font-size: 15px; }
     #banner .bigBtn { min-height: 48px; padding: 10px 18px; }
     .card { max-width: 480px; }
-    .petContent { padding-top: 18px; }
+    .petWrap { max-width: 340px; }
+    .petContent { padding-top: 20px; }
     h1.petLogo { font-size: 26px; }
     .tagline { margin-bottom: 9px; }
     .panel { padding: 13px; margin-top: 11px; }
@@ -302,9 +305,8 @@
     .chip { width: 74px; min-height: 52px; font-size: 12px; }
     .chip .icon { font-size: 16px; }
     #topBtns { top: calc(124px + env(safe-area-inset-top)); }
-    .petContent { padding-left: 26px; padding-right: 26px; }
-    .petBezel { width: 90%; }
-    .petNavi { width: 70px; height: 88px; }
+    .petContent { padding: 20px 24px 30px; }
+    .petNavi { width: 88px; height: 88px; }
     .panel { padding: 13px; }
     .swatch { width: 46px; height: 46px; }
   }
@@ -317,12 +319,18 @@
     #connPill { max-width: 28vw; font-size: 10px; padding: 3px 6px; }
     .chip { width: 70px; }
     #redrawBtn { font-size: 12px; padding: 6px 9px; }
-    .petContent { padding-left: 20px; padding-right: 20px; }
-    .petBezel { width: 94%; }
-    .petNavi { width: 66px; height: 83px; }
-    .petMenu .lobbyBtn { font-size: 13.5px; }
-    .petChip { width: 54px; right: -12px; }
-    #coreBtn { width: 100px; height: 100px; }
+    .petContent { padding: 16px 20px 24px; }
+    h1.petLogo { font-size: 24px; }
+    .tagline { font-size: 11px; margin-bottom: 7px; }
+    .petNavi { width: 72px; height: 72px; }
+    .petBars { display: none; }
+    #statsLine { font-size: 11px; }
+    .petMenu { gap: 5px; padding-top: 5px; }
+    .petMenu .lobbyBtn { font-size: 13.5px; min-height: 44px; }
+    .petCodeArea { min-height: 60px; }
+    .petChip { width: 48px; right: -10px; }
+    .petCoreRow { padding-top: 10px; }
+    #coreBtn { width: 92px; height: 92px; }
   }
 </style>
 </head>
@@ -377,10 +385,10 @@
 <!-- Lobby: PET menu -->
 <div id="lobby">
   <div class="card">
+    <div id="fatal"></div>
     <div class="petWrap">
-      <div class="petGrip" aria-hidden="true"></div>
-      <div class="pet">
-        <svg class="petShell" viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true">
+      <div class="petDevice">
+        <svg class="petShell" viewBox="0 0 360 720" aria-hidden="true">
           <defs>
             <linearGradient id="petShellG" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="#2b9be8" style="stop-color:color-mix(in srgb, var(--shell) 62%, #ffffff)"/>
@@ -390,19 +398,29 @@
             <linearGradient id="petTrimG" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#d9a62e"/><stop offset="1" stop-color="#9a6d10"/>
             </linearGradient>
-            <radialGradient id="petGloss" cx=".3" cy=".1" r=".8">
-              <stop offset="0" stop-color="#ffffff" stop-opacity=".36"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/>
-            </radialGradient>
+            <linearGradient id="petGripG" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#d7dee8"/><stop offset="1" stop-color="#8d99a9"/>
+            </linearGradient>
+            <clipPath id="petClip">
+              <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 350 320 460 296 556 C276 636 232 692 180 700 C128 692 84 636 64 556 C40 460 31 350 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z"/>
+            </clipPath>
           </defs>
-          <path d="M78 8 L282 8 C318 8 338 30 336 72 C332 210 324 340 292 452 C264 550 222 612 180 630 C138 612 96 550 68 452 C36 340 28 210 24 72 C22 30 42 8 78 8 Z" fill="url(#petShellG)"/>
-          <path d="M78 8 L282 8 C318 8 338 30 336 72 C332 210 324 340 292 452 C264 550 222 612 180 630 C138 612 96 550 68 452 C36 340 28 210 24 72 C22 30 42 8 78 8 Z" fill="url(#petGloss)"/>
-          <path d="M50 64 C54 205 62 334 92 442 C117 528 148 584 180 602 C212 584 243 528 268 442 C298 334 306 205 310 64" fill="none" stroke="url(#petTrimG)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-          <path d="M50 64 C54 205 62 334 92 442 C117 528 148 584 180 602 C212 584 243 528 268 442 C298 334 306 205 310 64" fill="none" stroke="#fff3c4" stroke-width="2" stroke-linecap="round" opacity=".5" vector-effect="non-scaling-stroke"/>
+          <!-- grey grip, attached to the right side of the shell -->
+          <path d="M318 205 C348 218 358 250 354 315 C350 378 338 410 312 424 L312 388 C330 376 336 348 334 312 C332 272 326 248 310 238 Z" fill="url(#petGripG)" stroke="#6d7887" stroke-width="2"/>
+          <!-- shell: continuous curvature, broad rounded bottom -->
+          <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 350 320 460 296 556 C276 636 232 692 180 700 C128 692 84 636 64 556 C40 460 31 350 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z" fill="url(#petShellG)" stroke="rgba(2,20,60,.65)" stroke-width="3"/>
+          <g clip-path="url(#petClip)">
+            <ellipse cx="100" cy="130" rx="155" ry="270" fill="#ffffff" opacity=".13" transform="rotate(-16 100 130)"/>
+            <path d="M58 84 C42 210 46 360 70 486" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity=".10"/>
+          </g>
+          <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 350 320 460 296 556 C276 636 232 692 180 700 C128 692 84 636 64 556 C40 460 31 350 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z" fill="none" stroke="#ffffff" stroke-width="2" opacity=".28" transform="translate(6.3 14.4) scale(.965 .96)"/>
+          <!-- gold trim at an even inset, converging into the rounded bottom -->
+          <path d="M54 74 C46 195 50 345 72 472 C90 578 128 652 180 664 C232 652 270 578 288 472 C310 345 314 195 306 74" fill="none" stroke="url(#petTrimG)" stroke-width="7" stroke-linecap="round"/>
+          <path d="M54 74 C46 195 50 345 72 472 C90 578 128 652 180 664 C232 652 270 578 288 472 C310 345 314 195 306 74" fill="none" stroke="#fff3c4" stroke-width="2" stroke-linecap="round" opacity=".5"/>
         </svg>
         <div class="petContent">
           <h1 class="petLogo">PET</h1>
-          <p class="tagline">⚡ NET NAVI BATTLE ⚡ Jack in. Battle a friend, phone to phone.</p>
-          <div id="fatal"></div>
+          <p class="tagline">⚡ Jack in. Battle a friend, phone to phone.</p>
 
           <div class="petBezel"><div class="petScreen">
             <div class="petStatus"><span id="saveStatus">☁ Connecting…</span><span id="petPerf"></span></div>
@@ -421,11 +439,13 @@
               <button class="bigBtn lobbyBtn practice" id="practiceBtn">🤖 PRACTICE VS CPU</button>
               <button class="bigBtn lobbyBtn loadout" id="loadoutBtn" disabled title="Skills and gear are coming soon">⚙ LOADOUT · SOON</button>
             </div>
+            <div class="petCodeArea">
             <div id="roomCodeBox">
               <div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#9fc2ff">SHARE THIS CODE WITH YOUR OPPONENT</div>
               <div id="roomCode">------</div>
             </div>
             <div id="status"></div>
+            </div>
           </div></div>
 
           <div class="petCoreRow">
@@ -437,33 +457,35 @@
             </div>
           </div>
 
-          <div class="panel">
-            <label for="joinCode">JOIN WITH A CODE</label>
-            <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
-            <button class="bigBtn lobbyBtn join" id="joinBtn">▶ JOIN ROOM</button>
-          </div>
-
-          <div class="panel">
-            <label>NAVI COLOUR — PET SHELL FOLLOWS IT</label>
-            <div class="swatches" id="swatches"></div>
-            <label style="margin-top:14px">GRAPHICS — MATCHES YOUR PHONE</label>
-            <div class="qRow" id="qualityRow">
-              <button class="qbtn" data-q="auto">Auto</button>
-              <button class="qbtn" data-q="smooth">Smooth</button>
-              <button class="qbtn" data-q="sharp">Sharp</button>
-            </div>
-            <div id="perfLine"></div>
-          </div>
-
-          <div class="panel howto">
-            <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row.
-            Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
-            Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
-            First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
-          </div>
-          <footer>Build 16 · Net Navi Battle · <span id="perfFoot"></span></footer>
         </div>
       </div>
+    </div>
+    <div class="petPanels">
+      <div class="panel">
+        <label for="joinCode">JOIN WITH A CODE</label>
+        <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
+        <button class="bigBtn lobbyBtn join" id="joinBtn">▶ JOIN ROOM</button>
+      </div>
+
+      <div class="panel">
+        <label>NAVI COLOUR — PET SHELL FOLLOWS IT</label>
+        <div class="swatches" id="swatches"></div>
+        <label style="margin-top:14px">GRAPHICS — MATCHES YOUR PHONE</label>
+        <div class="qRow" id="qualityRow">
+          <button class="qbtn" data-q="auto">Auto</button>
+          <button class="qbtn" data-q="smooth">Smooth</button>
+          <button class="qbtn" data-q="sharp">Sharp</button>
+        </div>
+        <div id="perfLine"></div>
+      </div>
+
+      <div class="panel howto">
+        <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row.
+        Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
+        Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
+        First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
+      </div>
+      <footer>Build 17 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -476,7 +498,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 16
+   Net Navi Battle — Build 17
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1906,7 +1928,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 16;
+const CURRENT_BUILD = 17;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
