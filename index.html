@@ -1067,8 +1067,10 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
         <label>🦠 VIRUS BUSTING</label>
         <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
           Delete viruses to earn <b>🪙 AP gold coins</b> and <b>1–2★ chip drops</b>
-          matching the enemy. Enemies from the games: Mettaur, Canodumb, Swordy,
-          Jelly, Ratton, Fishy, Bunny, HardHead.
+          matching the enemy — drop chance per enemy: Easy 5%, Difficult 10%,
+          Challenging 15%. Challenging also has a 20% chance of a <b>3★ enemy</b>
+          (Mettaur3, Swordy3, TuffBunny…) with a 10% chance to drop its 3★ chip.
+          Enemies from the games: Mettaur, Canodumb, Swordy, Jelly, Ratton, Fishy, Bunny, HardHead.
         </div>
         <div id="virusBalance" style="font-weight:900;margin-bottom:8px"></div>
         <div class="custBtns" style="flex-wrap:wrap">
@@ -1130,7 +1132,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 59 · Net Navi Battle</footer>
+      <footer>Build 60 · Net Navi Battle</footer>
     </div>
   </div>
 </div>
@@ -2207,11 +2209,21 @@ const VIRUS_TYPES = {
   fishy:    { name: "Fishy",    icon: "🐟", hp: 80,  dmg: 30, el: "fire", color: 0xff7043, ap: 40, drops: ["heatshot", "lavacannon2"],      atk: "dash" },
   bunny:    { name: "Bunny",    icon: "🐰", hp: 70,  dmg: 25, el: "elec", color: 0xffd740, ap: 40, drops: ["zapring1", "zapring2"],   atk: "zap" },
   hardhead: { name: "HardHead", icon: "🛡", hp: 160, dmg: 35, el: "wood", color: 0x66bb6a, ap: 55, drops: ["guard", "rockcube"],      atk: "wave" },
+  mettaur3:  { name: "Mettaur3 ★★★",  icon: "⛏", hp: 160, dmg: 60, el: null,   color: 0xff8f00, ap: 90,  drops: ["dynawave"],     atk: "wave",  star3: true },
+  canodumb3: { name: "Canodumb3 ★★★", icon: "🎯", hp: 180, dmg: 70, el: null,   color: 0x78909c, ap: 95,  drops: ["mcannon"],      atk: "shot",  star3: true },
+  swordy3:   { name: "Swordy3 ★★★",   icon: "🗡", hp: 220, dmg: 80, el: "elec", color: 0xffd740, ap: 110, drops: ["longsword"],    atk: "slash", star3: true },
+  jelly3:    { name: "ElecJelly ★★★", icon: "💧", hp: 200, dmg: 70, el: "elec", color: 0x7c4dff, ap: 100, drops: ["icewave3"],     atk: "lob",   star3: true },
+  ratton3:   { name: "Ratton3 ★★★",   icon: "🐭", hp: 190, dmg: 70, el: null,   color: 0x8d6e63, ap: 100, drops: ["ratton3"],      atk: "dash",  star3: true },
+  fishy3:    { name: "Fishy3 ★★★",    icon: "🐟", hp: 210, dmg: 80, el: "fire", color: 0xd84315, ap: 110, drops: ["lavacannon3"],  atk: "dash",  star3: true },
+  bunny3:    { name: "TuffBunny ★★★", icon: "🐰", hp: 200, dmg: 75, el: "elec", color: 0xf9a825, ap: 105, drops: ["zapring3"],     atk: "zap",   star3: true },
+  hardhead3: { name: "HardHead3 ★★★", icon: "🛡", hp: 320, dmg: 85, el: "wood", color: 0x2e7d32, ap: 130, drops: ["woodsword"],    atk: "wave",  star3: true },
 };
+const VIRUS_STAR3_OF = { mettaur: "mettaur3", canodumb: "canodumb3", swordy: "swordy3", jelly: "jelly3",
+  ratton: "ratton3", fishy: "fishy3", bunny: "bunny3", hardhead: "hardhead3" };
 const VIRUS_DIFFS = {
-  easy:        { label: "Easy",        min: 1, max: 2, hpMul: 1,   dmgMul: 1,   apMul: 1,   pool: ["mettaur", "canodumb", "jelly"] },
-  difficult:   { label: "Difficult",   min: 2, max: 3, hpMul: 1.6, dmgMul: 1.6, apMul: 1.8, pool: ["mettaur", "canodumb", "jelly", "swordy", "ratton", "bunny"] },
-  challenging: { label: "Challenging", min: 3, max: 4, hpMul: 2.4, dmgMul: 2.4, apMul: 3,   pool: ["mettaur", "canodumb", "jelly", "swordy", "ratton", "fishy", "bunny", "hardhead"] },
+  easy:        { label: "Easy",        min: 1, max: 2, hpMul: 1,   dmgMul: 1,   apMul: 1,   dropChance: 0.05, pool: ["mettaur", "canodumb", "jelly"] },
+  difficult:   { label: "Difficult",   min: 2, max: 3, hpMul: 1.6, dmgMul: 1.6, apMul: 1.8, dropChance: 0.10, pool: ["mettaur", "canodumb", "jelly", "swordy", "ratton", "bunny"] },
+  challenging: { label: "Challenging", min: 3, max: 4, hpMul: 2.4, dmgMul: 2.4, apMul: 3,   dropChance: 0.15, pool: ["mettaur", "canodumb", "jelly", "swordy", "ratton", "fishy", "bunny", "hardhead"] },
 };
 function virusTarget() {
   if (!state || !state.enemies) return null;
@@ -2242,7 +2254,10 @@ function damageEnemy(c, r, dmg, fromSlot) {
       const diff = VIRUS_DIFFS[state.virus.difficulty];
       const ap = Math.round(state.enemies.reduce((sum, en) => sum + VIRUS_TYPES[en.type].ap, 0) * diff.apMul);
       const drops = state.enemies.map(en => {
-        const pool = VIRUS_TYPES[en.type].drops.filter(k => CHIPS[k]);
+        const def = VIRUS_TYPES[en.type];
+        const chance = def.star3 ? 0.10 : diff.dropChance;
+        if (Math.random() >= chance) return null;
+        const pool = def.drops.filter(k => CHIPS[k]);
         return pool[Math.floor(Math.random() * pool.length)];
       }).filter(Boolean);
       state.virus.reward = { ap, drops };
@@ -2269,7 +2284,7 @@ function tickEnemies() {
       if (clash) e.c = clamp(e.c + 1, 3, 5);
     } else { // attack
       e.attackAt = t;
-      const dmg = Math.round(def.dmg * VIRUS_DIFFS[state.virus.difficulty].dmgMul);
+      const dmg = Math.round(def.dmg * (def.star3 ? 1 : VIRUS_DIFFS[state.virus.difficulty].dmgMul));
       emit({ k: "shoot", slot: 1, c: e.c, r: e.r });
       if (def.atk === "shot" || def.atk === "zap") {
         if (e.r === me.r) setTimeout(() => { if (state && state.phase === "fight") damage(0, dmg, me.c, me.r, 1); }, 350);
@@ -2308,6 +2323,17 @@ function startVirus(difficulty) {
     enemies.push({ id: i, type, name: def.name, icon: def.icon, hp, maxHp: hp,
       c: spots[i][0], r: spots[i][1], colorIdx: Math.max(0, COLORS.findIndex(c => c.element === def.el)),
       nextAct: now() + 1600 + i * 500, hitAt: 0, attackAt: 0, moveAt: 0, invulnUntil: 0 });
+  }
+  if (difficulty === "challenging" && enemies.length && Math.random() < 0.20) {
+    const i = Math.floor(Math.random() * enemies.length);
+    const star3Type = VIRUS_STAR3_OF[enemies[i].type];
+    if (star3Type) {
+      const def = VIRUS_TYPES[star3Type];
+      enemies[i] = { ...enemies[i], type: star3Type, name: def.name, icon: def.icon,
+        hp: def.hp, maxHp: def.hp,
+        colorIdx: Math.max(0, COLORS.findIndex(c => c.element === def.el)) };
+      setTimeout(() => setStatus("⭐ A 3★ " + def.name.replace(" ★★★", "") + " appeared! Delete it for a chance at its 3★ chip!"), 2600);
+    }
   }
   const dummy = makePlayer("Virus", 1, 1, [], {}, "Virus", CPU_FOLDER);
   state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look, me.naviName, me.folder), dummy);
@@ -6484,7 +6510,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 59;
+const CURRENT_BUILD = 60;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
