@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 23
+# Net Navi Battle — Build 24
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -103,7 +103,7 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 23
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 24
   refines the PET menu: fixed-aspect shield shell with smooth curvature
   and a broad rounded bottom, gold trim, attached grip, small screen with
   square anime Navi portrait, red JACK IN core button (creates a room),

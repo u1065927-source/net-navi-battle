@@ -356,6 +356,11 @@
     background:linear-gradient(180deg,#2e9be0,#145a9e); color:#fff; cursor:pointer; }
   .lookRow .lookVal { flex:1; text-align:center; font-weight:800; background:rgba(255,255,255,.07);
     border:2px solid rgba(255,255,255,.18); border-radius:10px; padding:8px 4px; font-size:14px; }
+
+  #lookPreviewWrap { display:flex; justify-content:center; margin:6px 0 12px; }
+  #lookPreview { width:min(320px,100%); height:300px; border-radius:16px; display:block;
+    background:radial-gradient(ellipse at 50% 78%, rgba(83,200,255,.35), rgba(10,20,50,.15) 62%, rgba(0,0,0,.25));
+    border:2px solid rgba(255,255,255,.18); }
 </style>
 </head>
 <body>
@@ -511,6 +516,7 @@
           Mix and match head, torso, shoulders, arms, legs and feet. Looks are cosmetic only,
           saved on this phone, and your opponent sees your style in battle.
         </div>
+        <div id="lookPreviewWrap"><canvas id="lookPreview" aria-label="3D preview of your Navi"></canvas></div>
         <div id="lookRows"></div>
       </div>
 
@@ -540,7 +546,7 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 23 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 24 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -553,7 +559,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 23
+   Net Navi Battle — Build 24
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1418,7 +1424,7 @@ applyQuality();   // now renderer + effects objects all exist
 
 /* ---------------- Navi models (primitives only) ---------------- */
 let navis = [null, null];
-function buildNavi(colorIdx, slot, lookIn) {
+function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const look = sanitizeLook(lookIn);
   const col = COLORS[colorIdx] || COLORS[0];
   const mats = [];
@@ -1621,7 +1627,7 @@ function buildNavi(colorIdx, slot, lookIn) {
 
   g.rotation.y = slot === 0 ? Math.PI / 2 : -Math.PI / 2;   // face opponent
   g.scale.setScalar(0.94);
-  scene.add(g);
+  (targetScene || scene).add(g);
   const start = panelToWorld(slot === 0 ? 1 : 4, 1);
   return { group: g, legL, legR, armL, armR, head, torso, core, chargeOrb, cannon, muzzle, swordBlade, bladeMat, bubble, mats,
            disp: new THREE.Vector3(start.x, 0, start.z), color: col };
@@ -2251,6 +2257,7 @@ let selectedColor = 0;
       box.querySelectorAll(".swatch").forEach((s, j) => s.classList.toggle("sel", j === i));
       setShellColor(i);
       saveProfile();
+      if (typeof rebuildLookPreview === "function") rebuildLookPreview();
     });
     box.appendChild(b);
   });
@@ -2351,7 +2358,7 @@ function renderLooks() {
     const cycle = d => {
       ensureAudio(); sfx.click(); buzz(12);
       myLook[part.key] = ((myLook[part.key] + d) % part.options.length + part.options.length) % part.options.length;
-      saveLook(); renderLooks();
+      saveLook(); renderLooks(); rebuildLookPreview();
     };
     prev.addEventListener("click", () => cycle(-1));
     next.addEventListener("click", () => cycle(1));
@@ -2360,6 +2367,59 @@ function renderLooks() {
   }
 }
 renderLooks();
+
+/* Live 3D preview of your Navi in the Looks panel */
+let lookPreview = null;
+function initLookPreview() {
+  if (!hasThree) return;
+  const canvas = $("lookPreview");
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 320 / 300, 0.1, 50);
+  camera.position.set(0, 1.65, 5.6); camera.lookAt(0, 1.15, 0);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+  const key = new THREE.DirectionalLight(0xffffff, 1.15); key.position.set(3, 5, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x53c8ff, 0.7); rim.position.set(-4, 3, -3); scene.add(rim);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.1, 28),
+    new THREE.MeshStandardMaterial({ color: 0x16264d, emissive: 0x1f6fe0, emissiveIntensity: 0.35, roughness: 0.4, metalness: 0.4 }));
+  disc.position.y = -0.06; scene.add(disc);
+  lookPreview = { renderer, scene, camera, navi: null, last: performance.now() };
+  const resize = () => {
+    const w = canvas.clientWidth || 320, h = canvas.clientHeight || 300;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  };
+  resize(); window.addEventListener("resize", resize);
+  rebuildLookPreview();
+  const tick = () => {
+    requestAnimationFrame(tick);
+    if ($("lobby").style.display === "none") return;   // battle running: save battery
+    const t = performance.now(), dt = Math.min(0.05, (t - lookPreview.last) / 1000);
+    lookPreview.last = t;
+    if (lookPreview.navi) {
+      lookPreview.navi.group.rotation.y += dt * 0.7;                    // slow turntable
+      lookPreview.navi.group.position.y = Math.sin(t / 480) * 0.05;     // gentle bob
+      if (lookPreview.navi.core) {
+        const pulse = 1 + Math.sin(t / 260) * 0.16;
+        lookPreview.navi.core.scale.setScalar(pulse);
+      }
+    }
+    renderer.render(scene, camera);
+  };
+  requestAnimationFrame(tick);
+}
+function rebuildLookPreview() {
+  if (!lookPreview) return;
+  if (lookPreview.navi) {
+    lookPreview.scene.remove(lookPreview.navi.group);
+    lookPreview.navi.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    for (const m of lookPreview.navi.mats) m.dispose();
+  }
+  lookPreview.navi = buildNavi(selectedColor, 0, myLook, lookPreview.scene);
+  lookPreview.navi.group.rotation.y = 0.55;
+  lookPreview.navi.group.position.set(0, 0, 0);
+}
+initLookPreview();
 $("joinCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
 $("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") { saveProfile(); joinRoom(); } });
 window.addEventListener("beforeunload", teardownPeer);
@@ -2377,7 +2437,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 23;
+const CURRENT_BUILD = 24;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
