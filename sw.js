@@ -1,8 +1,8 @@
-/* Net Navi Battle service worker — Build 51
+/* Net Navi Battle service worker — Build 52
    App shell only. Battles (PeerJS/WebRTC), Firebase saves and CDN
    libraries are never cached: they always go to the network.
    models/ (optional sculpted Navi) is network-first, cache fallback. */
-const CACHE = "net-navi-battle-v51";
+const CACHE = "net-navi-battle-v52";
 const SHELL = [
   "./",
   "./index.html",
@@ -38,7 +38,7 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.includes("/models/")) {
-    // Build 51: cache-first + background revalidate. Cold start after
+    // Build 52: cache-first + background revalidate. Cold start after
     // a while no longer waits on the network for the PET/Navi models
     // (that wait was the glitchy load-in); a replaced model still
     // lands on the next open.

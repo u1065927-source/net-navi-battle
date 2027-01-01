@@ -708,7 +708,7 @@ window.__bootUpdate = (function() {
     fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function(r) { return r.ok ? r.json() : null; })
       .then(function(v) {
-        if (v && v.build > 51) {
+        if (v && v.build > 52) {
           try { sessionStorage.setItem("nnbUpdateReload",
             JSON.stringify({ at: Date.now() })); } catch (e) {}
           location.reload();
@@ -980,7 +980,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 51 · Net Navi Battle</footer>
+      <footer>Build 52 · Net Navi Battle</footer>
     </div>
   </div>
 </div>
@@ -1016,8 +1016,16 @@ const cloudReady = new Promise(res => { cloudReadyResolve = res; });
 setTimeout(() => cloudReadyResolve(), 2600); // cap: slow cloud never holds boot
 async function bootFinish() {
   if (bootDoneFlag) return; bootDoneFlag = true;
+  // Belt-and-braces: local profile on screen before reveal, even if
+  // cloud is slow/down (loadLocalSave is sync localStorage).
+  try { if (typeof loadLocalSave === "function" &&
+        !$("playerName").value && !$("naviName").value) {
+          loadLocalSave(); applyProfileToLobby(); } } catch(e) {}
+  // Local profile is restored synchronously at script end (before any
+  // reveal); this wait only lets cloud status settle so the first
+  // visible frame doesn't flash empty names / "Local only".
   await Promise.race([cloudReady,
-    new Promise(res => setTimeout(res, 1800))]); // names/status settled first
+    new Promise(res => setTimeout(res, 2600))]);
   const el = $("bootScreen");
   const wait = Math.max(0, 650 - (performance.now() - (window.__bootT0 || 0)));
   setTimeout(() => {
@@ -1604,9 +1612,19 @@ function initFirebase() {
       .then(snap => {
         clearTimeout(giveUp);
         const cloud = snap.val();
-        // Adopt cloud profile unless local clearly has more progress.
-        if (cloud && (cloud.matches || 0) >= profile.matches) {
+        // Build 52: merge, never blank. A cloud node with empty names
+        // (fresh anonymous uid) must not wipe the local names/stats
+        // Anthony already has on this phone.
+        if (cloud) {
+          const local = Object.assign({}, profile);
           profile = Object.assign(profile, cloud);
+          if (!profile.name) profile.name = local.name || "";
+          if (!profile.naviName) profile.naviName = local.naviName || "";
+          if ((local.matches || 0) > (profile.matches || 0)) {
+            profile.wins = local.wins; profile.losses = local.losses;
+            profile.matches = local.matches; profile.xp = local.xp;
+            profile.level = local.level;
+          }
           delete profile.updatedAt;
           applyProfileToLobby();
         }
@@ -5134,6 +5152,11 @@ function saveProfile() {
 }
 $("playerName").addEventListener("change", saveProfile);
 $("naviName").addEventListener("change", saveProfile);
+let nameSaveT = 0;
+const nameTyped = () => { clearTimeout(nameSaveT);
+  nameSaveT = setTimeout(saveProfile, 600); };
+$("playerName").addEventListener("input", nameTyped);
+$("naviName").addEventListener("input", nameTyped);
 $("createBtn").addEventListener("click", () => { saveProfile(); createRoom(); });
 $("joinBtn").addEventListener("click", () => { saveProfile(); joinRoom(); });
 $("practiceBtn").addEventListener("click", () => { saveProfile(); startPractice(); });
@@ -5336,9 +5359,15 @@ $("coreBtn").addEventListener("click", () => {
   const wrap = $("petModelWrap"), cv = $("petModelCanvas");
   if (!wrap || !cv) return;
   let ready = false, settled = false, playing = false, raf = 0;
+  let introT0 = 0; const INTRO_MS = 2200; // hard cap, auto-advance
+  window.__petIntro = { state: "loading", t0: 0, frames: 0 };
   let renderer = null, scene3 = null, cam = null, holder = null, mixer = null;
   let fitWhole = null, fitBody = null, fitCur = null, fitTarget = null;
-  const CLIP_START = 1.2, CLIP_END = 4.92; // full motion, holds trimmed
+  // Build 52: the model's own clip is a step function — doors teleport
+  // open at 1.29s, hold frozen, teleport shut at 4.65s, and the only
+  // smoothly moving part is the loose chip (hidden). Playing it read
+  // as a stall on a grey-doors/green-screen frame. Scripted motion
+  // instead: doors stay closed (rest pose), PET rotates in + settles.
 
   function fallback() {
     bootFinish();
@@ -5356,6 +5385,7 @@ $("coreBtn").addEventListener("click", () => {
   function activateMenu(zoomAfter) {
     if (settled && !ready) return;
     settled = true; playing = false;
+    if (window.__petIntro) window.__petIntro.state = "menu";
     wrap.classList.remove("loading", "playing");
     wrap.classList.add("on");
     petDeviceEl.classList.add("pet3d");
@@ -5413,7 +5443,39 @@ $("coreBtn").addEventListener("click", () => {
     // Build 51: loose battle chip beside the PET read as detached
     // debris floating right, then jumping as framing eased. Hide it;
     // front-facing body framing from the first frame.
-    model.traverse(o => { if (o.isMesh && /ChipShape/i.test(o.name)) o.visible = false; });
+    model.traverse(o => {
+      if (o.isMesh && /ChipShape/i.test(o.name)) o.visible = false;
+      // Grey/washed parts: source materials ship full-white emissive +
+      // metallic-roughness maps that read flat grey without an env map.
+      const mats = o.isMesh ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (const m of mats) { if (!m) continue;
+        if (m.emissive) m.emissive.setHex(0x000000);
+        m.metalness = 0; m.roughness = 0.55; m.needsUpdate = true;
+        // Grey slabs: the atlas paints side panels flat grey, which
+        // reads as missing textures. Repaint near-grey texels shell
+        // blue (once per texture).
+        if (m.map && m.map.image && !m.map.userData.recoloured) {
+          try {
+            const img = m.map.image;
+            const cv2 = document.createElement("canvas");
+            cv2.width = img.width; cv2.height = img.height;
+            const ctx = cv2.getContext("2d"); ctx.drawImage(img, 0, 0);
+            const id = ctx.getImageData(0, 0, cv2.width, cv2.height), d = id.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i+1], b = d[i+2];
+              const mx = Math.max(r,g,b), mn = Math.min(r,g,b), lum = (r+g+b)/3;
+              if (mx - mn < 28 && lum > 80 && lum < 225) {
+                d[i] = lum * 0.25; d[i+1] = lum * 0.55;
+                d[i+2] = Math.min(255, lum * 1.35);
+              }
+            }
+            ctx.putImageData(id, 0, 0);
+            const tex = new THREE.CanvasTexture(cv2);
+            tex.flipY = m.map.flipY; tex.encoding = m.map.encoding;
+            tex.userData.recoloured = true; m.map = tex;
+          } catch (e) {}
+        } }
+    });
     const whole = new THREE.Box3().setFromObject(model);
     // Body bounds exclude the loose battle chip beside the PET.
     const body = new THREE.Box3();
@@ -5433,13 +5495,8 @@ $("coreBtn").addEventListener("click", () => {
     fitBody = { c: bodyC, s: bodyS, pad: 0.995 };
     fitTarget = fitBody; // front face, stable framing, no jump
     fitCur = null; // snapped on first frame, then eased
-    let action = null;
-    if (gltf.animations && gltf.animations.length) {
-      mixer = new THREE.AnimationMixer(model);
-      action = mixer.clipAction(gltf.animations[0]);
-      action.setLoop(THREE.LoopOnce, 1);
-      action.clampWhenFinished = true;
-    }
+    // No mixer: rest pose (doors closed) + scripted holder motion.
+    mixer = null;
     ready = true;
     if (window.__bootStage) window.__bootStage(88);
     // Warm shaders/textures off-screen so first visible frame is smooth.
@@ -5470,12 +5527,22 @@ $("coreBtn").addEventListener("click", () => {
         fitCur.sc += (sc - fitCur.sc) * k;
         fitCur.x += (tx - fitCur.x) * k;
         fitCur.y += (ty - fitCur.y) * k;
-        holder.scale.setScalar(fitCur.sc);
+        let introScale = 1, introY = 0, introRot = 0;
+        if (playing && introT0) {
+          const p = Math.min(1, (t - introT0) / INTRO_MS);
+          const e = 1 - Math.pow(1 - p, 3); // easeOutCubic
+          introRot = -0.6 * (1 - e);        // rotate in to front
+          introY = -0.14 * (1 - e);         // rise + settle
+          introScale = 0.9 + 0.1 * e;
+          window.__petIntro.frames++;
+          window.__petIntro.p = p;
+          if (p >= 1) { playing = false; activateMenu(true); }
+        }
+        holder.scale.setScalar(fitCur.sc * introScale);
         holder.position.x = fitCur.x;
-        holder.position.y = fitCur.y + Math.sin(t / 1400) * 0.018;
-        holder.rotation.y = Math.sin(t / 2100) * 0.045; // subtle sway
+        holder.position.y = fitCur.y + introY + Math.sin(t / 1400) * 0.018;
+        holder.rotation.y = introRot + Math.sin(t / 2100) * 0.045;
       }
-      if (mixer && playing) mixer.update(dt);
       renderer.render(scene3, cam);
     };
     raf = requestAnimationFrame(frame);
@@ -5490,12 +5557,12 @@ $("coreBtn").addEventListener("click", () => {
       wrap.classList.add("on", "playing");
       petDeviceEl.classList.add("pet3d"); // shell gone, menu not yet on
       petPsFactor = 0.76; petSetHeroScale();
-      if (action) {
-        playing = true;
-        action.reset(); action.time = CLIP_START; action.play();
-        petTimers.push(setTimeout(() => activateMenu(true),
-          (CLIP_END - CLIP_START) * 1000));
-      } else activateMenu(true);
+      playing = true; introT0 = performance.now();
+      window.__petIntro = { state: "presenting", t0: introT0, frames: 0, p: 0 };
+      // Hard cap: auto-advance even if rAF stalls (background tab etc).
+      petTimers.push(setTimeout(() => {
+        if (playing) { playing = false; activateMenu(true); }
+      }, INTRO_MS + 150));
     } else if (petState === "hero") {
       bootFinish(); activateMenu(false);
     } else bootFinish();
@@ -5925,7 +5992,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 51;
+const CURRENT_BUILD = 52;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {

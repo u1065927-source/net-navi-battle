@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 51
+# Net Navi Battle — Build 52
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -330,6 +330,17 @@ deform the armour itself. Sources with no usable arm geometry
 (Proto/Colonel/ZX) borrow Normal's arms so no limb is missing. Peter's
 Build 44 chip-row select is preserved underneath.
 
+
+## Build 52 — PET intro no longer stalls
+
+The PET model's own animation clip is a step function (doors teleport
+open, hold frozen, teleport shut; only the loose chip moves smoothly),
+so playing it looked like a stall on a grey-doors frame. Intro is now
+scripted: doors closed, PET rotates in and settles front-facing over
+2.2s, then auto-advances to the menu (tap skips instantly). PET
+materials fixed (full-white emissive / metallic maps read flat grey).
+Profile merge can no longer blank local names/stats; names save as
+typed; local profile is on screen before reveal even if cloud is slow.
 
 ## Build 51 — smooth cold-start load-in
 Branded JACKING IN boot screen painted with the HTML (before CDN scripts),
