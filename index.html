@@ -523,7 +523,7 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 21 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 22 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -536,7 +536,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 21
+   Net Navi Battle — Build 22
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1389,31 +1389,66 @@ function buildNavi(colorIdx, slot) {
     o.position.set(x,y,z); return o; };
   const sph = (r,m,x,y,z) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), m);
     o.position.set(x,y,z); return o; };
+  const cyl = (rt,rb,h,m,x,y,z,seg) => { const o = new THREE.Mesh(
+    new THREE.CylinderGeometry(rt, rb, h, seg || 14), m); o.position.set(x,y,z); return o; };
+  const trim = mat(0xffd23e, 0xffb300, 0.35);   // gold accent trim
 
   const g = new THREE.Group();
   // Legs (pivot at hip)
   const mkLeg = side => {
     const leg = new THREE.Group(); leg.position.set(0.2 * side, 0.78, 0);
     leg.add(box(0.26, 0.62, 0.3, dark, 0, -0.3, 0));
-    leg.add(box(0.3, 0.34, 0.34, main, 0, -0.18, 0.02));
-    leg.add(box(0.32, 0.16, 0.52, white, 0, -0.7, 0.1));   // boot
+    leg.add(box(0.3, 0.34, 0.34, main, 0, -0.18, 0.02));    // thigh armour
+    leg.add(box(0.32, 0.07, 0.36, trim, 0, -0.02, 0.02));   // thigh trim line
+    const knee = sph(0.13, white, 0, -0.4, 0.14); knee.scale.z = 0.7; leg.add(knee);
+    leg.add(box(0.28, 0.3, 0.1, main, 0, -0.56, 0.13));     // shin guard
+    leg.add(box(0.1, 0.22, 0.04, glow, 0, -0.56, 0.19));    // shin light strip
+    leg.add(box(0.32, 0.16, 0.52, white, 0, -0.7, 0.1));    // boot
+    leg.add(box(0.34, 0.06, 0.54, dark, 0, -0.79, 0.1));    // boot sole
+    leg.add(box(0.33, 0.07, 0.2, main, 0, -0.66, 0.28));    // boot toe cap
     g.add(leg); return leg;
   };
   const legL = mkLeg(-1), legR = mkLeg(1);
   // Torso + core + backpack
   const torso = new THREE.Group(); torso.position.y = 1.12; g.add(torso);
   torso.add(box(0.74, 0.72, 0.46, main, 0, 0, 0));
-  torso.add(box(0.56, 0.4, 0.08, white, 0, 0.08, 0.24));
+  torso.add(box(0.56, 0.4, 0.08, white, 0, 0.08, 0.24));    // chest plate
+  for (const sd of [-1, 1]) {                                 // angled pec plates
+    const pec = box(0.3, 0.3, 0.06, main, 0.17 * sd, 0.16, 0.29);
+    pec.rotation.z = -0.18 * sd; pec.rotation.y = 0.22 * sd; torso.add(pec);
+    torso.add(box(0.2, 0.05, 0.04, glow, 0.2 * sd, 0.3, 0.31));  // chest light strips
+  }
+  const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.04, 8, 22), trim);
+  coreRing.position.set(0, 0.1, 0.3); torso.add(coreRing);   // gold core ring
   const core = sph(0.13, glow, 0, 0.1, 0.3); torso.add(core);
-  torso.add(box(0.5, 0.62, 0.22, dark, 0, 0.02, -0.34));
+  for (let i = 0; i < 3; i++)                                 // ab lines
+    torso.add(box(0.34 - i * 0.05, 0.035, 0.04, dark, 0, -0.14 - i * 0.11, 0.24));
+  torso.add(cyl(0.16, 0.2, 0.18, dark, 0, 0.44, 0));         // neck collar
+  torso.add(box(0.5, 0.62, 0.22, dark, 0, 0.02, -0.34));     // backpack
   torso.add(box(0.34, 0.1, 0.05, glow, 0, 0.18, -0.46));
-  torso.add(box(0.62, 0.18, 0.4, dark, 0, -0.42, 0));       // belt
+  for (const sd of [-1, 1]) {                                 // backpack vents + antennae
+    torso.add(box(0.12, 0.3, 0.04, main, 0.15 * sd, -0.12, -0.46));
+    const ant = cyl(0.015, 0.015, 0.5, white, 0.2 * sd, 0.55, -0.36);
+    ant.rotation.z = -0.18 * sd; torso.add(ant);
+    torso.add(sph(0.04, glow, 0.245 * sd, 0.79, -0.36));
+  }
+  torso.add(box(0.62, 0.18, 0.4, dark, 0, -0.42, 0));        // belt
+  torso.add(box(0.2, 0.13, 0.05, trim, 0, -0.42, 0.21));     // belt buckle
+  for (const sd of [-1, 1]) torso.add(box(0.14, 0.22, 0.34, main, 0.36 * sd, -0.46, 0)); // hip guards
   // Arms (pivot at shoulder); right arm carries the buster cannon
   const mkArm = side => {
     const arm = new THREE.Group(); arm.position.set(0.5 * side, 1.38, 0);
     arm.add(sph(0.24, main, 0, 0.02, 0));                    // shoulder pad
+    const padTop = sph(0.19, white, 0.03 * side, 0.13, 0); padTop.scale.y = 0.65; arm.add(padTop);
+    const padTrim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.03, 8, 20), trim);
+    padTrim.rotation.x = Math.PI / 2.4; padTrim.position.y = -0.08; arm.add(padTrim);
+    arm.add(sph(0.07, glow, 0.2 * side, 0.05, 0.1));         // shoulder light
     arm.add(box(0.24, 0.55, 0.26, dark, 0, -0.34, 0));
+    arm.add(box(0.28, 0.3, 0.3, main, 0, -0.48, 0.02));      // forearm guard
+    arm.add(box(0.29, 0.06, 0.31, trim, 0, -0.36, 0.02));    // forearm trim
     arm.add(sph(0.15, white, 0, -0.66, 0));                  // fist
+    for (let f = -1; f <= 1; f++)                            // finger ridges
+      arm.add(box(0.07, 0.12, 0.07, dark, f * 0.09, -0.74, 0.1));
     g.add(arm); return arm;
   };
   const armL = mkArm(-1), armR = mkArm(1);
@@ -1421,6 +1456,11 @@ function buildNavi(colorIdx, slot) {
   cannon.rotation.x = Math.PI / 2; cannon.position.set(0, -0.66, 0.34); armR.add(cannon);
   const muzzle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 18), glow);
   muzzle.position.set(0, -0.66, 0.66); armR.add(muzzle);
+  for (let i = 0; i < 3; i++) {                               // cannon barrel rings
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.19 - i * 0.012, 0.028, 8, 18), i === 1 ? trim : main);
+    ring.position.set(0, -0.66, 0.2 + i * 0.17); armR.add(ring);
+  }
+  armR.add(box(0.08, 0.08, 0.4, glow, 0, -0.46, 0.34));      // cannon top light rail
   const chargeOrb = sph(0.2, new THREE.MeshBasicMaterial({ color: 0xffd23e, transparent: true, opacity: 0.9 }), 0, -0.66, 0.78);
   chargeOrb.visible = false; armR.add(chargeOrb);
   // Sword blade the buster arm transforms into for the Sword chip.
@@ -1437,13 +1477,25 @@ function buildNavi(colorIdx, slot) {
   swordBlade.add(tip);
   // Head: helmet, visor, crest, ear discs
   const head = new THREE.Group(); head.position.y = 1.86; g.add(head);
-  head.add(sph(0.35, main, 0, 0, 0));
-  head.add(box(0.5, 0.2, 0.12, visor, 0, 0.02, 0.29));
+  head.add(sph(0.35, main, 0, 0, 0));                        // helmet
+  const face = sph(0.29, white, 0, -0.06, 0.1); face.scale.set(0.92, 0.95, 0.85); head.add(face);
+  head.add(box(0.52, 0.22, 0.14, visor, 0, 0.04, 0.28));     // visor
+  for (const sd of [-1, 1]) head.add(sph(0.045, glow, 0.13 * sd, 0.04, 0.36));  // glowing eyes
+  head.add(box(0.54, 0.07, 0.1, trim, 0, 0.2, 0.27));        // brow trim
   head.add(box(0.1, 0.42, 0.55, glow, 0, 0.42, -0.05));      // crest fin
+  head.add(box(0.06, 0.3, 0.4, white, 0, 0.4, -0.02));       // crest inner fin
+  for (const sd of [-1, 1]) {                                 // helmet side fins
+    const fin = box(0.05, 0.34, 0.42, main, 0.3 * sd, 0.24, -0.08);
+    fin.rotation.z = -0.35 * sd; head.add(fin);
+    head.add(box(0.04, 0.2, 0.3, glow, 0.36 * sd, 0.3, -0.08));
+  }
   head.add(box(0.56, 0.12, 0.4, white, 0, -0.3, 0.05));      // jaw guard
+  head.add(box(0.24, 0.05, 0.05, dark, 0, -0.24, 0.3));      // mouth vent
   for (const s of [-1, 1]) {
     const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 14), white);
     ear.rotation.z = Math.PI / 2; ear.position.set(0.36 * s, 0, 0); head.add(ear);
+    const earCore = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 12), glow);
+    earCore.rotation.z = Math.PI / 2; earCore.position.set(0.37 * s, 0, 0); head.add(earCore);
   }
   // Shield bubble
   const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.08, 22, 16),
@@ -2184,7 +2236,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 21;
+const CURRENT_BUILD = 22;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
