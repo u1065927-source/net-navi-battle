@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 53
+# Net Navi Battle — Build 54
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -427,3 +427,24 @@ and split-screen mid-session — PET zoom, renderer and camera
 recompute without reload and lobby scroll position is preserved.
 Verified headless at 412x915, 915x412, 360x740, 740x360, 320x568,
 568x320 plus rotate-mid-lobby and rotate-mid-battle.
+
+## Build 54 — seven more models, skin base for Mix & Match
+
+New full-set presets + mix-and-match sources (13 → 20): ZX Model H,
+Atlas Model F, Fighting Fefnir, Aeolus Model H, Sealed X, Force
+Armor Ver.Ke and BreakMan. Duplicates of Proto/Colonel Soul, ZX
+Vent/Aile and X/Zero4 were deduped and skipped. Atlas/Aeolus files
+carry a second character each; skin 0 (Atlas/Aeolus) is used.
+BreakMan shipped as 54MB / 987k tris; cluster-decimated to ~14k
+tris with UVs preserved and textures ≤512, so its share of
+`models/armour-parts.glb` is well under 2MB (whole file ~7.1MB,
+lazy-loaded only when an armour form is first selected).
+
+Mix & Match now wears Anthony's Mega Man skin model underneath the
+armour pieces instead of the procedural suit body. Skin forearms,
+lower legs and feet are chopped off so armour guards/boots sit
+correctly with no base bits poking out; the skin is scaled 0.94
+about each joint so shells sit over it and it only fills gaps.
+Full-set presets remain complete characters exactly as before,
+animations included. Regenerate parts with
+`models/build_armour_parts.py`.
