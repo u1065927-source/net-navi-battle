@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 49
+# Net Navi Battle — Build 50
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -330,6 +330,16 @@ deform the armour itself. Sources with no usable arm geometry
 (Proto/Colonel/ZX) borrow Normal's arms so no limb is missing. Peter's
 Build 44 chip-row select is preserved underneath.
 
+
+## Build 50 — audit P1+P2 fixes
+OK chip always on-screen in portrait (chip row flex-fits 320–412px); portrait
+camera pulled back so full 6×3 arena visible; CPU holds fire while player
+selects chips (practice only); sticky PET toggle no longer covers headings;
+BUSTER/SHIELD overlap and label truncation fixed; JACK IN core kept above
+fold; landscape lobby PET capped; panels reordered (How-to, Join, Customizer,
+Chip Bag, Looks, Colour) matching buttons; Customizer grid centred with
+sticky stats, placement ghost preview, toast + stat flash; GAUGE label
+de-duplicated; floating FX cubes removed.
 
 ## Build 49 — armour reassembles exactly, dark suit underlayer
 

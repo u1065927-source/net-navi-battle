@@ -2,7 +2,7 @@
    App shell only. Battles (PeerJS/WebRTC), Firebase saves and CDN
    libraries are never cached: they always go to the network.
    models/ (optional sculpted Navi) is network-first, cache fallback. */
-const CACHE = "net-navi-battle-v49";
+const CACHE = "net-navi-battle-v50";
 const SHELL = [
   "./",
   "./index.html",

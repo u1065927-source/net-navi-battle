@@ -594,6 +594,64 @@
   .lookHint { position:absolute; z-index:3; left:0; right:0; bottom:7px; text-align:center;
     font-size:10.5px; font-weight:900; letter-spacing:.14em; color:#dff6ff; pointer-events:none;
     text-shadow:0 1px 5px #000, 0 0 12px color-mix(in srgb, var(--lookTint) 70%, transparent); }
+
+  /* ===== Build 50 audit fixes ===== */
+  #chips { width:min(470px, calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right))); gap:6px; }
+  .chip { flex:1 1 0; min-width:0; width:auto; font-size:clamp(11px,3.4vw,14px); overflow:hidden; }
+  .chip small { font-size:clamp(9px,2.6vw,11px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chip.okBtn { flex:1.15 1 0; }
+  #actions { width:178px; }
+  #btnBuster { overflow:hidden; padding:4px; }
+  #btnBuster small { font-size:8.5px !important; line-height:1.15; max-width:72px; }
+  #btnShield { right:98px; bottom:14px; }
+  .hpName { font-size:clamp(12px,3.6vw,15px); }
+  #connPill { max-width:24vw; }
+  #gaugeLabel { letter-spacing:.02em; }
+  .petZoomBar:before { display:none; }
+  #petZoomBtn { min-height:34px; padding:4px 10px; font-size:11px; opacity:.92; }
+  .panel { scroll-margin-top:52px; }
+  .petPanels { display:flex; flex-direction:column; }
+  #howtoPanel{order:1} #joinPanel{order:2} #custPanel{order:3} #bagPanel{order:4} #lookPanel{order:5} #colourPanel{order:6}
+  .petStatus { font-size:calc(10px*var(--ps)); gap:5px; }
+  #petPerf { min-width:0; font-size:calc(9.5px*var(--ps)); }
+  #saveStatus { text-overflow:clip; }
+  .petMenu .lobbyBtn { font-size:calc(12.5px*var(--ps)); letter-spacing:0; white-space:normal; word-break:keep-all; overflow-wrap:normal; }
+  .custWrap { flex-direction:column; align-items:center; }
+  .custGrid { grid-template-columns:repeat(5,52px); justify-content:center; margin:0 auto; }
+  .custCell { width:52px; height:52px; }
+  .custCell.ghost { outline:3px dashed #7df9ff; outline-offset:-3px; background:rgba(125,249,255,.25); }
+  .custCell.bad { outline:3px dashed #ff5e7a; outline-offset:-3px; }
+  .custPalette { width:100%; }
+  .custProg.placed { opacity:.35; cursor:not-allowed; }
+  #custStats { position:sticky; top:48px; z-index:5; background:rgba(4,16,48,.94); border:1px solid rgba(94,231,255,.5);
+    border-radius:10px; padding:8px 10px; margin:10px 0; text-align:center; font-weight:800; }
+  #custStats.flash { animation:custFlash .6s ease; }
+  @keyframes custFlash { 0%{background:#0f7038} 100%{background:rgba(4,16,48,.94)} }
+  #custToast { min-height:20px; text-align:center; font-weight:800; font-size:13px; color:#ffe95e; margin-top:6px; }
+  @media (orientation:landscape) and (max-height:500px) {
+    .card { max-width:760px; }
+    .petWrap { width:min(270px,36vw); }
+    #chips { bottom:calc(8px + env(safe-area-inset-bottom)); width:min(430px,52vw); }
+    .chip { width:auto; }
+  }
+  @media (orientation:portrait) {
+    #dpad { width:148px; height:148px; } .dbtn { width:50px; height:50px; }
+    #btnUp{left:49px} #btnDown{left:49px} #btnLeft{top:49px} #btnRight{top:49px}
+    #actions { height:132px; }
+    #chips { bottom:calc(162px + env(safe-area-inset-bottom)); }
+  }
+
+  @media (orientation:portrait) and (max-width:400px) {
+    #actions { width:150px; } #btnShield { right:82px; }
+  }
+  @media (max-width:340px) {
+    #actions { width:132px; height:118px; }
+    #btnBuster { width:64px; height:64px; font-size:12px; }
+    #btnShield { width:54px; height:54px; right:70px; font-size:10px; }
+  }
+
+  #btnBuster { flex-direction:column; gap:1px; font-size:13px; letter-spacing:0; }
+  #btnBuster small { text-align:center; }
 </style>
 </head>
 <body>
@@ -609,7 +667,7 @@
       <div class="hpBarOuter"><div class="hpBar" id="hpBar1"></div></div><div class="hpNum" id="hpNum1">500</div></div>
   </div>
   <div id="gaugeRow">
-    <div id="gaugeLabel">CUSTOM</div>
+    <div id="gaugeLabel">GAUGE</div>
     <div id="gaugeOuter"><div id="gaugeBar"></div></div>
     <button id="redrawBtn" disabled>↻ New chips</button>
   </div>
@@ -730,13 +788,13 @@
       </div>
     </div>
     <div class="petPanels">
-      <div class="panel">
+      <div class="panel" id="joinPanel">
         <label for="joinCode">JOIN WITH A CODE</label>
         <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
         <button class="bigBtn lobbyBtn join" id="joinBtn">▶ JOIN ROOM</button>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="colourPanel">
         <label>NAVI COLOUR — PET SHELL FOLLOWS IT</label>
         <div class="swatches" id="swatches"></div>
         <label style="margin-top:14px">GRAPHICS — MATCHES YOUR PHONE</label>
@@ -834,18 +892,19 @@
               <button id="custClear">Clear</button>
             </div>
           </div>
+          <div id="custStats"></div>
+          <div id="custToast" role="status"></div>
           <div class="custPalette" id="custPalette"></div>
         </div>
-        <div id="custStats"></div>
       </div>
 
-      <div class="panel howto">
+      <div class="panel howto" id="howtoPanel">
         <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row. Elemental swords slash a column for 80 — double if they beat your opponent's element (your colour is your element: Cyan=Aqua, Red=Fire, Green=Wood, Gold=Elec). <b>Cust Sword</b> hits harder the fuller your CUSTOM gauge is. <b>Step Sword</b> jumps you two panels forward, then slashes the column in front. Hold <b>Sword + Wide Sword + Long Sword</b> together and use one for the <b>Life Sword</b> combo: 200 damage across the 2×3 area in front!
         Your hand is drawn from <b>your folder</b> — build it in the <b>🃏 CHIP BAG</b>: 30 chips from the full library (hundreds of working chips with their ★ rarity and Standard/Mega/Giga class), max 3 copies, 5 Mega, 1 Giga, like the games. <b>BUSTER</b>: tap to fire, hold to charge a heavy shot. <b>SHIELD</b> blocks briefly.
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 49 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 50 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -1866,6 +1925,17 @@ function tickCpu() {
     applyInput(1, "selectOrder", me.hand.map((_, i) => i));
   }
   const t = now(); if (t < cpuNextThink) return;
+  // Build 50: CPU holds fire while the player is selecting chips —
+  // move/shield only, slower think. Practice only; online untouched.
+  if (state.players[0].selecting) {
+    cpuNextThink = t + 520 + Math.random() * 420;
+    const meG = state.players[1], foeG = state.players[0], rollG = Math.random();
+    if (rollG < 0.55) {
+      if (meG.r !== foeG.r && Math.random() < 0.5) applyInput(1, "move", foeG.r > meG.r ? "down" : "up");
+      else applyInput(1, "move", ["up","down","left","right"][Math.floor(Math.random() * 4)]);
+    } else if (rollG < 0.75) applyInput(1, "shield");
+    return;
+  }
   cpuNextThink = t + 260 + Math.random() * 320;
   const me = state.players[1], foe = state.players[0];
   const roll = Math.random();
@@ -2157,7 +2227,7 @@ let starField; const floatCubes = [];
   starField = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xaad4ff, size: 0.09 }));
   scene.add(starField);
   const cubeGeo = new THREE.BoxGeometry(0.32, 0.32, 0.32);
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 0; i++) { // Build 50: floating cubes removed (read as glitch debris)
     const m = new THREE.Mesh(cubeGeo, new THREE.MeshStandardMaterial({
       color: 0x14265e, emissive: [0x2ec5ff, 0xc05eff, 0xff5e9e][i % 3], emissiveIntensity: 0.7, roughness: .4
     }));
@@ -4789,7 +4859,8 @@ function animate() {
   // Dynamic camera
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   const portrait = aspect < 1;
-  let camX = Math.sin(t * 0.35) * 0.55, camY = portrait ? 11.2 : 7.8, camZ = portrait ? 11.8 : 9.4;
+  let camX = Math.sin(t * 0.35) * 0.55, camY = portrait ? 15.5 : 7.8, camZ = portrait ? 15.0 : 9.4;
+  camera.fov = portrait ? 62 : 52; camera.updateProjectionMatrix();
   if (state && state.phase === "countdown") { camZ -= 1.6; camY -= 1.1; }
   if (state && state.phase === "over") camX = Math.sin(t * 0.55) * 2.6;
   shake = reducedMotion ? 0 : Math.max(0, shake - dt * 1.7);
@@ -4798,7 +4869,7 @@ function animate() {
     camY + Math.sin(t * 0.9) * 0.14 + (Math.random() - .5) * shake,
     camZ
   );
-  camera.lookAt(0, 0.65, 0);
+  camera.lookAt(0, portrait ? -0.9 : 0.65, 0);
 
   updateHUD();
   renderer.render(scene, camera);
@@ -5060,6 +5131,12 @@ function petZoomIn(animate) {
   let scale = Math.min(window.innerWidth * 0.92 / from.width, 1.5);
   const heightScale = (window.innerHeight - 150) / from.height;
   scale = Math.max(1.12, Math.min(scale, Math.max(1.28, heightScale)));
+  // Build 50: cap zoom so the JACK IN core stays above the fold,
+  // and landscape lobby PET doesn't become a giant cropped slab.
+  const coreCap = (window.innerHeight - 205) / (from.height * 1.18);
+  if (coreCap > 0.7) scale = Math.min(scale, Math.max(1.0, coreCap));
+  if (window.innerWidth > window.innerHeight)
+    scale = Math.min(scale, Math.max(0.75, (window.innerHeight - 70) / from.height));
   petApplyZoomLayout(scale, petDesiredTop());
   if (!animate || petReducedMotion) {
     petState = "zoomed"; petIntroDone = true; petSetZoomBtn();
@@ -5310,13 +5387,29 @@ function renderCust() {
     b.className = "custCell" + (y === CUST_CMD ? " cmd" : "");
     if (key) { b.style.background = PROGRAMS[key].css; b.textContent = PROGRAMS[key].name[0]; }
     b.setAttribute("aria-label", key ? PROGRAMS[key].name : "Empty customizer cell");
+    b.addEventListener("pointerenter", () => {
+      document.querySelectorAll(".custCell.ghost,.custCell.bad").forEach(c => c.classList.remove("ghost","bad"));
+      if (key) return;
+      const ok = custCanPlace(custPlaced, custSel, x, y, custRot);
+      for (const [cx, cy] of custCells(custSel, x, y, custRot)) {
+        const cell = grid.children[cy * CUST_W + cx];
+        if (cell) cell.classList.add(ok ? "ghost" : "bad");
+      }
+    });
     b.addEventListener("click", () => {
       ensureAudio();
-      if (key) { custPlaced = custPlaced.filter(pl => pl.key !== key); sfx.click(); }
+      const toast = $("custToast");
+      if (key) { custPlaced = custPlaced.filter(pl => pl.key !== key); sfx.click();
+        if (toast) toast.textContent = PROGRAMS[key].name + " removed"; }
       else if (custCanPlace(custPlaced, custSel, x, y, custRot)) {
         custPlaced.push({ key: custSel, x, y, rot: custRot }); sfx.chip(); buzz(15);
-      } else { buzz(60); return; }
+        if (toast) toast.textContent = "✓ " + PROGRAMS[custSel].name + " placed";
+      } else { buzz(60);
+        if (toast) toast.textContent = "✗ Can't place " + PROGRAMS[custSel].name + " there — " +
+          (PROGRAMS[custSel].plus ? "plus programs must touch the gold line" : "solid programs can't touch the gold line / overlap");
+        return; }
       saveCust(); renderCust();
+      const stEl = $("custStats"); stEl.classList.remove("flash"); void stEl.offsetWidth; stEl.classList.add("flash");
     });
     grid.appendChild(b);
   }
@@ -5702,7 +5795,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 49;
+const CURRENT_BUILD = 50;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
