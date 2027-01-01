@@ -135,71 +135,115 @@
     position: absolute; inset: 0; z-index: 10; overflow-y: auto; touch-action: pan-y;
     display: flex; align-items: flex-start; justify-content: center;
     padding: calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
-    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overflow-x: clip;
     background: radial-gradient(ellipse at 50% -10%, #24368f 0%, #0b1240 45%, #05081f 100%);
   }
-  .card { width: 100%; max-width: 440px; min-width: 0; text-align: center; }
+  .card { width: 100%; max-width: 440px; min-width: 0; text-align: center; position: relative; }
+  .petZoomBar { position: sticky; top: calc(4px + env(safe-area-inset-top)); z-index: 30;
+    height: 0; display: flex; justify-content: flex-end; pointer-events: none; }
+  #petZoomBtn { pointer-events: auto; min-height: 44px; padding: 8px 14px; cursor: pointer;
+    color: #bffbff; font-weight: 900; font-size: 12px; letter-spacing: .18em;
+    background: linear-gradient(160deg, rgba(10,40,80,.88), rgba(4,16,44,.92));
+    border: 1px solid rgba(94,231,255,.75); border-radius: 4px 14px 4px 14px;
+    box-shadow: 0 0 14px rgba(46,197,255,.45), inset 0 1px 0 rgba(255,255,255,.35);
+    text-shadow: 0 0 8px rgba(94,231,255,.9); }
+  #petZoomBtn:active { transform: scale(.96); }
   /* PET device: fixed aspect ratio matching the shell SVG viewBox, so
      the curves/trim are never stretched. Panels sit below the device. */
-  .petWrap { position: relative; max-width: 358px; margin: 0 auto; }
-  .petDevice { position: relative; aspect-ratio: 360 / 720;
+  .petWrap { position: relative; z-index: 1; margin: 0 auto;
+    width: min(358px, 100%, calc((100dvh - 44px) * 0.4737)); }
+  .petDevice { position: relative; aspect-ratio: 360 / 760;
     filter: drop-shadow(0 18px 28px rgba(0,0,0,.55)); }
+  .petDevice.petIn { animation: petIn .8s cubic-bezier(.2,.9,.25,1.15) both; }
+  @keyframes petIn { from { opacity: 0; transform: translateY(52px) scale(.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); } }
+  .petDevice.petAnimating { will-change: transform; }
   .petShell { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .petContent { position: absolute; inset: 0; padding: 24px 30px 36px;
+  .petContent { position: absolute; inset: 0; padding: 24px 5% 32px;
     display: flex; flex-direction: column; }
   .petPanels { margin-top: 20px; text-align: left; }
   .petPanels .panel:first-child { margin-top: 0; }
   h1.petLogo { margin: 0; color: #fff; font-style: italic; font-weight: 1000;
-    letter-spacing: .16em; font-size: 30px; line-height: 1; text-shadow: 2px 2px 0 rgba(4,39,95,.85); }
-  .tagline { margin: 5px 0 10px; color: #dff3ff; font-weight: 700; font-size: 12.5px;
+    letter-spacing: .16em; font-size: 28px; line-height: 1; text-shadow: 2px 2px 0 rgba(4,39,95,.85); }
+  .tagline { margin: 5px 0 9px; color: #dff3ff; font-weight: 700; font-size: 11.5px;
     text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-  /* Small screen in the upper half — clearly narrower than the shell. */
-  .petBezel { width: 100%; max-width: 302px; margin: 0 auto; padding: 9px; border-radius: 16px;
-    background: linear-gradient(160deg,#1a2438,#070d1c);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 -2px 6px #000, 0 5px 14px rgba(0,0,0,.45); }
-  .petScreen { border-radius: 9px; overflow: hidden; text-align: left; color: #eaf6ff;
-    background: linear-gradient(180deg,#0a1e52,#0d2f7d 60%,#123a8f);
-    box-shadow: inset 0 0 26px rgba(46,197,255,.35), inset 0 1px 0 rgba(255,255,255,.2); }
+  /* Screen fits INSIDE the PET frame: 73% of shell width, centred,
+     shell + gold trim (at ~11%/89%) framing both sides. Semi-futuristic
+     holo display inside the physical plastic shell. */
+  .petBezel { position: relative; width: 73%; margin: 0 auto; padding: 7px; border-radius: 14px;
+    background: linear-gradient(160deg,#16263f,#050d1e 70%);
+    border: 1px solid rgba(94,231,255,.55);
+    box-shadow: 0 0 18px rgba(46,197,255,.35), inset 0 1px 0 rgba(255,255,255,.3),
+      inset 0 -2px 6px #000, 0 5px 14px rgba(0,0,0,.45); }
+  .petBezel:before, .petBezel:after, .petScreen:before, .petScreen:after {
+    content: ""; position: absolute; width: 16px; height: 16px; z-index: 3; pointer-events: none;
+    border: 2px solid rgba(125,249,255,.95); filter: drop-shadow(0 0 5px rgba(94,231,255,.9)); }
+  .petBezel:before { top: -3px; left: -3px; border-right: none; border-bottom: none; border-radius: 12px 0 0 0; }
+  .petBezel:after { bottom: -3px; right: -3px; border-left: none; border-top: none; border-radius: 0 0 12px 0; }
+  .petScreen { position: relative; border-radius: 9px; overflow: hidden; text-align: left; color: #eaf6ff;
+    background:
+      repeating-linear-gradient(0deg, rgba(125,249,255,.045) 0 1px, transparent 1px 4px),
+      linear-gradient(90deg, rgba(94,231,255,.05) 1px, transparent 1px),
+      radial-gradient(ellipse at 50% -20%, rgba(46,197,255,.4), transparent 60%),
+      linear-gradient(180deg,#081a44,#0a2a6e 58%,#0d357f);
+    background-size: auto, 26px 100%, auto, auto;
+    box-shadow: inset 0 0 26px rgba(46,197,255,.4), inset 0 1px 0 rgba(255,255,255,.25); }
+  .petScreen:before { top: 3px; right: 3px; border-left: none; border-bottom: none; }
+  .petScreen:after { bottom: 3px; left: 3px; border-right: none; border-top: none; }
   .petStatus { display: flex; justify-content: space-between; gap: 8px; align-items: center;
-    padding: 6px 9px; font-size: 10px; font-weight: 800; background: rgba(0,0,0,.5); }
+    padding: 6px 8px; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+    background: linear-gradient(90deg, rgba(0,10,34,.78), rgba(6,40,84,.55), rgba(0,10,34,.78));
+    border-bottom: 1px solid rgba(94,231,255,.5); text-shadow: 0 0 7px rgba(94,231,255,.85); }
   #saveStatus { overflow-wrap: anywhere; color: #cfe9ff; }
   #petPerf { flex: none; color: #9be7ff; white-space: nowrap; }
-  .petHero { display: flex; gap: 9px; align-items: center; padding: 8px 10px 0; }
-  .petNavi { flex: none; width: 92px; height: 92px; object-fit: cover; object-position: 50% 16%;
-    border-radius: 10px; box-shadow: 0 6px 12px rgba(0,0,0,.5); background: #07122e; }
+  .petHero { display: flex; gap: 8px; align-items: center; padding: 8px 8px 0; }
+  .petNavi { flex: none; width: 72px; height: 72px; object-fit: cover; object-position: 50% 16%;
+    border-radius: 6px 14px 6px 14px; border: 1px solid rgba(94,231,255,.65);
+    box-shadow: 0 0 14px rgba(46,197,255,.45), 0 6px 12px rgba(0,0,0,.5); background: #07122e; }
   .petHeroMain { flex: 1; min-width: 0; }
-  .petHeroMain label { margin-bottom: 3px; }
-  #playerName { min-height: 44px; font-size: 16px; padding: 8px 10px; }
-  #statsLine { overflow-wrap: anywhere; margin-top: 5px; font-weight: 800; font-size: 12px; line-height: 1.3; }
-  .petBars { margin-top: 4px; font-size: 9.5px; font-weight: 800; letter-spacing: .05em; color: #b9dcff; }
-  .petBar { height: 7px; border-radius: 99px; background: rgba(0,0,0,.55); overflow: hidden; margin: 1px 0 4px;
-    box-shadow: inset 0 1px 3px #000; }
+  .petHeroMain label { margin-bottom: 3px; font-size: 11px; letter-spacing: .16em;
+    color: #8ff3ff; text-shadow: 0 0 7px rgba(94,231,255,.8); }
+  #playerName { min-height: 44px; font-size: 16px; padding: 7px 9px; border-radius: 4px 12px 4px 12px;
+    background: linear-gradient(160deg, rgba(8,32,72,.92), rgba(3,12,36,.95));
+    border-color: rgba(94,231,255,.65); box-shadow: inset 0 0 14px rgba(46,197,255,.25); }
+  #statsLine { overflow-wrap: anywhere; margin-top: 5px; font-weight: 800; font-size: 11.5px; line-height: 1.35;
+    text-shadow: 0 0 6px rgba(94,231,255,.55); }
+  .petBars { margin-top: 4px; font-size: 11px; line-height: 1.2; font-weight: 800; letter-spacing: .12em; color: #9be7ff; }
+  .petBar { height: 6px; border-radius: 99px; background: rgba(0,0,0,.6); overflow: hidden; margin: 1px 0 3px;
+    border: 1px solid rgba(94,231,255,.35); box-shadow: inset 0 1px 3px #000, 0 0 8px rgba(46,197,255,.3); }
   .petBar i { display: block; height: 100%; border-radius: 99px; }
-  .petBar .hpFill { width: 100%; background: linear-gradient(90deg,#37e08b,#b6ff5e); }
-  #petXpFill { width: 0%; background: linear-gradient(90deg,#2ec5ff,#c05eff); transition: width .3s ease; }
-  .petMenu { padding: 6px 10px 2px; display: grid; gap: 6px; }
-  .petMenu .lobbyBtn { margin-top: 0; min-height: 45px; padding: 9px 12px; font-size: 15px;
-    border: 1.5px solid #aee9ff; border-radius: 12px; text-align: left;
-    box-shadow: 0 4px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5); }
+  .petBar .hpFill { width: 100%; background: linear-gradient(90deg,#37e08b,#b6ff5e);
+    box-shadow: 0 0 9px rgba(92,255,150,.85); }
+  #petXpFill { width: 0%; background: linear-gradient(90deg,#2ec5ff,#c05eff); transition: width .3s ease;
+    box-shadow: 0 0 9px rgba(120,190,255,.85); }
+  .petMenu { padding: 7px 8px 2px; display: grid; gap: 6px; }
+  .petMenu .lobbyBtn { margin-top: 0; min-height: 45px; padding: 9px 11px; font-size: 14px;
+    letter-spacing: .05em; border: 1.5px solid rgba(174,233,255,.9);
+    border-radius: 4px 14px 4px 14px; text-align: left; position: relative; overflow: hidden;
+    text-shadow: 0 1px 4px rgba(0,0,0,.65), 0 0 9px rgba(160,240,255,.45);
+    box-shadow: 0 0 13px rgba(46,197,255,.35), 0 4px 10px rgba(0,0,0,.4),
+      inset 0 1px 0 rgba(255,255,255,.55), inset 0 -10px 16px rgba(0,0,0,.28); }
+  .petMenu .lobbyBtn:after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.28) 46%, transparent 60%); }
   .lobbyBtn { width: 100%; margin-top: 12px; }
-  .lobbyBtn.create { background: linear-gradient(180deg,#27b96b,#11703c); }
-  .lobbyBtn.join { background: linear-gradient(180deg,#c44aa2,#7c2260); }
-  .lobbyBtn.practice { background: linear-gradient(180deg,#4066bd,#1c2f66); }
-  .lobbyBtn.loadout { background: linear-gradient(180deg,#a06c14,#5f3c08); }
+  .lobbyBtn.create { background: linear-gradient(160deg, rgba(46,224,140,.92), rgba(10,110,62,.94)); }
+  .lobbyBtn.join { background: linear-gradient(160deg, rgba(216,92,184,.92), rgba(112,28,92,.94)); }
+  .lobbyBtn.practice { background: linear-gradient(160deg, rgba(84,140,230,.92), rgba(24,48,110,.94)); }
+  .lobbyBtn.loadout { background: linear-gradient(160deg, rgba(214,154,38,.94), rgba(102,64,8,.95)); }
   .lobbyBtn:disabled { opacity: .45; }
   /* Reserved code/status area: screen height stays put when a room
      code appears, so the core never gets pushed off the shell. */
-  .petCodeArea { min-height: 72px; display: flex; flex-direction: column; justify-content: center; }
+  .petCodeArea { min-height: 64px; display: flex; flex-direction: column; justify-content: center; }
   #roomCodeBox { display: none; text-align: center; padding: 4px 8px 0; }
-  #roomCode { font-size: clamp(24px, 9vw, 34px); line-height: 1.15; font-weight: 1000; letter-spacing: .16em; padding-left: .16em;
+  #roomCode { font-size: clamp(20px, 7vw, 30px); line-height: 1.15; font-weight: 1000; letter-spacing: .16em; padding-left: .16em;
     white-space: nowrap; color: #ffe95e; text-shadow: 0 0 20px rgba(255,217,62,.6); }
-  #status { overflow-wrap: anywhere; padding: 4px 10px 6px; font-weight: 700;
-    font-size: 13.5px; color: #cfe2ff; text-align: center; }
+  #status { overflow-wrap: anywhere; padding: 4px 8px 6px; font-weight: 700;
+    font-size: 12.5px; color: #d8f6ff; text-align: center; text-shadow: 0 0 7px rgba(94,231,255,.6); }
   #status.err { color: #ff8fa5; }
   /* Big red core = JACK IN (creates a room), battle chip beside it. */
   .petCoreRow { position: relative; margin-top: auto; padding-top: 12px; }
   #coreBtn {
-    display: block; width: 106px; height: 106px; margin: 0 auto; border-radius: 50%; cursor: pointer;
+    display: block; width: 100px; height: 100px; margin: 0 auto; border-radius: 50%; cursor: pointer;
     border: 7px solid #e3b23c; color: #fff; font-weight: 1000; font-size: 15px; letter-spacing: .08em;
     background: radial-gradient(circle at 36% 30%,#ff9a9a,#d81b3e 55%,#7d081d);
     box-shadow: 0 10px 20px rgba(0,0,0,.55), inset 0 5px 9px rgba(255,255,255,.5), inset 0 -12px 18px rgba(0,0,0,.5);
@@ -212,24 +256,33 @@
   .petDevice:has(#createBtn:disabled) #coreBtn { opacity: .45; }
   .petJack { text-align: center; margin-top: 7px; color: #eaffff; font-size: 11px; font-weight: 1000;
     letter-spacing: .24em; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
-  .petChip { position: absolute; right: -16px; bottom: 26px; width: 56px; pointer-events: none;
+  .petChip { position: absolute; right: 1.5%; bottom: 34px; width: 50px; pointer-events: none;
     background: linear-gradient(165deg,#9fd8f5,#3d8fd1); border-radius: 10px 10px 4px 4px;
     padding: 7px 6px 15px; transform: rotate(8deg);
     box-shadow: 0 12px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6); }
   .petChip .chipLabel { background: linear-gradient(#1c2942,#0a1122); color: #fff; border-radius: 5px;
     text-align: center; padding: 6px 2px; font-size: 8.5px; font-weight: 900; letter-spacing: .08em; }
-  .petChip .chipRing { width: 32px; height: 32px; margin: 5px auto; border-radius: 50%;
+  .petChip .chipRing { width: 28px; height: 28px; margin: 5px auto; border-radius: 50%;
     border: 4px solid #ffe95e; background: radial-gradient(circle at 40% 35%,#ff8a8a,#c40f2e); }
   .petChip .chipPins { height: 13px; margin: 7px -6px -15px; border-radius: 0 0 4px 4px;
     background: repeating-linear-gradient(90deg,#e8c04a 0 5px,#8a6414 5px 8px); }
   /* PET-styled panels below the core for the remaining controls. */
-  .panel { min-width: 0; overflow-wrap: anywhere; text-align: left;
-    background: rgba(6,18,54,.72); border: 1px solid rgba(155,231,255,.45); border-radius: 16px;
-    padding: 15px; margin-top: 12px; box-shadow: 0 10px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); }
-  label { display: block; font-size: 12px; font-weight: 800; letter-spacing: .07em; color: #9fc2ff; margin: 0 0 6px; }
+  .panel { min-width: 0; overflow-wrap: anywhere; text-align: left; position: relative;
+    background:
+      repeating-linear-gradient(0deg, rgba(125,249,255,.035) 0 1px, transparent 1px 4px),
+      linear-gradient(160deg, rgba(10,38,88,.82), rgba(4,16,48,.88));
+    border: 1px solid rgba(94,231,255,.55); border-radius: 6px 18px 6px 18px;
+    padding: 15px; margin-top: 12px;
+    box-shadow: 0 0 16px rgba(46,197,255,.22), 0 10px 26px rgba(0,0,0,.4),
+      inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 24px rgba(46,197,255,.12); }
+  label { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .15em; color: #8ff3ff;
+    margin: 0 0 6px; text-shadow: 0 0 7px rgba(94,231,255,.65); }
   input[type="text"] {
-    width: 100%; min-width: 0; min-height: 52px; border-radius: 12px; border: 2px solid rgba(140,190,255,.55);
-    background: #0a1030; color: #fff; font-size: 18px; font-weight: 700; padding: 10px 14px; outline: none;
+    width: 100%; min-width: 0; min-height: 52px; border-radius: 4px 14px 4px 14px;
+    border: 1.5px solid rgba(94,231,255,.6);
+    background: linear-gradient(160deg, rgba(8,32,72,.94), rgba(3,12,36,.96));
+    box-shadow: inset 0 0 16px rgba(46,197,255,.22);
+    color: #fff; font-size: 18px; font-weight: 700; padding: 10px 14px; outline: none;
   }
   input[type="text"]:focus { border-color: #5ee7ff; box-shadow: 0 0 0 3px rgba(94,231,255,.3); }
   #joinCode { text-transform: uppercase; letter-spacing: .35em; text-align: center; font-size: 24px; }
@@ -239,8 +292,11 @@
   .howto { font-size: 13.5px; line-height: 1.55; color: #c6d7fa; }
   .howto b { color: #fff; }
   .qRow { display: flex; gap: 8px; margin-top: 4px; }
-  .qbtn { flex: 1; min-width: 0; padding: 4px; min-height: 46px; border-radius: 12px; border: 2px solid rgba(140,190,255,.5);
-    background: #0a1030; color: #cfe2ff; font-weight: 900; font-size: 14px; cursor: pointer; }
+  .qbtn { flex: 1; min-width: 0; padding: 4px; min-height: 46px; border-radius: 4px 12px 4px 12px;
+    border: 1.5px solid rgba(94,231,255,.55);
+    background: linear-gradient(160deg, rgba(10,40,90,.9), rgba(4,16,48,.94));
+    color: #cfefff; font-weight: 900; font-size: 14px; letter-spacing: .05em; cursor: pointer;
+    box-shadow: inset 0 0 12px rgba(46,197,255,.2); }
   .qbtn.sel { background: linear-gradient(180deg,#2ec5ff,#1473c8); color: #fff; border-color: #fff;
     box-shadow: 0 0 14px rgba(46,197,255,.55); }
   .qbtn:active { transform: scale(.96); }
@@ -270,10 +326,15 @@
     #bannerSub { font-size: 15px; }
     #banner .bigBtn { min-height: 48px; padding: 10px 18px; }
     .card { max-width: 480px; }
-    .petWrap { max-width: 340px; }
-    .petContent { padding-top: 20px; }
-    h1.petLogo { font-size: 26px; }
-    .tagline { margin-bottom: 9px; }
+    .petWrap { width: 300px; }
+    .petContent { padding-top: 18px; }
+    h1.petLogo { font-size: 24px; }
+    .tagline { margin-bottom: 7px; }
+    .petNavi { width: 64px; height: 64px; }
+    .tagline { display: none; }
+    .petContent { padding-bottom: 20px; }
+    .petCodeArea { min-height: 52px; }
+    #coreBtn { width: 92px; height: 92px; }
     .panel { padding: 13px; margin-top: 11px; }
   }
   /* Small landscape (e.g. 568x320, incl. notch safe-areas): shrink the
@@ -305,8 +366,8 @@
     .chip { width: 74px; min-height: 52px; font-size: 12px; }
     .chip .icon { font-size: 16px; }
     #topBtns { top: calc(124px + env(safe-area-inset-top)); }
-    .petContent { padding: 20px 24px 30px; }
-    .petNavi { width: 88px; height: 88px; }
+    .petContent { padding: 20px 4% 28px; }
+    .petNavi { width: 68px; height: 68px; }
     .panel { padding: 13px; }
     .swatch { width: 46px; height: 46px; }
   }
@@ -319,18 +380,25 @@
     #connPill { max-width: 28vw; font-size: 10px; padding: 3px 6px; }
     .chip { width: 70px; }
     #redrawBtn { font-size: 12px; padding: 6px 9px; }
-    .petContent { padding: 16px 20px 24px; }
-    h1.petLogo { font-size: 24px; }
-    .tagline { font-size: 11px; margin-bottom: 7px; }
-    .petNavi { width: 72px; height: 72px; }
-    .petBars { display: none; }
+    .petContent { padding: 12px 4% 18px; }
+    h1.petLogo { font-size: 22px; }
+    .tagline { font-size: 11px; margin-bottom: 6px; }
+    .petNavi { width: 58px; height: 58px; }
     #statsLine { font-size: 11px; }
     .petMenu { gap: 5px; padding-top: 5px; }
     .petMenu .lobbyBtn { font-size: 13.5px; min-height: 44px; }
-    .petCodeArea { min-height: 60px; }
-    .petChip { width: 48px; right: -10px; }
+    .petCodeArea { min-height: 52px; }
+    .petChip { width: 44px; right: 1%; }
     .petCoreRow { padding-top: 10px; }
-    #coreBtn { width: 92px; height: 92px; }
+    #coreBtn { width: 88px; height: 88px; }
+  }
+
+  @media (orientation: portrait) and (max-height: 620px) {
+    .petWrap { width: min(330px, 100%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .petDevice.petIn { animation: none; }
+    .petDevice { transition: none !important; }
   }
 
   /* Navi Customizer */
@@ -415,9 +483,10 @@
 <div id="lobby">
   <div class="card">
     <div id="fatal"></div>
+    <div class="petZoomBar"><button id="petZoomBtn" aria-label="Zoom to PET screen">⛶ SCREEN</button></div>
     <div class="petWrap">
       <div class="petDevice">
-        <svg class="petShell" viewBox="0 0 360 720" aria-hidden="true">
+        <svg class="petShell" viewBox="0 0 360 760" aria-hidden="true">
           <defs>
             <linearGradient id="petShellG" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="#2b9be8" style="stop-color:color-mix(in srgb, var(--shell) 62%, #ffffff)"/>
@@ -431,21 +500,21 @@
               <stop offset="0" stop-color="#d7dee8"/><stop offset="1" stop-color="#8d99a9"/>
             </linearGradient>
             <clipPath id="petClip">
-              <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 350 320 460 296 556 C276 636 232 692 180 700 C128 692 84 636 64 556 C40 460 31 350 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z"/>
+              <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 355 320 485 296 590 C276 675 232 736 180 744 C128 736 84 675 64 590 C40 485 31 355 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z"/>
             </clipPath>
           </defs>
           <!-- grey grip, attached to the right side of the shell -->
           <path d="M318 205 C348 218 358 250 354 315 C350 378 338 410 312 424 L312 388 C330 376 336 348 334 312 C332 272 326 248 310 238 Z" fill="url(#petGripG)" stroke="#6d7887" stroke-width="2"/>
           <!-- shell: continuous curvature, broad rounded bottom -->
-          <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 350 320 460 296 556 C276 636 232 692 180 700 C128 692 84 636 64 556 C40 460 31 350 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z" fill="url(#petShellG)" stroke="rgba(2,20,60,.65)" stroke-width="3"/>
+          <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 355 320 485 296 590 C276 675 232 736 180 744 C128 736 84 675 64 590 C40 485 31 355 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z" fill="url(#petShellG)" stroke="rgba(2,20,60,.65)" stroke-width="3"/>
           <g clip-path="url(#petClip)">
             <ellipse cx="100" cy="130" rx="155" ry="270" fill="#ffffff" opacity=".13" transform="rotate(-16 100 130)"/>
             <path d="M58 84 C42 210 46 360 70 486" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity=".10"/>
           </g>
-          <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 350 320 460 296 556 C276 636 232 692 180 700 C128 692 84 636 64 556 C40 460 31 350 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z" fill="none" stroke="#ffffff" stroke-width="2" opacity=".28" transform="translate(6.3 14.4) scale(.965 .96)"/>
+          <path d="M180 12 C245 6 308 20 328 62 C342 92 338 160 334 240 C329 355 320 485 296 590 C276 675 232 736 180 744 C128 736 84 675 64 590 C40 485 31 355 26 240 C22 160 18 92 32 62 C52 20 115 6 180 12 Z" fill="none" stroke="#ffffff" stroke-width="2" opacity=".28" transform="translate(6.3 15.2) scale(.965 .96)"/>
           <!-- gold trim at an even inset, converging into the rounded bottom -->
-          <path d="M54 74 C46 195 50 345 72 472 C90 578 128 652 180 664 C232 652 270 578 288 472 C310 345 314 195 306 74" fill="none" stroke="url(#petTrimG)" stroke-width="7" stroke-linecap="round"/>
-          <path d="M54 74 C46 195 50 345 72 472 C90 578 128 652 180 664 C232 652 270 578 288 472 C310 345 314 195 306 74" fill="none" stroke="#fff3c4" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+          <path d="M40 78 C34 205 38 370 58 505 C76 618 122 700 180 712 C238 700 284 618 302 505 C322 370 326 205 320 78" fill="none" stroke="url(#petTrimG)" stroke-width="7" stroke-linecap="round"/>
+          <path d="M40 78 C34 205 38 370 58 505 C76 618 122 700 180 712 C238 700 284 618 302 505 C322 370 326 205 320 78" fill="none" stroke="#fff3c4" stroke-width="2" stroke-linecap="round" opacity=".5"/>
         </svg>
         <div class="petContent">
           <h1 class="petLogo">PET</h1>
@@ -546,7 +615,7 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 24 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 25 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -559,7 +628,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 24
+   Net Navi Battle — Build 25
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1268,6 +1337,7 @@ function leaveToLobby() {
   hideBanner();
   $("hud").style.display = $("controls").style.display = $("chips").style.display = $("topBtns").style.display = "none";
   $("lobby").style.display = "flex";
+  if (typeof petReturnToLobby === "function") petReturnToLobby();
   $("roomCodeBox").style.display = "none";
   $("createBtn").disabled = $("joinBtn").disabled = !hasPeer;
   setStatus("");
@@ -2283,6 +2353,129 @@ $("playerName").addEventListener("change", saveProfile);
 $("createBtn").addEventListener("click", () => { saveProfile(); createRoom(); });
 $("joinBtn").addEventListener("click", () => { saveProfile(); joinRoom(); });
 $("practiceBtn").addEventListener("click", () => { saveProfile(); startPractice(); });
+
+/* PET intro + zoom: whole device animates in, holds, then zooms to the
+   screen. Zoom lands in a wider layout (not a permanent transform) so
+   text stays crisp; shell/trim edges remain just visible around it. */
+const petWrapEl = document.querySelector(".petWrap");
+const petDeviceEl = document.querySelector(".petDevice");
+const petBezelEl = document.querySelector(".petBezel");
+const petReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let petState = "hero", petIntroDone = false, petHeroW = 0, petTimers = [];
+function petClearTimers() { petTimers.forEach(clearTimeout); petTimers = []; }
+function petSetZoomBtn() {
+  const zoomed = petState === "zoomed";
+  $("petZoomBtn").textContent = zoomed ? "PET" : "⛶ SCREEN";
+  $("petZoomBtn").setAttribute("aria-label", zoomed ? "Zoom out to whole PET" : "Zoom to PET screen");
+}
+function petDesiredTop(scaledH) {
+  return Math.max(54, Math.min(96, (window.innerHeight - scaledH) / 2));
+}
+function petApplyZoomLayout(scale, desiredTop) {
+  const card = document.querySelector("#lobby .card");
+  const width = petHeroW * scale;
+  petWrapEl.style.width = width + "px";
+  petWrapEl.style.marginLeft = ((card.clientWidth - width) / 2) + "px";
+  petWrapEl.style.height = "";
+  petDeviceEl.style.transition = "none";
+  petDeviceEl.style.transform = "none";
+  void petWrapEl.offsetWidth; // settle layout before measuring
+  const delta = desiredTop - petBezelEl.getBoundingClientRect().top;
+  const cur = parseFloat(petWrapEl.style.marginTop) || 0;
+  petWrapEl.style.marginTop = (cur + delta) + "px";
+}
+function petZoomIn(animate) {
+  if (petState === "zoomed" || petState === "zooming") return;
+  petClearTimers();
+  $("lobby").scrollTop = 0;
+  petDeviceEl.classList.remove("petIn");
+  void petWrapEl.offsetWidth;
+  petHeroW = petWrapEl.getBoundingClientRect().width;
+  const bezel = petBezelEl.getBoundingClientRect();
+  const device = petDeviceEl.getBoundingClientRect();
+  let scale = Math.min(window.innerWidth * 0.92 / bezel.width, 1.5);
+  const heightScale = (window.innerHeight - 70) / bezel.height;
+  scale = Math.max(1.12, Math.min(scale, Math.max(1.28, heightScale)));
+  const desiredTop = petDesiredTop(bezel.height * scale);
+  if (!animate || petReducedMotion) {
+    petApplyZoomLayout(scale, desiredTop);
+    petState = "zoomed"; petIntroDone = true; petSetZoomBtn();
+    return;
+  }
+  petState = "zooming"; petSetZoomBtn();
+  const originX = (bezel.left + bezel.width / 2 - device.left) / device.width * 100;
+  const originY = (bezel.top + bezel.height / 2 - device.top) / device.height * 100;
+  petWrapEl.style.height = device.height + "px";
+  petDeviceEl.classList.add("petAnimating");
+  petDeviceEl.style.transformOrigin = originX + "% " + originY + "%";
+  petDeviceEl.style.transition = "transform .95s cubic-bezier(.25,.8,.25,1)";
+  const dy = (desiredTop + bezel.height * scale / 2) - (bezel.top + bezel.height / 2);
+  petDeviceEl.style.transform = "translateY(" + dy + "px) scale(" + scale + ")";
+  petTimers.push(setTimeout(() => {
+    petApplyZoomLayout(scale, desiredTop);
+    petDeviceEl.classList.remove("petAnimating");
+    petDeviceEl.style.transition = ""; petDeviceEl.style.transform = "";
+    petState = "zoomed"; petIntroDone = true; petSetZoomBtn();
+  }, 980));
+}
+function petZoomOut(animate) {
+  if (petState === "hero" || petState === "intro") return;
+  petClearTimers();
+  $("lobby").scrollTop = 0;
+  const prev = petBezelEl.getBoundingClientRect();
+  petWrapEl.style.width = ""; petWrapEl.style.marginLeft = "";
+  petWrapEl.style.marginTop = ""; petWrapEl.style.height = "";
+  petDeviceEl.style.transition = "none"; petDeviceEl.style.transform = "none";
+  void petWrapEl.offsetWidth;
+  petHeroW = petWrapEl.getBoundingClientRect().width;
+  if (!animate || petReducedMotion) {
+    petState = "hero"; petSetZoomBtn(); return;
+  }
+  const bezel = petBezelEl.getBoundingClientRect();
+  const device = petDeviceEl.getBoundingClientRect();
+  const scale = prev.width / bezel.width;
+  const originX = (bezel.left + bezel.width / 2 - device.left) / device.width * 100;
+  const originY = (bezel.top + bezel.height / 2 - device.top) / device.height * 100;
+  petState = "zooming";
+  petWrapEl.style.height = device.height + "px";
+  petDeviceEl.classList.add("petAnimating");
+  petDeviceEl.style.transformOrigin = originX + "% " + originY + "%";
+  const dy = (prev.top + prev.height / 2) - (bezel.top + bezel.height / 2);
+  petDeviceEl.style.transform = "translateY(" + dy + "px) scale(" + scale + ")";
+  void petWrapEl.offsetWidth;
+  petDeviceEl.style.transition = "transform .8s cubic-bezier(.25,.8,.25,1)";
+  petDeviceEl.style.transform = "none";
+  petTimers.push(setTimeout(() => {
+    petWrapEl.style.height = "";
+    petDeviceEl.classList.remove("petAnimating");
+    petDeviceEl.style.transition = ""; petDeviceEl.style.transform = "";
+    petState = "hero"; petSetZoomBtn();
+  }, 830));
+}
+function petReturnToLobby() {
+  petIntroDone = true; // straight to zoomed after battle, no hero replay
+  if (petState !== "zoomed") petZoomIn(false);
+}
+$("petZoomBtn").addEventListener("click", () => {
+  ensureAudio(); sfx.click();
+  if (petState === "zoomed") petZoomOut(true); else petZoomIn(true);
+});
+petDeviceEl.addEventListener("click", e => {
+  if (petState === "intro") { e.preventDefault(); e.stopPropagation(); petZoomIn(false); }
+}, true);
+window.addEventListener("orientationchange", () => setTimeout(() => {
+  if (petState === "zoomed") {
+    petWrapEl.style.width = ""; petWrapEl.style.marginLeft = ""; petWrapEl.style.marginTop = "";
+    petState = "hero"; petZoomIn(false);
+  }
+}, 280));
+if (petReducedMotion || petIntroDone) petZoomIn(false);
+else {
+  petState = "intro"; petSetZoomBtn();
+  petDeviceEl.classList.add("petIn");
+  petTimers.push(setTimeout(() => petZoomIn(true), 1250));
+}
+
 $("coreBtn").addEventListener("click", () => {
   if ($("createBtn").disabled) return;
   ensureAudio(); sfx.click(); buzz(18);
@@ -2437,7 +2630,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 24;
+const CURRENT_BUILD = 25;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
