@@ -723,11 +723,11 @@
 
       <div class="panel howto">
         <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row. Elemental swords slash a column for 80 — double if they beat your opponent's element (your colour is your element: Cyan=Aqua, Red=Fire, Green=Wood, Gold=Elec). <b>Cust Sword</b> hits harder the fuller your CUSTOM gauge is. <b>Step Sword</b> jumps you two panels forward, then slashes the column in front. Hold <b>Sword + Wide Sword + Long Sword</b> together and use one for the <b>Life Sword</b> combo: 200 damage across the 2×3 area in front!
-        Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
+        Your hand is drawn from the <b>full chip library</b> — hundreds of working chips: cannons, bombs, waves, recovery, barriers, auras, area grabs, poison, Navi summons, Mega/Giga chips and Program Advances (rarer chips appear less often). Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 38 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 39 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -747,7 +747,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 38
+   Net Navi Battle — Build 39
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -802,6 +802,170 @@ const CHIPS = {
   aegis:  { name:"Aegis",  icon:"⛨", desc:"Invincible 2.5s", css:"linear-gradient(180deg,#1597b8,#0b5f78)" }
 };
 const CHIP_KEYS = Object.keys(CHIPS);
+
+/* ---------------- Full chip library ----------------
+   Data-driven working versions of the classic chip library: every
+   entry has a real battle effect via its pattern. Original code and
+   balance for this game; names are the familiar chip names. */
+const CHIP_LIBRARY = [["Hi Cannon", "shot", 60, null, 3, {}], ["M-Cannon", "shot", 80, null, 2, {}], ["Air Shot 1", "shot", 20, null, 3, {"push": 1}], ["Air Shot 2", "shot", 30, null, 3, {"push": 1}], ["Air Shot 3", "shot", 40, null, 3, {"push": 1}], ["Lava Cannon 1", "shot", 90, "fire", 2, {}], ["Lava Cannon 2", "shot", 120, "fire", 2, {}], ["Lava Cannon 3", "shot", 150, "fire", 2, {}], ["ShotGun", "spreadV", 30, null, 3, {}], ["V-Gun", "spreadV", 30, null, 3, {}], ["Side Gun", "spreadSide", 30, null, 3, {}], ["Spreader", "spreadX", 30, null, 3, {}], ["Bubbler", "spreadV", 60, "aqua", 3, {}], ["Bubble V", "spreadV", 60, "aqua", 3, {}], ["Bubble Side", "spreadSide", 60, "aqua", 3, {}], ["Heat Shot", "spreadV", 40, "fire", 3, {}], ["Heat V", "spreadV", 40, "fire", 3, {}], ["Heat Side", "spreadSide", 40, "fire", 3, {}], ["Mini Bomb", "bomb", 50, null, 3, {}], ["Single Bomb", "bomb", 50, null, 3, {}], ["Double Bomb", "bomb2", 50, null, 3, {}], ["Triple Bomb", "bomb3", 50, null, 3, {}], ["Cannon Ball", "ball", 120, null, 2, {}], ["Ice Ball", "ball", 100, "aqua", 2, {}], ["Lava Ball", "ball", 110, "fire", 2, {}], ["Black Bomb 1", "ball", 120, "fire", 1, {}], ["Black Bomb 2", "ball", 170, "fire", 1, {}], ["Black Bomb 3", "ball", 220, "fire", 1, {}], ["Variable Sword", "column", 120, null, 1, {}], ["Step Cross", "crossAhead", 100, null, 2, {}], ["Air Sword", "column", 80, null, 3, {"push": 1}], ["Slasher", "ahead1", 180, null, 1, {}], ["Hero Sword", "ahead3", 140, null, 1, {}], ["Muramasa", "muramasa", 0, null, 1, {}], ["Gaia Blade", "column", 100, "wood", 1, {}], ["Gaia Sword", "gaia", 100, "wood", 1, {}], ["Shock Wave", "wave", 60, null, 3, {}], ["Sonic Wave", "wave", 80, null, 3, {}], ["Dyna Wave", "wave", 100, null, 2, {}], ["Gut Punch", "ahead1", 80, null, 3, {"push": 1}], ["Gut Straight", "ahead2", 100, null, 3, {"push": 1}], ["Gut Impact", "ahead1", 140, null, 2, {"push": 2}], ["Air Storm 1", "tornado", 50, null, 3, {"hits": 3}], ["Air Storm 2", "tornado", 60, null, 3, {"hits": 3}], ["Air Storm 3", "tornado", 70, null, 3, {"hits": 3}], ["Dash Attack", "dash", 90, null, 3, {}], ["Burner", "dash", 110, "fire", 2, {}], ["Totem 1", "column", 100, "fire", 2, {}], ["Totem 2", "column", 140, "fire", 2, {}], ["Totem 3", "column", 180, "fire", 2, {}], ["Ratton 1", "shot", 80, null, 3, {"homing": 1}], ["Ratton 2", "shot", 100, null, 3, {"homing": 1}], ["Ratton 3", "shot", 120, null, 3, {"homing": 1}], ["Wave", "wave", 80, "aqua", 3, {}], ["Red Wave", "wave", 90, "fire", 3, {}], ["Mud Wave", "wave", 100, "wood", 3, {}], ["Hammer", "ahead1", 100, null, 3, {}], ["Zeus Hammer", "area3", 180, null, 1, {}], ["Tornado", "tornado", 20, null, 2, {"hits": 8}], ["Zap Ring 1", "shot", 20, "elec", 3, {"stun": 1200}], ["Zap Ring 2", "shot", 40, "elec", 3, {"stun": 1200}], ["Zap Ring 3", "shot", 60, "elec", 3, {"stun": 1200}], ["Yo-Yo 1", "ahead3", 40, null, 3, {"hits": 2}], ["Yo-Yo 2", "ahead3", 50, null, 3, {"hits": 2}], ["Yo-Yo 3", "ahead3", 60, null, 3, {"hits": 2}], ["Spice 1", "enemyAll", 80, "wood", 2, {}], ["Spice 2", "enemyAll", 110, "wood", 2, {}], ["Spice 3", "enemyAll", 140, "wood", 2, {}], ["Lance", "backCol", 110, "wood", 2, {}], ["Scuttlest", "enemyAll", 120, null, 1, {}], ["Momogra", "area3", 120, null, 1, {}], ["Rope 1", "shot", 50, "wood", 3, {"stun": 900}], ["Rope 2", "shot", 70, "wood", 3, {"stun": 900}], ["Rope 3", "shot", 90, "wood", 3, {"stun": 900}], ["Magnum 1", "cross", 120, "fire", 2, {}], ["Magnum 2", "cross", 150, "fire", 2, {}], ["Magnum 3", "cross", 180, "fire", 2, {}], ["Boomer 1", "boomer", 60, "wood", 3, {}], ["Boomer 2", "boomer", 80, "wood", 3, {}], ["Boomer 3", "boomer", 100, "wood", 3, {}], ["Random Meteor", "meteors", 100, "fire", 2, {"n": 5}], ["Hole Meteor", "meteors", 100, "fire", 2, {"n": 5}], ["Shot Meteor", "meteors", 100, "fire", 2, {"n": 5}], ["Ice Wave 1", "wave", 80, "aqua", 2, {}], ["Ice Wave 2", "wave", 100, "aqua", 2, {}], ["Ice Wave 3", "wave", 140, "aqua", 2, {}], ["Plasma 1", "shot", 30, "elec", 3, {"hits": 3}], ["Plasma 2", "shot", 60, "elec", 3, {"hits": 3}], ["Plasma 3", "shot", 90, "elec", 3, {"hits": 3}], ["Arrow 1", "shot", 100, "elec", 2, {}], ["Arrow 2", "shot", 130, "elec", 2, {}], ["Arrow 3", "shot", 160, "elec", 2, {}], ["Time Bomb", "timebomb", 150, null, 2, {}], ["Mine", "mine", 200, null, 1, {}], ["Sensor 1", "cross", 100, "elec", 2, {}], ["Sensor 2", "cross", 130, "elec", 2, {}], ["Sensor 3", "cross", 130, "elec", 2, {}], ["Cross Shield 1", "guardReflect", 160, null, 1, {}], ["Cross Shield 2", "guardReflect", 210, null, 1, {}], ["Cross Shield 3", "guardReflect", 260, null, 1, {}], ["Geyser", "cross", 160, "aqua", 1, {}], ["Poison Mask", "poison", 80, null, 2, {}], ["Poison Face", "poison", 80, null, 2, {}], ["Shake 1", "meteors", 90, null, 3, {"n": 3}], ["Shake 2", "meteors", 110, null, 3, {"n": 3}], ["Shake 3", "meteors", 140, null, 3, {"n": 3}], ["Big Wave", "wave", 150, null, 1, {}], ["Volcano", "meteors", 120, "fire", 1, {"n": 6}], ["Condor", "dash", 150, null, 1, {}], ["Burning", "enemyAll", 120, "fire", 1, {}], ["Fire Ratton", "shot", 180, null, 1, {"homing": 1}], ["Guard", "guardReflect", 40, null, 3, {}], ["Panel Out 1", "panelOut", 10, null, 3, {}], ["Panel Out 3", "panelOut", 10, null, 3, {}], ["Recovery 10", "heal", 10, null, 3, {}], ["Recovery 30", "heal", 30, null, 3, {}], ["Recovery 50", "heal", 50, null, 3, {}], ["Recovery 80", "heal", 80, null, 3, {}], ["Recovery 120", "heal", 120, null, 2, {}], ["Recovery 150", "heal", 150, null, 2, {}], ["Recovery 200", "heal", 200, null, 2, {}], ["Recovery 300", "heal", 300, null, 2, {}], ["Panel Grab", "areaGrab", 10, null, 3, {}], ["Area Grab", "areaGrab", 10, null, 2, {}], ["Snake", "snake", 40, "wood", 2, {}], ["Team 1", "team", 10, null, 3, {}], ["Team 2", "team", 10, null, 3, {}], ["Meta Gel 1", "shot", 90, "aqua", 2, {"push": 1}], ["Meta Gel 2", "shot", 130, "aqua", 2, {"push": 1}], ["Meta Gel 3", "shot", 170, "aqua", 2, {"push": 1}], ["Grab Back", "grabBack", 40, null, 3, {}], ["Grab Revenge", "grabBack", 80, null, 2, {}], ["Geddon 1", "geddon", 60, null, 2, {}], ["Geddon 2", "geddon", 90, null, 1, {}], ["Geddon 3", "poisonStage", 0, null, 1, {}], ["Rock Cube", "rockCube", 100, null, 3, {}], ["Prism", "prism", 0, null, 2, {}], ["Wind", "wind", 10, null, 3, {}], ["Fan", "fan", 10, null, 3, {}], ["Rock Arm 1", "meteors", 100, null, 3, {"n": 3}], ["Rock Arm 2", "meteors", 150, null, 3, {"n": 3}], ["Rock Arm 3", "meteors", 200, null, 3, {"n": 3}], ["No Beam 1", "column", 160, null, 1, {}], ["No Beam 2", "column", 200, null, 1, {}], ["No Beam 3", "column", 240, null, 1, {}], ["Pawn", "summonShot", 90, null, 3, {}], ["Knight", "summonShot", 130, null, 2, {}], ["Rook", "barrier", 150, null, 2, {}], ["Needler 1", "shot", 30, null, 3, {"hits": 3}], ["Needler 2", "shot", 40, null, 3, {"hits": 3}], ["Needler 3", "shot", 50, null, 3, {"hits": 3}], ["Slow Gauge", "gaugeSlow", 0, null, 3, {}], ["Fast Gauge", "gaugeFast", 0, null, 3, {}], ["Repair", "repair", 0, null, 3, {}], ["Invis", "invuln", 0, null, 3, {}], ["Hole", "invuln", 0, null, 3, {}], ["Mole 1", "invuln", 0, null, 3, {}], ["Mole 2", "invuln", 0, null, 3, {}], ["Mole 3", "invuln", 0, null, 3, {}], ["Shadow", "invuln", 0, null, 2, {}], ["Mettaur", "summonWave", 100, null, 2, {}], ["Bunny", "summonShot", 90, "elec", 2, {}], ["Air Shoes", "speed", 0, null, 3, {}], ["Fanfare", "atkUp", 30, null, 2, {}], ["Discord", "stunFoe", 0, null, 3, {}], ["Timpani", "stunFoe", 0, null, 3, {}], ["Barrier", "barrier", 10, null, 3, {}], ["Barrier 100", "barrier", 100, null, 2, {}], ["Barrier 200", "barrier", 200, null, 1, {}], ["Aura", "aura", 100, null, 1, {}], ["Life Aura", "aura", 150, null, 1, {}], ["Dark Aura", "aura", 200, null, 0.4, {}], ["North Wind", "northWind", 0, null, 2, {}], ["Holy Panel", "holy", 0, null, 2, {}], ["Lava Stage", "stage", 0, "fire", 2, {}], ["Ice Stage", "stage", 0, "aqua", 2, {}], ["Grass Stage", "stage", 0, "wood", 2, {}], ["Sand Stage", "stage", 0, null, 2, {}], ["Metal Stage", "stage", 0, null, 2, {}], ["Sanctuary", "holy", 0, null, 1, {}], ["Swordy", "summonSword", 110, null, 2, {}], ["Spikey", "summonShot", 110, "fire", 2, {}], ["Mushy", "poison", 90, "wood", 2, {}], ["Jelly", "summonShot", 110, "aqua", 2, {}], ["Killer Eye", "summonShot", 130, "elec", 1, {}], ["Anti Navi", "anti", 150, null, 1, {}], ["Anti Damage", "anti", 100, null, 2, {}], ["Anti Sword", "anti", 100, null, 2, {}], ["Anti Recovery", "antiRecover", 0, null, 2, {}], ["Copy Damage", "copy", 0, null, 2, {}], ["Attack +10", "atkUp", 10, null, 3, {}], ["Attack +30", "atkUp", 30, null, 2, {}], ["Fire +30", "elemUp", 30, "fire", 3, {}], ["Aqua +30", "elemUp", 30, "aqua", 3, {}], ["Elec +30", "elemUp", 30, "elec", 3, {}], ["Wood +30", "elemUp", 30, "wood", 3, {}], ["Navi +20", "atkUp", 20, null, 3, {}], ["Navi +40", "atkUp", 40, null, 2, {}], ["Guardian", "guardian", 160, null, 1, {}], ["Anubis", "poison", 0, null, 1, {}], ["God Stone", "meteors", 130, null, 1, {"n": 4}], ["Old Wood", "enemyAll", 100, "wood", 1, {}], ["Full Custom", "fullCust", 0, null, 2, {}], ["Meteors", "meteors", 40, "fire", 1, {"n": 9}], ["Poltergeist", "meteors", 130, null, 1, {"n": 5}], ["Jealousy", "jealousy", 100, null, 1, {}], ["Stand Out", "enemyAll", 180, "fire", 1, {}], ["Water Line", "enemyAll", 150, "aqua", 1, {}], ["Lightning", "enemyAll", 140, "elec", 1, {}], ["Roll", "healShot", 20, null, 1, {}], ["Roll V2", "healShot", 30, null, 1, {}], ["Roll V3", "healShot", 40, null, 1, {}], ["GutsMan", "summonPunch", 50, null, 1, {}], ["GutsMan V2", "summonPunch", 70, null, 1, {}], ["GutsMan V3", "summonPunch", 90, null, 1, {}], ["GutsMan V4", "summonPunch", 100, null, 0.6, {}], ["GutsMan V5", "summonPunch", 120, null, 0.6, {}], ["ProtoMan", "summonSword", 160, null, 1, {}], ["ProtoMan V2", "summonSword", 180, null, 1, {}], ["ProtoMan V3", "summonSword", 200, null, 1, {}], ["ProtoMan V4", "summonSword", 220, null, 0.6, {}], ["ProtoMan V5", "summonSword", 240, null, 0.6, {}], ["FlashMan", "summonStun", 50, "elec", 1, {}], ["FlashMan V2", "summonStun", 70, "elec", 1, {}], ["FlashMan V3", "summonStun", 90, "elec", 1, {}], ["FlashMan V4", "summonStun", 120, "elec", 0.6, {}], ["FlashMan V5", "summonStun", 150, "elec", 0.6, {}], ["BeastMan", "summonMulti", 40, null, 1, {}], ["BeastMan V2", "summonMulti", 50, null, 1, {}], ["BeastMan V3", "summonMulti", 60, null, 1, {}], ["BeastMan V4", "summonMulti", 70, null, 0.6, {}], ["BeastMan V5", "summonMulti", 80, null, 0.6, {}], ["BubbleMan", "summonBubbles", 20, "aqua", 1, {}], ["BubbleMan V2", "summonBubbles", 20, "aqua", 1, {}], ["BubbleMan V3", "summonBubbles", 20, "aqua", 1, {}], ["BubbleMan V4", "summonBubbles", 20, "aqua", 0.6, {}], ["BubbleMan V5", "summonBubbles", 20, "aqua", 0.6, {}], ["DesertMan", "summonColumn", 120, null, 1, {}], ["DesertMan V2", "summonColumn", 140, null, 1, {}], ["DesertMan V3", "summonColumn", 160, null, 1, {}], ["DesertMan V4", "summonColumn", 180, null, 0.6, {}], ["DesertMan V5", "summonColumn", 210, null, 0.6, {}], ["PlantMan", "summonVines", 20, "wood", 1, {}], ["PlantMan V2", "summonVines", 30, "wood", 1, {}], ["PlantMan V3", "summonVines", 40, "wood", 1, {}], ["PlantMan V4", "summonVines", 50, "wood", 0.6, {}], ["PlantMan V5", "summonVines", 60, "wood", 0.6, {}], ["FlameMan", "summonColumn", 120, "fire", 1, {}], ["FlameMan V2", "summonColumn", 150, "fire", 1, {}], ["FlameMan V3", "summonColumn", 180, "fire", 1, {}], ["FlameMan V4", "summonColumn", 210, "fire", 0.6, {}], ["FlameMan V5", "summonColumn", 240, "fire", 0.6, {}], ["DrillMan", "summonRow", 70, null, 1, {}], ["DrillMan V2", "summonRow", 90, null, 1, {}], ["DrillMan V3", "summonRow", 110, null, 1, {}], ["DrillMan V4", "summonRow", 130, null, 0.6, {}], ["DrillMan V5", "summonRow", 150, null, 0.6, {}], ["MetalMan", "summonPunch", 100, null, 1, {}], ["MetalMan V2", "summonPunch", 130, null, 1, {}], ["MetalMan V3", "summonPunch", 160, null, 1, {}], ["MetalMan V4", "summonPunch", 190, null, 0.6, {}], ["MetalMan V5", "summonPunch", 250, null, 0.6, {}], ["KingMan", "summonCross", 140, null, 1, {}], ["KingMan V2", "summonCross", 170, null, 1, {}], ["KingMan V3", "summonCross", 200, null, 1, {}], ["KingMan V4", "summonCross", 240, null, 0.6, {}], ["KingMan V5", "summonCross", 280, null, 0.6, {}], ["MistMan", "summonPoison", 90, null, 1, {}], ["MistMan V2", "summonPoison", 110, null, 1, {}], ["MistMan V3", "summonPoison", 130, null, 1, {}], ["MistMan V4", "summonPoison", 150, null, 0.6, {}], ["MistMan V5", "summonPoison", 170, null, 0.6, {}], ["BowlMan", "summonRow", 100, null, 1, {}], ["BowlMan V2", "summonRow", 120, null, 1, {}], ["BowlMan V3", "summonRow", 140, null, 1, {}], ["BowlMan V4", "summonRow", 160, null, 0.6, {}], ["BowlMan V5", "summonRow", 180, null, 0.6, {}], ["DarkMan", "summonMulti", 30, null, 1, {}], ["DarkMan V2", "summonMulti", 30, null, 1, {}], ["DarkMan V3", "summonMulti", 30, null, 1, {}], ["DarkMan V4", "summonMulti", 30, null, 0.6, {}], ["DarkMan V5", "summonMulti", 30, null, 0.6, {}], ["JapanMan", "summonMulti", 40, null, 1, {}], ["JapanMan V2", "summonMulti", 45, null, 1, {}], ["JapanMan V3", "summonMulti", 50, null, 1, {}], ["JapanMan V4", "summonMulti", 55, null, 0.6, {}], ["JapanMan V5", "summonMulti", 60, null, 0.6, {}], ["Punk", "summonRow", 150, null, 0.6, {}], ["Salamander", "enemyAll", 220, "fire", 0.6, {}], ["Fountain", "enemyAll", 200, "aqua", 0.6, {}], ["Bolt", "enemyAll", 180, "elec", 0.6, {}], ["Delta Ray", "summonMulti", 180, null, 0.4, {}], ["Folder Back", "folderBack", 0, null, 0.4, {}], ["Navi Recycle", "folderBack", 0, null, 0.4, {}], ["Alpha Arm Sigma", "summonMulti", 50, null, 0.4, {}], ["Bass", "summonMulti", 90, null, 0.4, {}], ["Serenade", "summonHoly", 100, null, 0.4, {}], ["Balance", "balance", 0, null, 0.4, {}], ["Alpha Arm Omega", "summonColumn", 300, null, 0.3, {}], ["Bass +", "summonMulti", 220, null, 0.3, {}], ["Bass GS", "summonMulti", 260, null, 0.3, {}], ["Z-Cannon 1", "shot", 40, null, 0.5, {"pa": 1}], ["Z-Cannon 2", "shot", 60, null, 0.5, {"pa": 1}], ["Z-Cannon 3", "shot", 80, null, 0.5, {"pa": 1}], ["Z-Punch", "ahead1", 80, null, 0.5, {"pa": 1}], ["Z-Straight", "ahead2", 100, null, 0.5, {"pa": 1}], ["Z-Impact", "ahead1", 160, null, 0.5, {"pa": 1}], ["Z-Variable", "column", 160, null, 0.5, {"pa": 1}], ["Z-Yo-Yo 1", "ahead3", 40, null, 0.5, {"pa": 1}], ["Z-Yo-Yo 2", "ahead3", 50, null, 0.5, {"pa": 1}], ["Z-Yo-Yo 3", "ahead3", 60, null, 0.5, {"pa": 1}], ["Z-Step 1", "stepCross", 130, null, 0.5, {"pa": 1}], ["Z-Step 2", "stepCross", 130, null, 0.5, {"pa": 1}], ["Time Bomb +", "timebomb", 300, null, 0.5, {"pa": 1}], ["Heat Burst", "enemyAll", 100, "fire", 0.5, {"pa": 1}], ["Bubble Spread", "spreadX", 200, "aqua", 0.5, {"pa": 1}], ["Heat Spread", "spreadX", 200, "fire", 0.5, {"pa": 1}], ["Elem Sword", "elemSwordPA", 120, null, 0.5, {"pa": 1}], ["Evil Cut", "column", 150, null, 0.5, {"pa": 1}], ["2x Hero", "summonSword", 140, null, 0.5, {"pa": 1}], ["Hyper Ratton", "shot", 300, null, 0.5, {"pa": 1}], ["Ever Curse", "poison", 100, null, 0.5, {"pa": 1}], ["Gel Rain", "meteors", 120, "aqua", 0.5, {"pa": 1}], ["Poison Pharaoh", "poison", 0, null, 0.5, {"pa": 1}], ["Body Guard", "summonMulti", 100, null, 0.5, {"pa": 1}], ["500 Barrier", "barrier", 300, null, 0.5, {"pa": 1}], ["Big Heart", "heal", 200, null, 0.5, {"pa": 1}], ["Guts Shoot", "shot", 220, null, 0.5, {"pa": 1}], ["Deux Hero", "summonSword", 140, null, 0.5, {"pa": 1}], ["Mom Quake", "meteors", 160, null, 0.5, {"pa": 1}], ["Prix Power", "enemyAll", 220, null, 0.5, {"pa": 1}], ["Master Style", "enemyAll", 180, null, 0.5, {"pa": 1}]];
+const PATTERN_DESC = { shot:"shot", spreadV:"V spread", spreadSide:"side spread", spreadX:"X spread",
+  bomb:"bomb", bomb2:"2 bombs", bomb3:"3 bombs", ball:"3×3 blast", column:"column ahead", ahead1:"square ahead",
+  ahead2:"2 ahead", ahead3:"3 ahead", cross:"cross blast", crossAhead:"cross ahead", area3:"3×3 blast",
+  wave:"wave column", tornado:"multi-hit ahead", dash:"dash attack", boomer:"boomerang rows", meteors:"falling strikes",
+  backCol:"back column", enemyAll:"all enemy panels", heal:"restore HP", barrier:"barrier", aura:"aura",
+  invuln:"invincible", atkUp:"next chip +", elemUp:"element chip +", areaGrab:"steal a column",
+  poison:"poison", stunFoe:"stun foe", gaugeFast:"faster gauge", gaugeSlow:"slow foe gauge",
+  fullCust:"fill CUSTOM gauge", folderBack:"fresh hand + heal", balance:"even out HP" };
+const ELEM_CSS = { fire:"linear-gradient(180deg,#e05a1f,#9e2f08)", aqua:"linear-gradient(180deg,#1f9be0,#0b5a9e)",
+  elec:"linear-gradient(180deg,#e0c01f,#9e7d08)", wood:"linear-gradient(180deg,#2fae4f,#146b2e)" };
+const ELEM_ICON = { fire:"🔥", aqua:"💧", elec:"⚡", wood:"🌿" };
+for (const def of CHIP_LIBRARY) {
+  const [name, pat, dmg, el, w, opts] = def;
+  const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  def.key = key;
+  if (CHIPS[key]) continue;
+  const support = ["heal","barrier","aura","invuln","atkUp","elemUp","gaugeFast","gaugeSlow","fullCust","folderBack","balance","repair","speed","holy","stage","prism","northWind","antiRecover","copy","anti","guardReflect"].includes(pat);
+  CHIPS[key] = { name, icon: ELEM_ICON[el] || (support ? "✦" : pat.includes("summon") ? "★" : "◎"),
+    desc: (dmg ? dmg + " dmg " : "") + (PATTERN_DESC[pat] || pat.replace(/([A-Z])/g, " $1").toLowerCase()),
+    css: ELEM_CSS[el] || (w <= 0.6 ? "linear-gradient(180deg,#8c4de0,#3d1470)" : support ? "linear-gradient(180deg,#1fae5f,#0f5a38)" : "linear-gradient(180deg,#3f7fe0,#1f4a9e)"),
+    lib: def };
+}
+CHIP_KEYS.length = 0; CHIP_KEYS.push(...Object.keys(CHIPS));
+function chipWeight(key) { const c = CHIPS[key]; return c && c.lib ? c.lib[4] : 3; }
+
+function elemDamage(dmg, el, foe) {
+  const foeEl = (COLORS[foe.color] || {}).element;
+  return Math.round(dmg * (el && ELEMENT_BEATS[el] === foeEl ? 2 : 1));
+}
+function hitPanels(slot, panels, dmg, el) {
+  const foe = state.players[1 - slot];
+  for (const [c, r] of panels) emit({ k: "explode", slot, c, r });
+  if (panels.some(([c, r]) => foe.c === c && foe.r === r))
+    damage(1 - slot, elemDamage(dmg, el, foe), foe.c, foe.r, slot);
+}
+function foePanels(slot) { const cols = slot === 0 ? [3,4,5] : [0,1,2];
+  const out = []; for (const c of cols) for (let r = 0; r < 3; r++) out.push([c, r]); return out; }
+function fireShot(slot, dmg, el, opts) {
+  const p = state.players[slot], dir = slot === 0 ? 1 : -1;
+  state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir,
+    speed: opts.speed || 11, dmg, kind: "cannon", el, push: opts.push || 0, stun: opts.stun || 0,
+    hitsLeft: opts.hits || 1, homing: !!opts.homing });
+}
+function useLibraryChip(slot, def) {
+  const [name, pat, baseDmg, el, w, opts] = def;
+  const p = state.players[slot], foe = state.players[1 - slot], t = now();
+  const dir = slot === 0 ? 1 : -1;
+  let dmg = baseDmg;
+  const damaging = dmg > 0 && !["heal","barrier","aura","atkUp","elemUp"].includes(pat);
+  if (damaging && (p.atkBoost || (el && p.elemBoost[el]))) {
+    dmg += p.atkBoost + (el ? (p.elemBoost[el] || 0) : 0);
+    p.atkBoost = 0; if (el) p.elemBoost[el] = 0;
+  }
+  const tc = p.c + dir;
+  const col = c => [[c,0],[c,1],[c,2]];
+  const around = (c, r) => { const o = []; for (let dc=-1;dc<=1;dc++) for (let dr=-1;dr<=1;dr++)
+    if (c+dc>=0 && c+dc<6 && r+dr>=0 && r+dr<3) o.push([c+dc,r+dr]); return o; };
+  const crossAt = (c, r) => [[c,r],[c-1,r],[c+1,r],[c,r-1],[c,r+1]].filter(([x,y]) => x>=0&&x<6&&y>=0&&y<3);
+  const strike = (c, r, d, delay) => state.strikes.push({ at: t + delay, owner: slot, c, r, dmg: d, el });
+  const fx = txt => emit({ k: "fx", slot, c: p.c, r: p.r, text: txt });
+
+  switch (pat) {
+    case "shot": fireShot(slot, dmg, el, opts); break;
+    case "spreadV": hitPanels(slot, [[foe.c,foe.r],[foe.c+dir,foe.r-1],[foe.c+dir,foe.r+1]].filter(([c,r])=>c>=0&&c<6&&r>=0&&r<3), dmg, el); break;
+    case "spreadSide": hitPanels(slot, col(foe.c), dmg, el); break;
+    case "spreadX": hitPanels(slot, [[foe.c,foe.r],[foe.c-1,foe.r-1],[foe.c-1,foe.r+1],[foe.c+1,foe.r-1],[foe.c+1,foe.r+1]].filter(([c,r])=>c>=0&&c<6&&r>=0&&r<3), dmg, el); break;
+    case "bomb": case "bomb2": case "bomb3": {
+      const n = pat === "bomb" ? 1 : pat === "bomb2" ? 2 : 3;
+      for (let i = 0; i < n; i++)
+        state.bombs.push({ id: state.nextId++, owner: slot, c: foe.c, r: (foe.r + i) % 3, explodeAt: t + 900 + i * 250, dmg, el, radius: 1 });
+      break; }
+    case "ball": state.bombs.push({ id: state.nextId++, owner: slot, c: foe.c, r: foe.r, explodeAt: t + 700, dmg, el, radius: 1 }); break;
+    case "timebomb": state.bombs.push({ id: state.nextId++, owner: slot, c: p.c + dir * 2, r: p.r, explodeAt: t + 2500, dmg, el, radius: 2 }); fx("⏰"); break;
+    case "mine": p.mineAt = [p.c, p.r]; p.mineDmg = dmg; fx("💣 MINE SET"); break;
+    case "column": hitPanels(slot, col(tc), dmg, el); break;
+    case "ahead1": hitPanels(slot, [[tc, p.r]], dmg, el); if (opts.push && foe.c === tc && foe.r === p.r) foe.c = clamp(foe.c + dir * opts.push, 0, 5); break;
+    case "ahead2": hitPanels(slot, [[p.c+dir,p.r],[p.c+dir*2,p.r]], dmg, el); break;
+    case "ahead3": for (let i = 0; i < (opts.hits || 1); i++)
+      setTimeout(() => { if (state && state.phase === "fight") hitPanels(slot, [[p.c+dir,p.r],[p.c+dir*2,p.r],[p.c+dir*3,p.r]], dmg, el); }, i * 350); break;
+    case "cross": hitPanels(slot, crossAt(foe.c, foe.r), dmg, el); break;
+    case "crossAhead": hitPanels(slot, crossAt(tc, p.r), dmg, el); break;
+    case "stepCross": p.c = clamp(p.c + dir * 2, 0, 5); p.moveAt = t; hitPanels(slot, crossAt(p.c + dir, p.r), dmg, el); break;
+    case "area3": hitPanels(slot, around(foe.c, foe.r), dmg, el); break;
+    case "wave": hitPanels(slot, col(foe.c), dmg, el); break;
+    case "backCol": hitPanels(slot, col(slot === 0 ? 5 : 0), dmg, el); break;
+    case "boomer": hitPanels(slot, [[foe.c,0],[foe.c,2]], dmg, el); break;
+    case "enemyAll": hitPanels(slot, foePanels(slot), dmg, el); break;
+    case "tornado": for (let i = 0; i < (opts.hits || 3); i++)
+      setTimeout(() => { if (state && state.phase === "fight" && foe.c === tc && foe.r === p.r) damage(1-slot, elemDamage(dmg, el, foe), foe.c, foe.r, slot); }, i * 160); break;
+    case "dash": { const from = p.c; p.c = clamp(foe.c - dir, 0, 5); p.r = foe.r; p.moveAt = t;
+      emit({ k: "fx", slot, c: from, r: p.r, text: "💨" }); damage(1-slot, elemDamage(dmg, el, foe), foe.c, foe.r, slot); break; }
+    case "meteors": { const panels = foePanels(slot);
+      for (let i = 0; i < (opts.n || 5); i++) { const [c, r] = panels[Math.floor(Math.random() * panels.length)];
+        strike(c, r, dmg, 300 + i * 220); } break; }
+    case "snake": { const n = 3 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < n; i++) strike(foe.c, foe.r, dmg, 250 + i * 200); fx("🐍×" + n); break; }
+    case "heal": if (t < p.antiRecoverUntil) { damage(slot, dmg, p.c, p.r, 1 - slot); fx("🚫 ANTI RECOVERY"); }
+      else { p.hp = Math.min(p.maxHp, p.hp + dmg); emit({ k: "heal", slot, c: p.c, r: p.r, dmg }); } break;
+    case "barrier": p.barrier = Math.max(p.barrier, dmg); fx("⛨ " + dmg); break;
+    case "aura": p.aura = Math.max(p.aura, dmg); fx("✨ AURA " + dmg); break;
+    case "invuln": p.invulnUntil = t + 3000; fx("👻 INVIS"); break;
+    case "speed": p.speedUntil = t + 8000; fx("👟 AIR SHOES"); break;
+    case "atkUp": p.atkBoost += dmg; fx("⬆ ATK +" + dmg); break;
+    case "elemUp": p.elemBoost[el] = (p.elemBoost[el] || 0) + dmg; fx("⬆ " + el.toUpperCase() + " +" + dmg); break;
+    case "gaugeFast": p.gaugeRate = 2; p.gaugeRateUntil = t + 15000; fx("⏩ GAUGE"); break;
+    case "gaugeSlow": foe.gaugeRate = 0.5; foe.gaugeRateUntil = t + 15000; fx("⏪ SLOW GAUGE"); break;
+    case "fullCust": p.gauge = 1; fx("⭐ FULL CUSTOM"); break;
+    case "folderBack": p.hand = randomHand(); p.hp = Math.min(p.maxHp, p.hp + 100); p.gauge = 1; fx("↻ FOLDER BACK"); break;
+    case "balance": { const avg = Math.round((p.hp + foe.hp) / 2); p.hp = avg; foe.hp = avg; fx("⚖ BALANCE"); break; }
+    case "areaGrab": p.areaShift = Math.min(2, p.areaShift + 1);
+      foe.c = slot === 0 ? Math.max(foe.c, 3 + p.areaShift - foe.areaShift) : Math.min(foe.c, 2 - p.areaShift + foe.areaShift);
+      if (dmg) damage(1-slot, dmg, foe.c, foe.r, slot); fx("🗺 AREA GRAB"); break;
+    case "grabBack": if (foe.areaShift > 0) foe.areaShift--; else p.areaShift = Math.min(2, p.areaShift + 1);
+      damage(1-slot, dmg, foe.c, foe.r, slot); fx("↩ GRAB BACK"); break;
+    case "panelOut": foe.slowUntil = t + 4000; damage(1-slot, dmg, foe.c, foe.r, slot); fx("🕳 PANEL OUT"); break;
+    case "repair": p.slowUntil = 0; p.poisonUntil = 0; p.areaShift = Math.max(p.areaShift, 0); fx("🔧 REPAIR"); break;
+    case "geddon": hitPanels(slot, foePanels(slot), dmg, el); foe.slowUntil = t + 5000; fx("☠ GEDDON"); break;
+    case "poisonStage": foe.poisonUntil = t + 10000; foe.poisonDps = 8; fx("☠ POISON STAGE"); break;
+    case "poison": if (dmg) hitPanels(slot, col(foe.c), dmg, el);
+      foe.poisonUntil = t + 8000; foe.poisonDps = 6; fx("☠ POISON"); break;
+    case "stunFoe": foe.stunUntil = t + 1800; fx("💫 STUN"); break;
+    case "stage": state.stage = el || "sand"; state.stageUntil = t + 12000; fx("🌍 " + name.toUpperCase()); break;
+    case "holy": p.barrier = Math.max(p.barrier, 100); p.hp = Math.min(p.maxHp, p.hp + 50); fx("✨ HOLY"); break;
+    case "northWind": foe.barrier = 0; foe.aura = 0; fx("🌬 BARRIER GONE"); break;
+    case "wind": foe.c = clamp(foe.c + dir * 2, 0, 5); damage(1-slot, dmg, foe.c, foe.r, slot); break;
+    case "fan": foe.c = clamp(foe.c - dir * 2, 0, 5); damage(1-slot, dmg, foe.c, foe.r, slot); break;
+    case "rockCube": p.barrier = Math.max(p.barrier, 100); strike(foe.c, foe.r, dmg, 600); fx("🪨 ROCK CUBE"); break;
+    case "prism": p.atkBoost += 50; fx("🔷 PRISM +50"); break;
+    case "team": p.atkBoost += 20; p.hp = Math.min(p.maxHp, p.hp + 30); fx("🤝 TEAM"); break;
+    case "guardReflect": p.guardUntil = t + 2500; p.guardDmg = dmg; fx("🛡 GUARD"); break;
+    case "guardian": p.guardUntil = t + 4000; p.guardDmg = dmg; p.barrier = Math.max(p.barrier, 100); fx("🗿 GUARDIAN"); break;
+    case "anti": p.antiUntil = t + 4000; p.antiDmg = dmg; fx("⚔ ANTI"); break;
+    case "antiRecover": foe.antiRecoverUntil = t + 10000; fx("🚫 NO RECOVERY"); break;
+    case "copy": p.copyUntil = t + 6000; fx("👥 COPY DAMAGE"); break;
+    case "jealousy": damage(1-slot, dmg + foe.hand.filter(Boolean).length * 30, foe.c, foe.r, slot); break;
+    case "muramasa": damage(1-slot, Math.round((p.maxHp - p.hp) / 2), foe.c, foe.r, slot); fx("🗡 MURAMASA"); break;
+    case "gaia": damage(1-slot, dmg + p.atkBoost * 2, foe.c, foe.r, slot); p.atkBoost = 0; break;
+    case "elemSwordPA": hitPanels(slot, col(tc), dmg, ["fire","aqua","elec","wood"][Math.floor(Math.random()*4)]); break;
+    /* Navi / virus summons */
+    case "healShot": p.hp = Math.min(p.maxHp, p.hp + dmg * 3); emit({ k:"heal", slot, c:p.c, r:p.r, dmg: dmg*3 });
+      damage(1-slot, dmg, foe.c, foe.r, slot); fx("★ " + name); break;
+    case "summonPunch": hitPanels(slot, [[tc,p.r]], dmg, el); foe.c = clamp(foe.c + dir, 0, 5); fx("★ " + name); break;
+    case "summonSword": hitPanels(slot, col(foe.c), dmg, el); fx("★ " + name); break;
+    case "summonStun": hitPanels(slot, col(foe.c), dmg, el); foe.stunUntil = t + 1500; fx("★ " + name); break;
+    case "summonMulti": for (let i = 0; i < 4; i++) strike(foe.c, foe.r, Math.round(dmg/2), 250 + i * 250); fx("★ " + name); break;
+    case "summonBubbles": for (let i = 0; i < 5; i++) strike(foe.c, (foe.r + i) % 3, dmg, 250 + i * 220); fx("★ " + name); break;
+    case "summonColumn": hitPanels(slot, col(foe.c), dmg, el); fx("★ " + name); break;
+    case "summonRow": hitPanels(slot, [[0,foe.r],[1,foe.r],[2,foe.r],[3,foe.r],[4,foe.r],[5,foe.r]], dmg, el); fx("★ " + name); break;
+    case "summonCross": hitPanels(slot, crossAt(foe.c, foe.r), dmg, el); fx("★ " + name); break;
+    case "summonVines": hitPanels(slot, col(foe.c), dmg, el); foe.poisonUntil = t + 6000; foe.poisonDps = 5; fx("★ " + name); break;
+    case "summonPoison": hitPanels(slot, around(foe.c, foe.r), dmg, el); foe.poisonUntil = t + 6000; foe.poisonDps = 5; fx("★ " + name); break;
+    case "summonHoly": hitPanels(slot, foePanels(slot), dmg, el); p.hp = Math.min(p.maxHp, p.hp + 100); fx("★ " + name); break;
+    case "summonShot": fireShot(slot, dmg, el, { speed: 13 }); fx("★ " + name); break;
+    case "summonWave": hitPanels(slot, col(foe.c), dmg, el); fx("★ " + name); break;
+    default: fireShot(slot, dmg || 50, el, opts);
+  }
+}
+
 
 /* ---------------- Navi Customizer ----------------
    Original program-block system: place shaped programs on a 5x5 grid.
@@ -1126,8 +1290,13 @@ let pendingEvents = [];     // host -> guest event queue
 let lastCountShown = -1;
 
 function randomHand() {
-  const hand = [];
-  for (let i = 0; i < 3; i++) hand.push(CHIP_KEYS[Math.floor(Math.random() * CHIP_KEYS.length)]);
+  const hand = [], pool = CHIP_KEYS.slice();
+  while (hand.length < 3 && pool.length) {
+    let total = 0; for (const k of pool) total += chipWeight(k);
+    let roll = Math.random() * total, pick = pool[0];
+    for (const k of pool) { roll -= chipWeight(k); if (roll <= 0) { pick = k; break; } }
+    hand.push(pick); pool.splice(pool.indexOf(pick), 1);
+  }
   return hand;
 }
 function makePlayer(name, colorIdx, slot, cust, look, naviName) {
@@ -1141,6 +1310,10 @@ function makePlayer(name, colorIdx, slot, cust, look, naviName) {
     c: slot === 0 ? 1 : 4, r: 1,
     hp: MAX_HP + stats.hp, hand: randomHand(), gauge: stats.startGauge,
     shieldUntil: 0, invulnUntil: 0, shieldReadyAt: 0,
+    barrier: 0, aura: 0, atkBoost: 0, elemBoost: {}, stunUntil: 0, slowUntil: 0,
+    poisonUntil: 0, poisonDps: 0, gaugeRate: 1, gaugeRateUntil: 0, areaShift: 0,
+    guardUntil: 0, guardDmg: 0, antiUntil: 0, antiDmg: 0, copyUntil: 0,
+    antiRecoverUntil: 0, speedUntil: 0, mineAt: null, mineDmg: 0,
     moveReadyAt: 0, busterReadyAt: 0, chargeStart: 0,
     hitAt: 0, attackAt: 0, moveAt: 0, dead: false
   };
@@ -1154,7 +1327,7 @@ function makeState(p0, p1) {
     phase: "countdown",            // countdown | fight | over
     phaseAt: now(), count: 3, matchId: genMatchId(), fightStartWall: 0,
     players: [p0, p1],
-    projectiles: [], bombs: [],
+    projectiles: [], bombs: [], strikes: [], stage: null, stageUntil: 0,
     winner: -1, nextId: 1, startedAt: 0
   };
 }
@@ -1174,7 +1347,7 @@ function snapshot() {
     matchId: state.matchId,
     players: state.players.map(p => ({
       name: p.name, operatorName: p.operatorName, naviName: p.naviName, color: p.color, look: p.look, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp,
-      hand: p.hand, gauge: p.gauge, dead: p.dead,
+      hand: p.hand, gauge: p.gauge, dead: p.dead, barrier: p.barrier, aura: p.aura,
       shield: t < p.shieldUntil || t < p.invulnUntil,
       charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
       hitAgo: t - p.hitAt, attackAgo: t - p.attackAt, moveAgo: t - p.moveAt
@@ -1191,16 +1364,23 @@ function applyInput(slot, action, arg) {
   const p = state.players[slot], foe = state.players[1 - slot], t = now();
   if (p.dead) return;
   const dir = slot === 0 ? 1 : -1;
-  const minC = slot === 0 ? 0 : 3, maxC = slot === 0 ? 2 : 5;
+  const boundary = clamp(3 + state.players[0].areaShift - state.players[1].areaShift, 1, 5);
+  const minC = slot === 0 ? 0 : boundary, maxC = slot === 0 ? boundary - 1 : 5;
 
   if (action === "move") {
-    if (t < p.moveReadyAt) return;
+    if (t < p.moveReadyAt || t < p.stunUntil) return;
     const dc = arg === "left" ? -1 : arg === "right" ? 1 : 0;
     const dr = arg === "up" ? -1 : arg === "down" ? 1 : 0;
     const nc = clamp(p.c + dc, minC, maxC), nr = clamp(p.r + dr, 0, ROWS - 1);
     if (nc === p.c && nr === p.r) return;
     p.c = nc; p.r = nr; p.moveAt = t;
-    p.moveReadyAt = t + (p.chargeStart ? MOVE_CD * 1.8 : MOVE_CD) * p.stats.move;
+    p.moveReadyAt = t + (p.chargeStart ? MOVE_CD * 1.8 : MOVE_CD) * p.stats.move
+      * (t < p.slowUntil ? 1.8 : 1) * (t < p.speedUntil ? 0.6 : 1);
+    if (foe.mineAt && foe.mineAt[0] === p.c && foe.mineAt[1] === p.r) {
+      const md = foe.mineDmg; foe.mineAt = null;
+      emit({ k: "explode", slot: 1 - slot, c: p.c, r: p.r });
+      damage(slot, md, p.c, p.r, 1 - slot);
+    }
   }
   else if (action === "buster") {
     if (t < p.busterReadyAt || p.chargeStart) return;
@@ -1301,13 +1481,32 @@ function applyInput(slot, action, arg) {
       emit({ k: "heal", slot, c: p.c, r: p.r, dmg: 70 });
     } else if (key === "aegis") {
       p.invulnUntil = t + 2500;
+    } else if (CHIPS[key] && CHIPS[key].lib) {
+      useLibraryChip(slot, CHIPS[key].lib);
     }
   }
 }
-function damage(slot, dmg, c, r) {
+function damage(slot, dmg, c, r, fromSlot) {
   const p = state.players[slot], t = now();
-  if (p.dead || state.phase !== "fight") return;
+  if (p.dead || state.phase !== "fight" || dmg <= 0) return;
   if (t < p.shieldUntil || t < p.invulnUntil) { emit({ k: "block", slot, c, r }); return; }
+  const attacker = state.players[fromSlot === undefined ? 1 - slot : fromSlot];
+  if (p.aura && dmg < p.aura) { emit({ k: "block", slot, c, r }); emit({ k: "fx", slot, c: p.c, r: p.r, text: "✨ AURA" }); return; }
+  if (p.aura && dmg >= p.aura) p.aura = 0;
+  if (t < p.guardUntil && attacker && attacker !== p) {
+    emit({ k: "block", slot, c, r });
+    damage(1 - slot, p.guardDmg, attacker.c, attacker.r, slot); return;
+  }
+  if (t < p.antiUntil && attacker && attacker !== p) {
+    p.antiUntil = 0; emit({ k: "fx", slot, c: p.c, r: p.r, text: "⚔ ANTI!" });
+    damage(1 - slot, p.antiDmg, attacker.c, attacker.r, slot);
+  }
+  if (p.barrier > 0) {
+    const absorbed = Math.min(p.barrier, dmg); p.barrier -= absorbed; dmg -= absorbed;
+    emit({ k: "fx", slot, c: p.c, r: p.r, text: "⛨ -" + absorbed });
+    if (dmg <= 0) return;
+  }
+  if (attacker && t < attacker.copyUntil && attacker !== p) dmg *= 2;
   p.hp = Math.max(0, p.hp - dmg); p.hitAt = t; p.chargeStart = 0;
   p.invulnUntil = Math.max(p.invulnUntil, t + 700 + p.stats.iframes);   // brief post-hit invincibility
   emit({ k: "hit", slot, c, r, dmg });
@@ -1334,16 +1533,34 @@ function tickEngine(dt) {
   if (state.phase !== "fight") return;
 
   for (const p of state.players) {
-    p.gauge = clamp(p.gauge + dt * 1000 / GAUGE_TIME * p.stats.gauge, 0, 1);
+    if (t > p.gaugeRateUntil) p.gaugeRate = 1;
+    p.gauge = clamp(p.gauge + dt * 1000 / GAUGE_TIME * p.stats.gauge * p.gaugeRate, 0, 1);
     if (p.stats.regen && !p.dead) p.hp = Math.min(p.maxHp, p.hp + p.stats.regen * dt);
+    if (!p.dead && t < p.poisonUntil) p.hp = Math.max(1, p.hp - p.poisonDps * dt);
+    if (!p.dead && state.stage && t < state.stageUntil) {
+      const el = (COLORS[p.color] || {}).element;
+      if (state.stage === "fire" && el !== "fire") p.hp = Math.max(1, p.hp - 4 * dt);
+      if (state.stage === "wood" && el === "wood") p.hp = Math.min(p.maxHp, p.hp + 4 * dt);
+    }
   }
+  state.strikes = (state.strikes || []).filter(st => {
+    if (t < st.at) return true;
+    emit({ k: "explode", slot: st.owner, c: st.c, r: st.r });
+    const foe = state.players[1 - st.owner];
+    if (foe.c === st.c && foe.r === st.r) damage(1 - st.owner, elemDamage(st.dmg, st.el, foe), foe.c, foe.r, st.owner);
+    return false;
+  });
 
   // Projectiles
   state.projectiles = state.projectiles.filter(pr => {
     pr.x += pr.dir * pr.speed * dt;
     const foe = state.players[1 - pr.owner];
+    if (pr.homing) pr.r = foe.r;
     if (!foe.dead && foe.r === pr.r && Math.abs(pr.x - foe.c) < 0.38) {
-      damage(1 - pr.owner, pr.dmg, foe.c, foe.r);
+      damage(1 - pr.owner, elemDamage(pr.dmg, pr.el, foe), foe.c, foe.r, pr.owner);
+      if (pr.push) foe.c = clamp(foe.c + pr.dir * pr.push, 0, 5);
+      if (pr.stun) foe.stunUntil = t + pr.stun;
+      if (pr.hitsLeft > 1) { pr.hitsLeft--; pr.x = foe.c - pr.dir * 0.6; return true; }
       return false;
     }
     return pr.x > -0.7 && pr.x < COLS - 0.3;
@@ -1352,8 +1569,9 @@ function tickEngine(dt) {
   state.bombs = state.bombs.filter(b => {
     if (t < b.explodeAt) return true;
     emit({ k: "explode", slot: b.owner, c: b.c, r: b.r });
-    const foe = state.players[1 - b.owner];
-    if (Math.abs(foe.c - b.c) <= 1 && Math.abs(foe.r - b.r) <= 1) damage(1 - b.owner, 45, foe.c, foe.r);
+    const foe = state.players[1 - b.owner], rad = b.radius === undefined ? 1 : b.radius;
+    if (Math.abs(foe.c - b.c) <= rad && Math.abs(foe.r - b.r) <= rad)
+      damage(1 - b.owner, elemDamage(b.dmg || 45, b.el, foe), foe.c, foe.r, b.owner);
     return false;
   });
 }
@@ -3241,7 +3459,7 @@ function buildNavis() {
 function view(p) {
   const t = now();
   if (p.shieldUntil !== undefined) return {
-    name: p.name, color: p.color, c: p.c, r: p.r, hp: p.hp, hand: p.hand, gauge: p.gauge, dead: p.dead,
+    name: p.name, operatorName: p.operatorName, naviName: p.naviName, color: p.color, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp, hand: p.hand, gauge: p.gauge, dead: p.dead, barrier: p.barrier, aura: p.aura,
     shield: t < p.shieldUntil || t < p.invulnUntil,
     charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
     hitAgo: t - p.hitAt, attackAgo: t - p.attackAt, moveAgo: t - p.moveAt
@@ -3397,6 +3615,7 @@ function processEvent(ev) {
                       .forEach((key, i) => { if (key) spawnChipFx(key, ev.slot, "draw", i * 0.12); });
                     break;
     case "shield":  sfx.block(); break;
+    case "fx":      floatText(ev.c, ev.r, ev.text || "", "#ffe95e"); break;
     case "block":   sfx.block(); floatText(ev.c, ev.r, "BLOCK", "#8fe3ff"); burst(w.x, 1.2, w.z, 0x8fe3ff, 10, 2.4, .4, 2); break;
     case "heal":    sfx.heal(); floatText(ev.c, ev.r, "+" + ev.dmg, "#5eff9e"); burst(w.x, 1, w.z, 0x5eff9e, 18, 1.6, .8, 3.2); break;
     case "hit":
@@ -3524,7 +3743,7 @@ function updateHUD() {
   for (let i = 0; i < 2; i++) {
     $("name" + i).textContent = vs[i].name + (vs[i].naviName && vs[i].operatorName ? " · " + vs[i].operatorName : "") + (i === myIndex ? " (you)" : "");
     $("hpBar" + i).style.width = clamp(vs[i].hp / (vs[i].maxHp || MAX_HP) * 100, 0, 100) + "%";
-    $("hpNum" + i).textContent = Math.ceil(vs[i].hp) + " HP";
+    $("hpNum" + i).textContent = Math.ceil(vs[i].hp) + " HP" + (vs[i].barrier ? " ⛨" + Math.ceil(vs[i].barrier) : "") + (vs[i].aura ? " ✨" : "");
   }
   const me = vs[myIndex];
   $("gaugeBar").style.width = clamp(me.gauge * 100, 0, 100) + "%";
@@ -4574,7 +4793,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 38;
+const CURRENT_BUILD = 39;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
