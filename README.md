@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 36
+# Net Navi Battle — Build 37
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -193,7 +193,7 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 36:
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 37:
   one PET only — the 3D PET model IS the menu device (canvas inside
   the device box, screen UI overlaid on its faceplate, JACK IN core
   aligned to the model's core circle, CSS shell/logo/chip hidden;
