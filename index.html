@@ -171,7 +171,7 @@
   .petDevice.petAnimating .petStatus, .petDevice.petAnimating h1.petLogo,
   .petDevice.petAnimating .tagline, .petDevice.petAnimating #statsLine { text-shadow: none; }
   .petWrap.petZoomedCrop { overflow: hidden; }
-  /* Build 35: ONE PET — the 3D model IS the menu device. Canvas sits
+  /* Build 36: ONE PET — the 3D model IS the menu device. Canvas sits
      inside .petDevice; the functional screen UI overlays the model's
      faceplate (left 16.5%, top 34.5%, w 67%, h 61% of the device box,
      mapped from model coords: body x -2.72..2.65, y 0.04..9.54,
@@ -252,7 +252,7 @@
   .petHeroMain { flex: 1; min-width: 0; }
   .petHeroMain label { margin-bottom: calc(3px*var(--ps)); font-size: calc(11px*var(--ps)); letter-spacing: .16em;
     color: #8ff3ff; text-shadow: 0 0 7px rgba(94,231,255,.8); }
-  #playerName { min-height: calc(44px*var(--ps)); font-size: calc(16px*var(--ps)); padding: calc(7px*var(--ps)) calc(9px*var(--ps)); border-radius: 4px 12px 4px 12px;
+  #playerName, #naviName { min-height: calc(44px*var(--ps)); font-size: calc(16px*var(--ps)); padding: calc(7px*var(--ps)) calc(9px*var(--ps)); border-radius: 4px 12px 4px 12px;
     background: linear-gradient(160deg, rgba(8,32,72,.92), rgba(3,12,36,.95));
     border-color: rgba(94,231,255,.65); box-shadow: inset 0 0 14px rgba(46,197,255,.25); }
   #statsLine { overflow-wrap: anywhere; min-height: calc(29px*var(--ps)); margin-top: calc(4px*var(--ps)); font-weight: 800; font-size: calc(11.5px*var(--ps)); line-height: 1.35;
@@ -607,8 +607,10 @@
             <div class="petHero">
               <img class="petNavi" src="navi.webp" alt="Your Navi">
               <div class="petHeroMain">
-                <label for="playerName">YOUR NAME</label>
-                <input type="text" id="playerName" maxlength="14" placeholder="Your name" autocomplete="off">
+                <label for="playerName">OPERATOR NAME</label>
+                <input type="text" id="playerName" maxlength="14" placeholder="Operator name" autocomplete="off">
+                <label for="naviName" style="margin-top:6px">NAVI NAME</label>
+                <input type="text" id="naviName" maxlength="14" placeholder="Navi name" autocomplete="off">
                 <div id="statsLine"></div>
                 <div class="petBars">
                   <div class="petBarRow"><span>HP</span><div class="petBar"><i class="hpFill"></i></div></div>
@@ -724,7 +726,7 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 35 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 36 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -744,7 +746,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 35
+   Net Navi Battle — Build 36
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1037,6 +1039,7 @@ function setShellColor(i) {
 }
 function applyProfileToLobby() {
   if (profile.name) $("playerName").value = profile.name;
+  if (profile.naviName) $("naviName").value = profile.naviName;
   if (COLORS[profile.color]) {
     selectedColor = profile.color;
     $("swatches").querySelectorAll(".swatch").forEach((s, j) =>
@@ -1126,11 +1129,13 @@ function randomHand() {
   for (let i = 0; i < 3; i++) hand.push(CHIP_KEYS[Math.floor(Math.random() * CHIP_KEYS.length)]);
   return hand;
 }
-function makePlayer(name, colorIdx, slot, cust, look) {
+function makePlayer(name, colorIdx, slot, cust, look, naviName) {
   const placed = sanitizeCust(cust || []);
   const stats = custStats(placed);
   return {
-    name: (name || ("Player " + (slot + 1))).slice(0, 14),
+    name: ((naviName || "").trim() || name || ("Player " + (slot + 1))).slice(0, 14),
+    operatorName: (name || ("Player " + (slot + 1))).slice(0, 14),
+    naviName: ((naviName || "").trim()).slice(0, 14),
     color: colorIdx, cust: placed, look: sanitizeLook(look), stats, maxHp: MAX_HP + stats.hp,
     c: slot === 0 ? 1 : 4, r: 1,
     hp: MAX_HP + stats.hp, hand: randomHand(), gauge: stats.startGauge,
@@ -1154,7 +1159,7 @@ function makeState(p0, p1) {
 }
 function resetForRematch() {
   const [a, b] = state.players;
-  state = makeState(makePlayer(a.name, a.color, 0, a.cust, a.look), makePlayer(b.name, b.color, 1, b.cust, b.look));
+  state = makeState(makePlayer(a.operatorName, a.color, 0, a.cust, a.look, a.naviName), makePlayer(b.operatorName, b.color, 1, b.cust, b.look, b.naviName));
   lastCountShown = -1;
   emit({ k: "rematch" });
 }
@@ -1167,7 +1172,7 @@ function snapshot() {
     type: "state", phase: state.phase, count: state.count, winner: state.winner,
     matchId: state.matchId,
     players: state.players.map(p => ({
-      name: p.name, color: p.color, look: p.look, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp,
+      name: p.name, operatorName: p.operatorName, naviName: p.naviName, color: p.color, look: p.look, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp,
       hand: p.hand, gauge: p.gauge, dead: p.dead,
       shield: t < p.shieldUntil || t < p.invulnUntil,
       charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
@@ -1379,7 +1384,7 @@ function setStatus(msg, isErr) {
 }
 function setConnPill(txt) { $("connPill").textContent = txt; }
 function myProfile() {
-  return { name: ($("playerName").value.trim() || "Player"), color: selectedColor, cust: custPlaced, look: myLook };
+  return { name: ($("playerName").value.trim() || "Player"), naviName: $("naviName").value.trim(), color: selectedColor, cust: custPlaced, look: myLook };
 }
 function genCode() {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -1449,8 +1454,8 @@ function wireConnection(isHost) {
     if (!msg || !msg.type) return;
     if (isHost && msg.type === "hello") {
       const me = myProfile();
-      state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look),
-                        makePlayer(msg.profile.name, msg.profile.color, 1, msg.profile.cust, msg.profile.look));
+      state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look, me.naviName),
+                        makePlayer(msg.profile.name, msg.profile.color, 1, msg.profile.cust, msg.profile.look, msg.profile.naviName));
       lastCountShown = -1;
       conn.send({ type: "welcome", code: roomCode });
       enterBattle();
@@ -1489,7 +1494,7 @@ function startPractice() {
   mode = "practice"; myIndex = 0;
   const me = myProfile();
   const cpuColor = COLORS.findIndex((c, i) => i !== me.color);
-  state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look), makePlayer("CPU Navi", cpuColor, 1, CUST_CPU, { head:1, torso:1, shoulders:1, arms:1, legs:1, feet:1, form:"gregar" }));
+  state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look, me.naviName), makePlayer("CPU", cpuColor, 1, CUST_CPU, { head:1, torso:1, shoulders:1, arms:1, legs:1, feet:1, form:"gregar" }, "CPU Navi"));
   lastCountShown = -1;
   enterBattle();
 }
@@ -3515,7 +3520,7 @@ function updateHUD() {
   maybeRecordResult();
   const vs = state.players.map(view);
   for (let i = 0; i < 2; i++) {
-    $("name" + i).textContent = vs[i].name + (i === myIndex ? " (you)" : "");
+    $("name" + i).textContent = vs[i].name + (vs[i].naviName && vs[i].operatorName ? " · " + vs[i].operatorName : "") + (i === myIndex ? " (you)" : "");
     $("hpBar" + i).style.width = clamp(vs[i].hp / (vs[i].maxHp || MAX_HP) * 100, 0, 100) + "%";
     $("hpNum" + i).textContent = Math.ceil(vs[i].hp) + " HP";
   }
@@ -3927,6 +3932,7 @@ let selectedColor = 0;
     const saved = JSON.parse(localStorage.getItem("netNaviProfile") || "null");
     if (saved) {
       if (saved.name) $("playerName").value = saved.name;
+      if (saved.naviName) $("naviName").value = saved.naviName;
       if (typeof saved.color === "number" && COLORS[saved.color]) {
         selectedColor = saved.color;
         box.querySelectorAll(".swatch").forEach((s, j) => s.classList.toggle("sel", j === saved.color));
@@ -3937,11 +3943,13 @@ let selectedColor = 0;
 }
 function saveProfile() {
   profile.name = $("playerName").value.trim();
+  profile.naviName = $("naviName").value.trim();
   profile.color = selectedColor;
   profile.muted = muted;
   saveCloud();   // writes localStorage mirror always, Firebase when available
 }
 $("playerName").addEventListener("change", saveProfile);
+$("naviName").addEventListener("change", saveProfile);
 $("createBtn").addEventListener("click", () => { saveProfile(); createRoom(); });
 $("joinBtn").addEventListener("click", () => { saveProfile(); joinRoom(); });
 $("practiceBtn").addEventListener("click", () => { saveProfile(); startPractice(); });
@@ -4117,7 +4125,7 @@ $("coreBtn").addEventListener("click", () => {
   saveProfile(); createRoom();
 });
 
-/* 3D PET = the menu device (models/pet.glb), Build 35.
+/* 3D PET = the menu device (models/pet.glb), Build 36.
    One PET only: the model renders inside .petDevice and the screen
    UI overlays its faceplate; CSS shell/logo/chip hide in .pet3d.
    Intro: loading state on the device (cap 4s, then CSS fallback),
@@ -4563,7 +4571,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 35;
+const CURRENT_BUILD = 36;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
