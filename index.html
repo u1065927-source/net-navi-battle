@@ -91,10 +91,10 @@
   #actions { position: relative; width: 168px; height: 148px; pointer-events: auto; flex: none; }
   .abtn { border-radius: 50%; font-size: 13px; line-height: 1.1; }
   #btnBuster { width: 84px; height: 84px; right: 0; bottom: 8px; background: rgba(190,40,70,.78); font-size: 15px; }
-  #btnCharge { width: 68px; height: 68px; right: 84px; bottom: 78px; background: rgba(190,120,10,.8); }
+  #btnBuster.chargingx { width: 68px; height: 68px; right: 84px; bottom: 78px; background: rgba(190,120,10,.8); }
   #btnShield { width: 68px; height: 68px; right: 92px; bottom: 0; background: rgba(20,110,190,.8); }
   .dbtn:active, .abtn:active, .dbtn.pressed, .abtn.pressed { filter: brightness(1.7); transform: scale(.92); }
-  #btnCharge.charging { box-shadow: 0 0 22px #ffd23e; border-color: #ffd23e; }
+  #btnBuster.chargingx.charging { box-shadow: 0 0 22px #ffd23e; border-color: #ffd23e; }
 
   #topBtns { position: absolute; z-index: 7; right: calc(10px + env(safe-area-inset-right)); top: calc(158px + env(safe-area-inset-top)); display: none; gap: 8px; }
   .smallBtn {
@@ -349,6 +349,19 @@
     text-shadow: 0 1px 3px rgba(0,0,0,.65); }
   .bagChip small { display: block; font-weight: 700; opacity: .92; font-size: 10.5px; margin-top: 2px; }
   .bagChip:disabled { opacity: .38; cursor: default; }
+  #chipSelect { position: fixed; left: 50%; top: 54%; transform: translate(-50%,-50%); z-index: 40;
+    width: min(94vw, 560px); background: linear-gradient(160deg, rgba(10,38,88,.96), rgba(4,16,48,.97));
+    border: 2px solid rgba(94,231,255,.8); border-radius: 8px 22px 8px 22px; padding: 14px;
+    box-shadow: 0 18px 44px rgba(0,0,0,.65), 0 0 24px rgba(46,197,255,.35); text-align: center; }
+  .selTitle { color: #eaf6ff; font-weight: 1000; letter-spacing: .06em; margin-bottom: 10px; }
+  #selChips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .selChip { position: relative; min-height: 92px; }
+  .selChip .ord { position: absolute; top: -8px; right: -6px; background: #ffe95e; color: #231a00;
+    border-radius: 50%; width: 26px; height: 26px; line-height: 26px; font-weight: 1000; }
+  .selChip.picked { outline: 3px solid #ffe95e; }
+  #selHint { color: #ffe95e; font-weight: 900; min-height: 22px; margin: 8px 0 2px; }
+  #selOk { background: linear-gradient(180deg,#37e08b,#0f7038); color: #fff; border: 2px solid #b6ff5e;
+    border-radius: 6px 18px 6px 18px; font-size: 20px; font-weight: 1000; padding: 12px 54px; cursor: pointer; }
   .howto { font-size: 13.5px; line-height: 1.55; color: #c6d7fa; }
   .howto b { color: #fff; }
   .qRow { display: flex; gap: 8px; margin-top: 4px; }
@@ -378,7 +391,7 @@
     #btnUp { left: 46px; } #btnDown { left: 46px; } #btnLeft { top: 46px; } #btnRight { top: 46px; }
     #actions { width: 150px; height: 142px; }
     #btnBuster { width: 74px; height: 74px; }
-    #btnCharge { right: 74px; bottom: 66px; width: 60px; height: 60px; }
+    #btnBuster.chargingx { right: 74px; bottom: 66px; width: 60px; height: 60px; }
     #btnShield { right: 82px; width: 60px; height: 60px; }
     #topBtns { top: calc(118px + env(safe-area-inset-top)); }
     #banner { gap: 10px; }
@@ -406,7 +419,7 @@
     #btnUp { left: 34px; } #btnDown { left: 34px; } #btnLeft { top: 34px; } #btnRight { top: 34px; }
     #actions { width: 128px; height: 112px; }
     #btnBuster { width: 64px; height: 64px; bottom: 4px; font-size: 13px; }
-    #btnCharge { right: 64px; bottom: 58px; width: 52px; height: 52px; font-size: 11px; }
+    #btnBuster.chargingx { right: 64px; bottom: 58px; width: 52px; height: 52px; font-size: 11px; }
     #btnShield { right: 72px; width: 52px; height: 52px; font-size: 11px; }
     .smallBtn { min-width: 44px; min-height: 44px; }
   }
@@ -419,7 +432,7 @@
     #btnUp { left: 46px; } #btnDown { left: 46px; } #btnLeft { top: 46px; } #btnRight { top: 46px; }
     #actions { width: 150px; height: 126px; }
     #btnBuster { width: 74px; height: 74px; }
-    #btnCharge { right: 74px; bottom: 66px; width: 60px; height: 60px; }
+    #btnBuster.chargingx { right: 74px; bottom: 66px; width: 60px; height: 60px; }
     #btnShield { right: 82px; width: 60px; height: 60px; }
     #chips { bottom: calc(160px + env(safe-area-inset-bottom)); }
     .chip { width: 74px; min-height: 52px; font-size: 12px; }
@@ -545,6 +558,12 @@
 </div>
 
 <div id="chips"></div>
+<div id="chipSelect" style="display:none">
+  <div class="selTitle">🃏 SELECT CHIPS — tap in the order you'll use them</div>
+  <div id="selChips"></div>
+  <div id="selHint"></div>
+  <button id="selOk">✔ OK</button>
+</div>
 
 <div id="topBtns">
   <button class="smallBtn" id="muteBtn" aria-label="Mute">🔊</button>
@@ -560,9 +579,8 @@
       <button class="dbtn" id="btnDown" aria-label="Move down">▼</button>
     </div>
     <div id="actions">
-      <button class="abtn" id="btnCharge">HOLD<br>CHARGE</button>
       <button class="abtn" id="btnShield">SHIELD</button>
-      <button class="abtn" id="btnBuster">BUSTER</button>
+      <button class="abtn" id="btnBuster">BUSTER<small style="display:block;font-size:10px">tap fire · hold charge</small></button>
     </div>
   </div>
 </div>
@@ -728,10 +746,9 @@
         <label>🃏 CHIP BAG — YOUR FOLDER</label>
         <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
           Build your battle folder like the games: <b>exactly 30 chips</b>, max
-          <b>4 copies</b> of any chip, max <b>5 Mega</b> chips, max <b>1 Giga</b> chip.
+          <b>3 copies</b> of any chip, max <b>5 Mega</b> chips, max <b>1 Giga</b> chip.
           ★ is the chip's rarity. Your hand is drawn from this folder in battle.
           Tap a chip in your folder to remove it; tap a library chip to add it.
-          Each added chip takes its next letter code in turn.
         </div>
         <div id="folderStatus" style="font-weight:900;margin-bottom:8px"></div>
         <div id="folderGrid" class="bagGrid"></div>
@@ -772,11 +789,11 @@
 
       <div class="panel howto">
         <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row. Elemental swords slash a column for 80 — double if they beat your opponent's element (your colour is your element: Cyan=Aqua, Red=Fire, Green=Wood, Gold=Elec). <b>Cust Sword</b> hits harder the fuller your CUSTOM gauge is. <b>Step Sword</b> jumps you two panels forward, then slashes the column in front. Hold <b>Sword + Wide Sword + Long Sword</b> together and use one for the <b>Life Sword</b> combo: 200 damage across the 2×3 area in front!
-        Your hand is drawn from <b>your folder</b> — build it in the <b>🃏 CHIP BAG</b>: 30 chips from the full library (hundreds of working chips with their ★ rarity, letter codes, and Standard/Mega/Giga class), max 4 copies, 5 Mega, 1 Giga, like the games. Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
-        Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
-        First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
+        Your hand is drawn from <b>your folder</b> — build it in the <b>🃏 CHIP BAG</b>: 30 chips from the full library (hundreds of working chips with their ★ rarity and Standard/Mega/Giga class), max 3 copies, 5 Mega, 1 Giga, like the games. <b>BUSTER</b>: tap to fire, hold to charge a heavy shot. <b>SHIELD</b> blocks briefly.
+        Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order (D-pad stays usable). Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
+        First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 41 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 42 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -796,7 +813,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 41
+   Net Navi Battle — Build 42
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -868,7 +885,9 @@ const PATTERN_DESC = { shot:"shot", spreadV:"V spread", spreadSide:"side spread"
 const ELEM_CSS = { fire:"linear-gradient(180deg,#e05a1f,#9e2f08)", aqua:"linear-gradient(180deg,#1f9be0,#0b5a9e)",
   elec:"linear-gradient(180deg,#e0c01f,#9e7d08)", wood:"linear-gradient(180deg,#2fae4f,#146b2e)" };
 const ELEM_ICON = { fire:"🔥", aqua:"💧", elec:"⚡", wood:"🌿" };
+const DUPLICATE_CHIPS = new Set(["Bubble V","Heat V","Single Bomb","Team 2","Hole","Mole 1","Mole 2","Mole 3","Discord","Sensor 3","Shot Meteor","Hole Meteor"]);
 for (const def of CHIP_LIBRARY) {
+  if (DUPLICATE_CHIPS.has(def[0])) continue;
   const [name, pat, dmg, el, w, opts] = def;
   const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
   def.key = key;
@@ -882,9 +901,9 @@ for (const def of CHIP_LIBRARY) {
 CHIP_KEYS.length = 0; CHIP_KEYS.push(...Object.keys(CHIPS));
 
 /* ---------------- Chip rarity, classes, codes + Folder ----------------
-   Rarity stars, Standard/Mega/Giga class and letter codes follow the
+   Rarity stars and Standard/Mega/Giga class follow the
    classic chip library. Folder limits follow the games: exactly 30
-   chips, max 4 copies of any one chip, max 5 Mega chips, max 1 Giga.
+   chips, max 3 copies of any one chip, max 5 Mega chips, max 1 Giga.
    Program Advances are formed in battle, so they are not folder chips. */
 const CHIP_META = {"cannon": {"stars": 1, "cls": "standard", "codes": ["A", "B", "C", "D", "E", "*"]}, "hicannon": {"stars": 2, "cls": "standard", "codes": ["H", "I", "J", "K", "L", "*"]}, "mcannon": {"stars": 3, "cls": "standard", "codes": ["O", "P", "Q", "R", "S"]}, "airshot1": {"stars": 1, "cls": "standard", "codes": ["*"]}, "airshot2": {"stars": 2, "cls": "standard", "codes": ["*"]}, "airshot3": {"stars": 2, "cls": "standard", "codes": ["*"]}, "lavacan1": {"stars": 1, "cls": "standard", "codes": ["A", "G", "S", "T", "V"]}, "lavacan2": {"stars": 2, "cls": "standard", "codes": ["B", "D", "F", "M", "O"]}, "lavacan3": {"stars": 3, "cls": "standard", "codes": ["E", "H", "J", "R", "W"]}, "shotgun": {"stars": 1, "cls": "standard", "codes": ["B", "F", "J", "N", "T", "*"]}, "vgun": {"stars": 1, "cls": "standard", "codes": ["D", "G", "L", "P", "V", "*"]}, "sidegun": {"stars": 1, "cls": "standard", "codes": ["C", "H", "M", "S", "Y", "*"]}, "spreader": {"stars": 2, "cls": "standard", "codes": ["M", "N", "O", "P", "Q", "*"]}, "bubbler": {"stars": 1, "cls": "standard", "codes": ["A", "C", "D", "E", "P", "*"]}, "bubv": {"stars": 2, "cls": "standard", "codes": ["D", "E", "F", "S", "V", "*"]}, "bublside": {"stars": 3, "cls": "standard", "codes": ["B", "E", "F", "G", "R", "*"]}, "heatshot": {"stars": 1, "cls": "standard", "codes": ["B", "H", "I", "J", "P", "*"]}, "heatv": {"stars": 2, "cls": "standard", "codes": ["F", "I", "J", "K", "V", "*"]}, "heatside": {"stars": 3, "cls": "standard", "codes": ["C", "J", "K", "L", "T", "*"]}, "minibomb": {"stars": 1, "cls": "standard", "codes": ["B", "G", "L", "O", "S", "*"]}, "snglbomb": {"stars": 1, "cls": "standard", "codes": ["D", "F", "H", "J", "T", "*"]}, "dublbomb": {"stars": 2, "cls": "standard", "codes": ["A", "C", "H", "K", "Q", "*"]}, "trplbomb": {"stars": 3, "cls": "standard", "codes": ["E", "I", "N", "P", "W"]}, "cannball": {"stars": 3, "cls": "standard", "codes": ["A", "D", "F", "L", "P", "*"]}, "iceball": {"stars": 3, "cls": "standard", "codes": ["F", "I", "M", "Q", "S", "*"]}, "lavaball": {"stars": 3, "cls": "standard", "codes": ["B", "C", "H", "N", "W", "*"]}, "blkbomb1": {"stars": 2, "cls": "standard", "codes": ["F", "L", "N", "P", "Z"]}, "blkbomb2": {"stars": 3, "cls": "standard", "codes": ["D", "I", "K", "Q", "S"]}, "blkbomb3": {"stars": 4, "cls": "standard", "codes": ["C", "G", "L", "U", "Y"]}, "sword": {"stars": 1, "cls": "standard", "codes": ["E", "H", "L", "S", "Y"]}, "wideswrd": {"stars": 2, "cls": "standard", "codes": ["C", "E", "L", "Q", "Y"]}, "longswrd": {"stars": 3, "cls": "standard", "codes": ["E", "I", "L", "R", "Y"]}, "fireswrd": {"stars": 3, "cls": "standard", "codes": ["F", "N", "P", "R", "U"]}, "aquaswrd": {"stars": 3, "cls": "standard", "codes": ["A", "H", "N", "P", "T"]}, "elecswrd": {"stars": 3, "cls": "standard", "codes": ["E", "K", "N", "P", "V"]}, "bambswrd": {"stars": 3, "cls": "standard", "codes": ["B", "L", "N", "P", "W"]}, "custswrd": {"stars": 3, "cls": "standard", "codes": ["B", "F", "R", "V", "Z"]}, "varswrd": {"stars": 4, "cls": "standard", "codes": ["B", "C", "D", "E", "F"]}, "stepswrd": {"stars": 4, "cls": "standard", "codes": ["L", "M", "N", "O", "P"]}, "stepcros": {"stars": 4, "cls": "standard", "codes": ["P", "Q", "R", "S", "T"]}, "panic": {"stars": 3, "cls": "standard", "codes": ["A", "C", "L", "R", "Z", "*"]}, "airswrd": {"stars": 3, "cls": "standard", "codes": ["C", "E", "H", "J", "R", "*"]}, "slasher": {"stars": 3, "cls": "standard", "codes": ["B", "D", "G", "R", "S"]}, "shockwav": {"stars": 1, "cls": "standard", "codes": ["D", "H", "J", "L", "R"]}, "sonicwav": {"stars": 2, "cls": "standard", "codes": ["G", "I", "M", "S", "W"]}, "dynawave": {"stars": 3, "cls": "standard", "codes": ["E", "N", "Q", "T", "V"]}, "gutpunch": {"stars": 1, "cls": "standard", "codes": ["B", "C", "D", "E", "F"]}, "gutstrgt": {"stars": 2, "cls": "standard", "codes": ["O", "P", "Q", "R", "S"]}, "gutimpct": {"stars": 3, "cls": "standard", "codes": ["G", "H", "I", "J", "K"]}, "airstrm1": {"stars": 1, "cls": "standard", "codes": ["A", "F", "H", "O", "S"]}, "airstrm2": {"stars": 2, "cls": "standard", "codes": ["C", "G", "H", "M", "W"]}, "airstrm3": {"stars": 3, "cls": "standard", "codes": ["A", "G", "I", "N", "V"]}, "dashatk": {"stars": 1, "cls": "standard", "codes": ["C", "D", "G", "J", "Z", "*"]}, "burner": {"stars": 3, "cls": "standard", "codes": ["B", "F", "Q", "S", "W"]}, "totem1": {"stars": 1, "cls": "standard", "codes": ["G", "H", "M", "O", "V"]}, "totem2": {"stars": 2, "cls": "standard", "codes": ["A", "C", "E", "T", "Z"]}, "totem3": {"stars": 3, "cls": "standard", "codes": ["D", "I", "K", "N", "Q"]}, "ratton1": {"stars": 1, "cls": "standard", "codes": ["A", "C", "F", "H", "J"]}, "ratton2": {"stars": 2, "cls": "standard", "codes": ["A", "C", "F", "N", "O"]}, "ratton3": {"stars": 3, "cls": "standard", "codes": ["A", "C", "F", "R", "S"]}, "wave": {"stars": 3, "cls": "standard", "codes": ["E", "I", "L", "S", "T"]}, "redwave": {"stars": 3, "cls": "standard", "codes": ["B", "F", "J", "R", "U"]}, "mudwave": {"stars": 3, "cls": "standard", "codes": ["D", "G", "M", "V", "Z"]}, "hammer": {"stars": 2, "cls": "standard", "codes": ["B", "G", "L", "P", "T", "*"]}, "tornado": {"stars": 2, "cls": "standard", "codes": ["C", "L", "R", "T", "U"]}, "zapring1": {"stars": 1, "cls": "standard", "codes": ["A", "M", "P", "Q", "S", "*"]}, "zapring2": {"stars": 2, "cls": "standard", "codes": ["B", "G", "N", "R", "W"]}, "zapring3": {"stars": 3, "cls": "standard", "codes": ["C", "E", "O", "T", "Z"]}, "yoyo1": {"stars": 1, "cls": "standard", "codes": ["C", "D", "E", "F", "G", "*"]}, "yoyo2": {"stars": 2, "cls": "standard", "codes": ["H", "I", "J", "K", "L"]}, "yoyo3": {"stars": 3, "cls": "standard", "codes": ["M", "N", "O", "P", "Q"]}, "spice1": {"stars": 1, "cls": "standard", "codes": ["B", "D", "I", "S", "Z", "*"]}, "spice2": {"stars": 2, "cls": "standard", "codes": ["C", "F", "I", "K", "R"]}, "spice3": {"stars": 3, "cls": "standard", "codes": ["D", "F", "J", "O", "Q"]}, "lance": {"stars": 3, "cls": "standard", "codes": ["D", "E", "H", "R", "Z"]}, "scuttlst": {"stars": 5, "cls": "standard", "codes": ["A", "D", "E", "M", "R"]}, "momogra": {"stars": 5, "cls": "standard", "codes": ["G", "M", "O", "R", "U"]}, "rope1": {"stars": 1, "cls": "standard", "codes": ["D", "G", "J", "M", "O", "*"]}, "rope2": {"stars": 2, "cls": "standard", "codes": ["E", "G", "O", "T", "U"]}, "rope3": {"stars": 3, "cls": "standard", "codes": ["H", "I", "T", "U", "V"]}, "magnum1": {"stars": 1, "cls": "standard", "codes": ["A", "C", "H", "T", "V"]}, "magnum2": {"stars": 2, "cls": "standard", "codes": ["B", "G", "N", "O", "Z"]}, "magnum3": {"stars": 3, "cls": "standard", "codes": ["D", "F", "I", "S", "W"]}, "boomer1": {"stars": 1, "cls": "standard", "codes": ["F", "H", "J", "M", "T", "*"]}, "boomer2": {"stars": 2, "cls": "standard", "codes": ["E", "I", "K", "N", "V", "*"]}, "boomer3": {"stars": 3, "cls": "standard", "codes": ["L", "O", "P", "U", "Z"]}, "rndmmetr": {"stars": 3, "cls": "standard", "codes": ["E", "I", "S", "V", "Z"]}, "holemetr": {"stars": 3, "cls": "standard", "codes": ["C", "H", "J", "N", "Q"]}, "shotmetr": {"stars": 3, "cls": "standard", "codes": ["A", "D", "F", "S", "Y"]}, "icewave1": {"stars": 1, "cls": "standard", "codes": ["A", "K", "M", "Q", "W", "*"]}, "icewave2": {"stars": 2, "cls": "standard", "codes": ["D", "H", "L", "P", "R", "*"]}, "icewave3": {"stars": 3, "cls": "standard", "codes": ["C", "D", "J", "R", "V"]}, "plasma1": {"stars": 1, "cls": "standard", "codes": ["B", "D", "J", "R", "T"]}, "plasma2": {"stars": 2, "cls": "standard", "codes": ["A", "G", "K", "M", "Q"]}, "plasma3": {"stars": 3, "cls": "standard", "codes": ["F", "I", "N", "P", "S"]}, "arrow1": {"stars": 1, "cls": "standard", "codes": ["B", "E", "M", "Q", "T"]}, "arrow2": {"stars": 2, "cls": "standard", "codes": ["F", "R", "S", "U", "Z"]}, "arrow3": {"stars": 3, "cls": "standard", "codes": ["A", "H", "J", "N", "P"]}, "timebomb": {"stars": 3, "cls": "standard", "codes": ["J", "K", "L", "M", "N"]}, "mine": {"stars": 3, "cls": "standard", "codes": ["A", "D", "L", "R", "S", "*"]}, "sensor1": {"stars": 3, "cls": "standard", "codes": ["C", "K", "L", "O", "P"]}, "sensor2": {"stars": 3, "cls": "standard", "codes": ["A", "G", "H", "N", "S"]}, "sensor3": {"stars": 3, "cls": "standard", "codes": ["B", "E", "J", "O", "P"]}, "crsshld1": {"stars": 1, "cls": "standard", "codes": ["A", "C", "H", "L", "P", "*"]}, "crsshld2": {"stars": 2, "cls": "standard", "codes": ["B", "C", "L", "S", "T"]}, "crsshld3": {"stars": 3, "cls": "standard", "codes": ["C", "E", "L", "N", "R"]}, "geyser": {"stars": 4, "cls": "standard", "codes": ["B", "C", "L", "S", "W"]}, "poismask": {"stars": 1, "cls": "standard", "codes": ["A", "F", "N", "Q", "V", "*"]}, "poisface": {"stars": 2, "cls": "standard", "codes": ["A", "N", "Q", "V", "W", "*"]}, "shake1": {"stars": 1, "cls": "standard", "codes": ["E", "G", "R", "S", "U"]}, "shake2": {"stars": 2, "cls": "standard", "codes": ["B", "F", "I", "L", "Q"]}, "shake3": {"stars": 3, "cls": "standard", "codes": ["D", "M", "R", "T", "Z"]}, "bigwave": {"stars": 4, "cls": "standard", "codes": ["E", "J", "M", "P", "Y"]}, "volcano": {"stars": 4, "cls": "standard", "codes": ["A", "G", "J", "Y", "Z"]}, "condor": {"stars": 4, "cls": "standard", "codes": ["B", "I", "L", "S", "Z"]}, "burning": {"stars": 4, "cls": "standard", "codes": ["A", "F", "L", "R", "S"]}, "fireratn": {"stars": 3, "cls": "standard", "codes": ["B", "F", "H", "M", "Y"]}, "guard": {"stars": 1, "cls": "standard", "codes": ["*"]}, "panlout1": {"stars": 1, "cls": "standard", "codes": ["A", "B", "D", "L", "S", "*"]}, "panlout3": {"stars": 1, "cls": "standard", "codes": ["C", "E", "N", "R", "Y", "*"]}, "recov10": {"stars": 1, "cls": "standard", "codes": ["A", "C", "E", "G", "L", "*"]}, "recov30": {"stars": 1, "cls": "standard", "codes": ["B", "D", "F", "H", "M", "*"]}, "recov50": {"stars": 2, "cls": "standard", "codes": ["C", "E", "G", "I", "N", "*"]}, "recov80": {"stars": 2, "cls": "standard", "codes": ["D", "F", "H", "J", "O", "*"]}, "recov120": {"stars": 3, "cls": "standard", "codes": ["O", "Q", "S", "U", "W", "*"]}, "recov150": {"stars": 3, "cls": "standard", "codes": ["N", "P", "R", "T", "V", "*"]}, "recov200": {"stars": 4, "cls": "standard", "codes": ["M", "N", "U", "V", "W"]}, "recov300": {"stars": 4, "cls": "standard", "codes": ["O", "R", "V", "W", "Z"]}, "panlgrab": {"stars": 1, "cls": "standard", "codes": ["A", "H", "L", "S", "Y", "*"]}, "areagrab": {"stars": 2, "cls": "standard", "codes": ["E", "L", "R", "S", "Y", "*"]}, "snake": {"stars": 3, "cls": "standard", "codes": ["D", "E", "I", "R", "Y"]}, "team1": {"stars": 2, "cls": "standard", "codes": ["A", "C", "E", "T", "Z", "*"]}, "metagel1": {"stars": 1, "cls": "standard", "codes": ["B", "C", "D", "K", "Y", "*"]}, "metagel2": {"stars": 2, "cls": "standard", "codes": ["E", "F", "G", "P", "S"]}, "metagel3": {"stars": 3, "cls": "standard", "codes": ["G", "H", "S", "T", "U"]}, "grabback": {"stars": 3, "cls": "standard", "codes": ["A", "E", "I", "K", "N"]}, "grabrvng": {"stars": 4, "cls": "standard", "codes": ["C", "G", "P", "R", "Y"]}, "geddon1": {"stars": 3, "cls": "standard", "codes": ["D", "J", "M", "O", "S", "*"]}, "geddon2": {"stars": 4, "cls": "standard", "codes": ["F", "H", "N", "O", "W"]}, "geddon3": {"stars": 4, "cls": "standard", "codes": ["C", "M", "U", "W", "Y"]}, "rockcube": {"stars": 1, "cls": "standard", "codes": ["A", "C", "E", "H", "R", "*"]}, "prism": {"stars": 3, "cls": "standard", "codes": ["H", "J", "K", "Q", "W"]}, "wind": {"stars": 1, "cls": "standard", "codes": ["A", "E", "H", "O", "S", "*"]}, "fan": {"stars": 1, "cls": "standard", "codes": ["A", "G", "L", "R", "T", "*"]}, "rockarm1": {"stars": 1, "cls": "standard", "codes": ["D", "H", "J", "O", "P", "*"]}, "rockarm2": {"stars": 2, "cls": "standard", "codes": ["G", "M", "P", "S", "V", "*"]}, "rockarm3": {"stars": 3, "cls": "standard", "codes": ["C", "I", "L", "T", "Z"]}, "nobeam1": {"stars": 2, "cls": "standard", "codes": ["C", "F", "G", "K", "W"]}, "nobeam2": {"stars": 3, "cls": "standard", "codes": ["E", "I", "S", "U", "Y"]}, "nobeam3": {"stars": 4, "cls": "standard", "codes": ["H", "M", "V", "W", "Z"]}, "pawn": {"stars": 3, "cls": "standard", "codes": ["B", "E", "N", "R", "Y"]}, "knight": {"stars": 3, "cls": "standard", "codes": ["C", "H", "M", "U", "V"]}, "rook": {"stars": 3, "cls": "standard", "codes": ["D", "F", "N", "Q", "U", "*"]}, "needler1": {"stars": 1, "cls": "standard", "codes": ["I", "J", "M", "R", "S"]}, "needler2": {"stars": 2, "cls": "standard", "codes": ["F", "H", "M", "T", "V"]}, "needler3": {"stars": 3, "cls": "standard", "codes": ["D", "L", "O", "U", "Z"]}, "slogauge": {"stars": 3, "cls": "standard", "codes": ["A", "C", "R", "S", "Z", "*"]}, "fstgauge": {"stars": 3, "cls": "standard", "codes": ["B", "E", "J", "R", "Y", "*"]}, "repair": {"stars": 1, "cls": "standard", "codes": ["A", "C", "D", "F", "S", "*"]}, "invis": {"stars": 3, "cls": "standard", "codes": ["B", "E", "F", "R", "S", "*"]}, "hole": {"stars": 4, "cls": "standard", "codes": ["A", "B", "S", "T", "Z", "*"]}, "mole1": {"stars": 1, "cls": "standard", "codes": ["A", "D", "H", "J", "O", "*"]}, "mole2": {"stars": 2, "cls": "standard", "codes": ["B", "G", "I", "K", "R", "*"]}, "mole3": {"stars": 3, "cls": "standard", "codes": ["C", "E", "L", "M", "Q"]}, "shadow": {"stars": 3, "cls": "standard", "codes": ["H", "J", "N", "Q", "U", "*"]}, "mettaur": {"stars": 5, "cls": "standard", "codes": ["E", "L", "M", "O", "T"]}, "bunny": {"stars": 5, "cls": "standard", "codes": ["A", "B", "I", "R", "L"]}, "airshoes": {"stars": 3, "cls": "standard", "codes": ["H", "I", "N", "U", "Y", "*"]}, "team2": {"stars": 2, "cls": "standard", "codes": ["D", "L", "P", "S", "Z", "*"]}, "fanfare": {"stars": 3, "cls": "standard", "codes": ["C", "E", "G", "L", "Y", "*"]}, "discord": {"stars": 3, "cls": "standard", "codes": ["D", "F", "N", "T", "Z", "*"]}, "timpani": {"stars": 3, "cls": "standard", "codes": ["A", "N", "Q", "U", "W", "*"]}, "barrier": {"stars": 1, "cls": "standard", "codes": ["C", "E", "L", "R", "S", "*"]}, "barr100": {"stars": 2, "cls": "standard", "codes": ["E", "J", "M", "R", "T", "*"]}, "barr200": {"stars": 3, "cls": "standard", "codes": ["E", "F", "H", "R", "U"]}, "aura": {"stars": 3, "cls": "standard", "codes": ["F", "I", "S", "U", "Y"]}, "nrthwind": {"stars": 4, "cls": "standard", "codes": ["A", "C", "N", "S", "Z"]}, "holypanl": {"stars": 2, "cls": "standard", "codes": ["E", "J", "L", "R", "U", "*"]}, "lavastge": {"stars": 3, "cls": "standard", "codes": ["A", "E", "R", "T", "Y", "*"]}, "icestage": {"stars": 3, "cls": "standard", "codes": ["C", "G", "M", "Q", "T", "*"]}, "grassstg": {"stars": 3, "cls": "standard", "codes": ["E", "J", "R", "W", "Z", "*"]}, "sandstge": {"stars": 3, "cls": "standard", "codes": ["B", "C", "Q", "U", "W", "*"]}, "metlstge": {"stars": 3, "cls": "standard", "codes": ["D", "G", "M", "O", "S", "*"]}, "snctuary": {"stars": 4, "cls": "standard", "codes": ["A", "C", "E", "L", "S"]}, "swordy": {"stars": 5, "cls": "standard", "codes": ["D", "I", "O", "S", "W"]}, "spikey": {"stars": 5, "cls": "standard", "codes": ["A", "E", "G", "R", "U"]}, "mushy": {"stars": 5, "cls": "standard", "codes": ["C", "H", "M", "S", "Y"]}, "jelly": {"stars": 5, "cls": "standard", "codes": ["E", "J", "L", "R", "Y"]}, "killreye": {"stars": 5, "cls": "standard", "codes": ["E", "I", "K", "L", "R"]}, "antinavi": {"stars": 4, "cls": "standard", "codes": ["A", "M", "N", "V", "W"]}, "antidmg": {"stars": 3, "cls": "standard", "codes": ["C", "F", "H", "M", "S"]}, "antiswrd": {"stars": 3, "cls": "standard", "codes": ["B", "K", "R", "U", "Y"]}, "antirecv": {"stars": 3, "cls": "standard", "codes": ["B", "D", "E", "O", "S"]}, "copydmg": {"stars": 3, "cls": "standard", "codes": ["A", "F", "H", "L", "Y", "*"]}, "atk10": {"stars": 1, "cls": "standard", "codes": ["*"]}, "fire30": {"stars": 2, "cls": "standard", "codes": ["*"]}, "aqua30": {"stars": 2, "cls": "standard", "codes": ["*"]}, "elec30": {"stars": 2, "cls": "standard", "codes": ["*"]}, "wood30": {"stars": 2, "cls": "standard", "codes": ["*"]}, "navi20": {"stars": 2, "cls": "standard", "codes": ["*"]}, "lifeaura": {"stars": 4, "cls": "mega", "codes": ["D"]}, "muramasa": {"stars": 5, "cls": "mega", "codes": ["M"]}, "guardian": {"stars": 5, "cls": "mega", "codes": ["O"]}, "anubis": {"stars": 5, "cls": "mega", "codes": ["A"]}, "atk30": {"stars": 3, "cls": "mega", "codes": ["*"]}, "navi40": {"stars": 3, "cls": "mega", "codes": ["*"]}, "heroswrd": {"stars": 4, "cls": "mega", "codes": ["P"]}, "zeushamr": {"stars": 5, "cls": "mega", "codes": ["Z"]}, "godstone": {"stars": 4, "cls": "mega", "codes": ["S"]}, "oldwood": {"stars": 4, "cls": "mega", "codes": ["W"]}, "fullcust": {"stars": 3, "cls": "mega", "codes": ["*"]}, "meteors": {"stars": 4, "cls": "mega", "codes": ["R"]}, "poltrgst": {"stars": 5, "cls": "mega", "codes": ["G"]}, "jealousy": {"stars": 3, "cls": "mega", "codes": ["J"]}, "standout": {"stars": 3, "cls": "mega", "codes": ["P", "*"]}, "watrline": {"stars": 3, "cls": "mega", "codes": ["C", "*"]}, "ligtning": {"stars": 3, "cls": "mega", "codes": ["L", "*"]}, "gaiaswrd": {"stars": 3, "cls": "mega", "codes": ["G", "*"]}, "roll": {"stars": 3, "cls": "mega", "codes": ["R"]}, "rollv2": {"stars": 4, "cls": "mega", "codes": ["R"]}, "rollv3": {"stars": 5, "cls": "mega", "codes": ["R"]}, "gutsman": {"stars": 3, "cls": "mega", "codes": ["G"]}, "gutsmanv2": {"stars": 4, "cls": "mega", "codes": ["G"]}, "gutsmanv3": {"stars": 5, "cls": "mega", "codes": ["G"]}, "gutsmanv4": {"stars": 5, "cls": "mega", "codes": ["G"]}, "gutsmanv5": {"stars": 5, "cls": "mega", "codes": ["G"]}, "protoman": {"stars": 3, "cls": "mega", "codes": ["B"]}, "protomnv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "protomnv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "protomnv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "protomnv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "flashman": {"stars": 3, "cls": "mega", "codes": ["F"]}, "flashmnv2": {"stars": 4, "cls": "mega", "codes": ["F"]}, "flashmnv3": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flashmnv4": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flashmnv5": {"stars": 5, "cls": "mega", "codes": ["F"]}, "beastman": {"stars": 3, "cls": "mega", "codes": ["B"]}, "beastmnv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "beastmnv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "beastmnv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "beastmnv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "bubblman": {"stars": 3, "cls": "mega", "codes": ["B"]}, "bubblmnv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "bubblmnv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "bubblmnv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "bubblmnv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "desrtman": {"stars": 3, "cls": "mega", "codes": ["D"]}, "desrtmnv2": {"stars": 4, "cls": "mega", "codes": ["D"]}, "desrtmnv3": {"stars": 5, "cls": "mega", "codes": ["D"]}, "desrtmnv4": {"stars": 5, "cls": "mega", "codes": ["D"]}, "desrtmnv5": {"stars": 5, "cls": "mega", "codes": ["D"]}, "plantman": {"stars": 3, "cls": "mega", "codes": ["P"]}, "plantmnv2": {"stars": 4, "cls": "mega", "codes": ["P"]}, "plantmnv3": {"stars": 5, "cls": "mega", "codes": ["P"]}, "plantmnv4": {"stars": 5, "cls": "mega", "codes": ["P"]}, "flamman": {"stars": 3, "cls": "mega", "codes": ["F"]}, "flammanv2": {"stars": 4, "cls": "mega", "codes": ["F"]}, "flammanv3": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flammanv4": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flammanv5": {"stars": 5, "cls": "mega", "codes": ["F"]}, "drillman": {"stars": 3, "cls": "mega", "codes": ["D"]}, "drillmnv2": {"stars": 4, "cls": "mega", "codes": ["D"]}, "drillmnv3": {"stars": 5, "cls": "mega", "codes": ["D"]}, "drillmnv4": {"stars": 5, "cls": "mega", "codes": ["D"]}, "drillmnv5": {"stars": 5, "cls": "mega", "codes": ["D"]}, "metalman": {"stars": 3, "cls": "mega", "codes": ["M"]}, "metalmnv2": {"stars": 4, "cls": "mega", "codes": ["M"]}, "metalmnv3": {"stars": 5, "cls": "mega", "codes": ["M"]}, "metalmnv4": {"stars": 5, "cls": "mega", "codes": ["M"]}, "metalmnv5": {"stars": 5, "cls": "mega", "codes": ["M"]}, "punk": {"stars": 5, "cls": "mega", "codes": ["P"]}, "salamndr": {"stars": 4, "cls": "mega", "codes": ["S", "*"]}, "fountain": {"stars": 3, "cls": "mega", "codes": ["D", "*"]}, "bolt": {"stars": 3, "cls": "mega", "codes": ["T", "*"]}, "gaiablad": {"stars": 4, "cls": "mega", "codes": ["G", "*"]}, "kingman": {"stars": 3, "cls": "mega", "codes": ["K"]}, "kingmanv2": {"stars": 4, "cls": "mega", "codes": ["K"]}, "kingmanv3": {"stars": 5, "cls": "mega", "codes": ["K"]}, "kingmanv4": {"stars": 5, "cls": "mega", "codes": ["K"]}, "kingmanv5": {"stars": 5, "cls": "mega", "codes": ["K"]}, "mistman": {"stars": 3, "cls": "mega", "codes": ["M"]}, "mistmanv2": {"stars": 4, "cls": "mega", "codes": ["M"]}, "mistmanv3": {"stars": 5, "cls": "mega", "codes": ["M"]}, "mistmanv4": {"stars": 5, "cls": "mega", "codes": ["M"]}, "mistmanv5": {"stars": 5, "cls": "mega", "codes": ["M"]}, "bowlman": {"stars": 3, "cls": "mega", "codes": ["B"]}, "bowlmanv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "bowlmanv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "bowlmanv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "bowlmanv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "darkman": {"stars": 3, "cls": "mega", "codes": ["D"]}, "darkmanv2": {"stars": 4, "cls": "mega", "codes": ["D"]}, "darkmanv3": {"stars": 5, "cls": "mega", "codes": ["D"]}, "darkmanv4": {"stars": 5, "cls": "mega", "codes": ["D"]}, "darkmanv5": {"stars": 5, "cls": "mega", "codes": ["D"]}, "japanman": {"stars": 3, "cls": "mega", "codes": ["Y"]}, "japanmnv2": {"stars": 4, "cls": "mega", "codes": ["Y"]}, "japanmnv3": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "japanmnv4": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "japanmnv5": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "deltaray": {"stars": 5, "cls": "giga", "codes": ["Z"]}, "foldrbak": {"stars": 5, "cls": "giga", "codes": ["*"]}, "navrcycl": {"stars": 5, "cls": "giga", "codes": ["*"]}, "alpharmsigma": {"stars": 5, "cls": "giga", "codes": ["V"]}, "bass": {"stars": 5, "cls": "giga", "codes": ["X"]}, "serenade": {"stars": 5, "cls": "giga", "codes": ["S"]}, "balance": {"stars": 5, "cls": "giga", "codes": ["Y"]}, "darkaura": {"stars": 5, "cls": "giga", "codes": ["A"]}, "alpharmomega": {"stars": 5, "cls": "giga", "codes": ["V"]}, "bassgs": {"stars": 5, "cls": "giga", "codes": ["X"]}, "protomanv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "protomanv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "protomanv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "protomanv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "flashmanv2": {"stars": 4, "cls": "mega", "codes": ["F"]}, "flashmanv3": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flashmanv4": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flashmanv5": {"stars": 5, "cls": "mega", "codes": ["F"]}, "beastmanv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "beastmanv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "beastmanv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "beastmanv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "plantmanv2": {"stars": 4, "cls": "mega", "codes": ["P"]}, "plantmanv3": {"stars": 5, "cls": "mega", "codes": ["P"]}, "plantmanv4": {"stars": 5, "cls": "mega", "codes": ["P"]}, "flamemanv2": {"stars": 4, "cls": "mega", "codes": ["F"]}, "flamemanv3": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flamemanv4": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flamemanv5": {"stars": 5, "cls": "mega", "codes": ["F"]}, "drillmanv2": {"stars": 4, "cls": "mega", "codes": ["D"]}, "drillmanv3": {"stars": 5, "cls": "mega", "codes": ["D"]}, "drillmanv4": {"stars": 5, "cls": "mega", "codes": ["D"]}, "drillmanv5": {"stars": 5, "cls": "mega", "codes": ["D"]}, "metalmanv2": {"stars": 4, "cls": "mega", "codes": ["M"]}, "metalmanv3": {"stars": 5, "cls": "mega", "codes": ["M"]}, "metalmanv4": {"stars": 5, "cls": "mega", "codes": ["M"]}, "metalmanv5": {"stars": 5, "cls": "mega", "codes": ["M"]}, "japanmanv2": {"stars": 4, "cls": "mega", "codes": ["Y"]}, "japanmanv3": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "japanmanv4": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "japanmanv5": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "recovery10": {"stars": 1, "cls": "standard", "codes": ["A", "C", "E", "G", "L", "*"]}, "recovery30": {"stars": 1, "cls": "standard", "codes": ["B", "D", "F", "H", "M", "*"]}, "recovery50": {"stars": 2, "cls": "standard", "codes": ["C", "E", "G", "I", "N", "*"]}, "recovery80": {"stars": 2, "cls": "standard", "codes": ["D", "F", "H", "J", "O", "*"]}, "recovery120": {"stars": 3, "cls": "standard", "codes": ["O", "Q", "S", "U", "W", "*"]}, "recovery150": {"stars": 3, "cls": "standard", "codes": ["N", "P", "R", "T", "V", "*"]}, "recovery200": {"stars": 4, "cls": "standard", "codes": ["M", "N", "U", "V", "W"]}, "recovery300": {"stars": 4, "cls": "standard", "codes": ["O", "R", "V", "W", "Z"]}, "variablesword": {"stars": 4, "cls": "standard", "codes": ["B", "C", "D", "E", "F"]}, "stepcross": {"stars": 4, "cls": "standard", "codes": ["P", "Q", "R", "S", "T"]}, "airsword": {"stars": 3, "cls": "standard", "codes": ["C", "E", "H", "J", "R", "*"]}, "herosword": {"stars": 4, "cls": "mega", "codes": ["P"]}, "gaiablade": {"stars": 4, "cls": "mega", "codes": ["G", "*"]}, "gaiasword": {"stars": 3, "cls": "mega", "codes": ["G", "*"]}, "shockwave": {"stars": 1, "cls": "standard", "codes": ["D", "H", "J", "L", "R"]}, "sonicwave": {"stars": 2, "cls": "standard", "codes": ["G", "I", "M", "S", "W"]}, "gutstraight": {"stars": 2, "cls": "standard", "codes": ["O", "P", "Q", "R", "S"]}, "gutimpact": {"stars": 3, "cls": "standard", "codes": ["G", "H", "I", "J", "K"]}, "bubblev": {"stars": 2, "cls": "standard", "codes": ["D", "E", "F", "S", "V", "*"]}, "bubbleside": {"stars": 3, "cls": "standard", "codes": ["B", "E", "F", "G", "R", "*"]}, "singlebomb": {"stars": 1, "cls": "standard", "codes": ["D", "F", "H", "J", "T", "*"]}, "doublebomb": {"stars": 2, "cls": "standard", "codes": ["A", "C", "H", "K", "Q", "*"]}, "triplebomb": {"stars": 3, "cls": "standard", "codes": ["E", "I", "N", "P", "W"]}, "cannonball": {"stars": 3, "cls": "standard", "codes": ["A", "D", "F", "L", "P", "*"]}, "blackbomb1": {"stars": 2, "cls": "standard", "codes": ["F", "L", "N", "P", "Z"]}, "blackbomb2": {"stars": 3, "cls": "standard", "codes": ["D", "I", "K", "Q", "S"]}, "blackbomb3": {"stars": 4, "cls": "standard", "codes": ["C", "G", "L", "U", "Y"]}, "lavacannon1": {"stars": 1, "cls": "standard", "codes": ["A", "G", "S", "T", "V"]}, "lavacannon2": {"stars": 2, "cls": "standard", "codes": ["B", "D", "F", "M", "O"]}, "lavacannon3": {"stars": 3, "cls": "standard", "codes": ["E", "H", "J", "R", "W"]}, "airstorm1": {"stars": 1, "cls": "standard", "codes": ["A", "F", "H", "O", "S"]}, "airstorm2": {"stars": 2, "cls": "standard", "codes": ["C", "G", "H", "M", "W"]}, "airstorm3": {"stars": 3, "cls": "standard", "codes": ["A", "G", "I", "N", "V"]}, "dashattack": {"stars": 1, "cls": "standard", "codes": ["C", "D", "G", "J", "Z", "*"]}, "randommeteor": {"stars": 3, "cls": "standard", "codes": ["E", "I", "S", "V", "Z"]}, "holemeteor": {"stars": 3, "cls": "standard", "codes": ["C", "H", "J", "N", "Q"]}, "shotmeteor": {"stars": 3, "cls": "standard", "codes": ["A", "D", "F", "S", "Y"]}, "crossshield1": {"stars": 1, "cls": "standard", "codes": ["A", "C", "H", "L", "P", "*"]}, "crossshield2": {"stars": 2, "cls": "standard", "codes": ["B", "C", "L", "S", "T"]}, "crossshield3": {"stars": 3, "cls": "standard", "codes": ["C", "E", "L", "N", "R"]}, "poisonmask": {"stars": 1, "cls": "standard", "codes": ["A", "F", "N", "Q", "V", "*"]}, "poisonface": {"stars": 2, "cls": "standard", "codes": ["A", "N", "Q", "V", "W", "*"]}, "fireratton": {"stars": 3, "cls": "standard", "codes": ["B", "F", "H", "M", "Y"]}, "panelout1": {"stars": 1, "cls": "standard", "codes": ["A", "B", "D", "L", "S", "*"]}, "panelout3": {"stars": 1, "cls": "standard", "codes": ["C", "E", "N", "R", "Y", "*"]}, "panelgrab": {"stars": 1, "cls": "standard", "codes": ["A", "H", "L", "S", "Y", "*"]}, "grabrevenge": {"stars": 4, "cls": "standard", "codes": ["C", "G", "P", "R", "Y"]}, "fastgauge": {"stars": 3, "cls": "standard", "codes": ["B", "E", "J", "R", "Y", "*"]}, "killereye": {"stars": 5, "cls": "standard", "codes": ["E", "I", "K", "L", "R"]}, "antidamage": {"stars": 3, "cls": "standard", "codes": ["C", "F", "H", "M", "S"]}, "antisword": {"stars": 3, "cls": "standard", "codes": ["B", "K", "R", "U", "Y"]}, "antirecovery": {"stars": 3, "cls": "standard", "codes": ["B", "D", "E", "O", "S"]}, "copydamage": {"stars": 3, "cls": "standard", "codes": ["A", "F", "H", "L", "Y", "*"]}, "fullcustom": {"stars": 3, "cls": "mega", "codes": ["*"]}, "waterline": {"stars": 3, "cls": "mega", "codes": ["C", "*"]}, "lightning": {"stars": 3, "cls": "mega", "codes": ["L", "*"]}, "folderback": {"stars": 5, "cls": "giga", "codes": ["*"]}, "navirecycle": {"stars": 5, "cls": "giga", "codes": ["*"]}, "alphaarmsigma": {"stars": 5, "cls": "giga", "codes": ["V"]}, "alphaarmomega": {"stars": 5, "cls": "giga", "codes": ["V"]}, "lavastage": {"stars": 3, "cls": "standard", "codes": ["A", "E", "R", "T", "Y", "*"]}, "grassstage": {"stars": 3, "cls": "standard", "codes": ["E", "J", "R", "W", "Z", "*"]}, "sandstage": {"stars": 3, "cls": "standard", "codes": ["B", "C", "Q", "U", "W", "*"]}, "metalstage": {"stars": 3, "cls": "standard", "codes": ["D", "G", "M", "O", "S", "*"]}, "holypanel": {"stars": 2, "cls": "standard", "codes": ["E", "J", "L", "R", "U", "*"]}, "northwind": {"stars": 4, "cls": "standard", "codes": ["A", "C", "N", "S", "Z"]}, "barrier100": {"stars": 2, "cls": "standard", "codes": ["E", "J", "M", "R", "T", "*"]}, "barrier200": {"stars": 3, "cls": "standard", "codes": ["E", "F", "H", "R", "U"]}, "salamander": {"stars": 4, "cls": "mega", "codes": ["S", "*"]}};
 const META_ALIAS = { bomb:"minibomb", heal:"recovery80", aegis:"invis", firesword:"fireswrd",
@@ -898,19 +917,19 @@ for (const key of Object.keys(CHIPS)) {
 }
 function chipWeight(key) { const c = CHIPS[key]; return [0, 5, 4, 2.5, 1.2, 0.5][c.stars || 3]; }
 
-const FOLDER_SIZE = 30, FOLDER_MAX_COPIES = 4, FOLDER_MAX_MEGA = 5, FOLDER_MAX_GIGA = 1;
+const FOLDER_SIZE = 30, FOLDER_MAX_COPIES = 3, FOLDER_MAX_MEGA = 5, FOLDER_MAX_GIGA = 1;
 const DEFAULT_FOLDER = [
   "cannon","cannon","hicannon","airshot1","airshot1","shotgun","shotgun","vgun","spreader",
   "sword","sword","widesword","longsword","firesword","aquasword","minibomb","minibomb",
   "shockwave","dashattack","zapring1","yoyo1","recovery50","recovery80","barrier","invis",
   "areagrab","attack10","guard","roll","protoman"
-].map(k => ({ k, code: (CHIPS[k].codes || ["*"])[0] }));
+].map(k => ({ k }));
 const CPU_FOLDER = [
   "cannon","hicannon","mcannon","lavacannon1","heatshot","bubbler","sword","widesword",
   "elecsword","woodsword","stepsword","custsword","bomb","cannonball","sonicwave","burner",
   "totem1","ratton1","tornado","zapring2","boomer1","recovery80","recovery120","barrier100",
   "shadow","areagrab","attack30","gutsman","flashman","beastman"
-].map(k => ({ k, code: (CHIPS[k].codes || ["*"])[0] }));
+].map(k => ({ k }));
 
 function folderCounts(folder) {
   const counts = {}; let mega = 0, giga = 0;
@@ -938,8 +957,7 @@ function sanitizeFolder(list) {
     if (CHIPS[k].cls === "giga" && giga >= FOLDER_MAX_GIGA) continue;
     counts[k] = (counts[k] || 0) + 1;
     if (CHIPS[k].cls === "mega") mega++; if (CHIPS[k].cls === "giga") giga++;
-    const codes = CHIPS[k].codes || ["*"];
-    out.push({ k, code: codes.includes(e.code) ? e.code : codes[0] });
+    out.push({ k });
     if (out.length >= FOLDER_SIZE) break;
   }
   for (const e of DEFAULT_FOLDER) { if (out.length >= FOLDER_SIZE) break;
@@ -1445,7 +1463,7 @@ function makePlayer(name, colorIdx, slot, cust, look, naviName, folder) {
     c: slot === 0 ? 1 : 4, r: 1,
     hp: MAX_HP + stats.hp, folder: sanitizeFolder(folder), deck: [], hand: [], gauge: stats.startGauge,
     shieldUntil: 0, invulnUntil: 0, shieldReadyAt: 0,
-    barrier: 0, aura: 0, atkBoost: 0, elemBoost: {}, stunUntil: 0, slowUntil: 0,
+    queue: [], ready: false, barrier: 0, aura: 0, atkBoost: 0, elemBoost: {}, stunUntil: 0, slowUntil: 0,
     poisonUntil: 0, poisonDps: 0, gaugeRate: 1, gaugeRateUntil: 0, areaShift: 0,
     guardUntil: 0, guardDmg: 0, antiUntil: 0, antiDmg: 0, copyUntil: 0,
     antiRecoverUntil: 0, speedUntil: 0, mineAt: null, mineDmg: 0,
@@ -1457,9 +1475,50 @@ function makePlayer(name, colorIdx, slot, cust, look, naviName, folder) {
   return player;
 }
 function drawHand(p) {
-  if (p.deck.length < 3) p.deck = shuffledDeck(p.folder);
-  p.hand = p.deck.splice(0, 3);
+  if (p.deck.length < 4) p.deck = shuffledDeck(p.folder);
+  p.hand = p.deck.splice(0, 4);
   return p.hand;
+}
+const PA_RECIPES = [
+  { pa:"lifesword", need:["sword","widesword","longsword"] },
+  { pa:"zcannon1", need:["cannon","cannon","cannon"] },
+  { pa:"zcannon2", need:["hicannon","hicannon","hicannon"] },
+  { pa:"zcannon3", need:["mcannon","mcannon","mcannon"] },
+  { pa:"zpunch", need:["gutpunch","gutpunch","gutpunch"] },
+  { pa:"zstraight", need:["gutstraight","gutstraight","gutstraight"] },
+  { pa:"zimpact", need:["gutimpact","gutimpact","gutimpact"] },
+  { pa:"zvariable", need:["variablesword","variablesword","variablesword"] },
+  { pa:"zyoyo1", need:["yoyo1","yoyo1","yoyo1"] },
+  { pa:"zyoyo2", need:["yoyo2","yoyo2","yoyo2"] },
+  { pa:"zyoyo3", need:["yoyo3","yoyo3","yoyo3"] },
+  { pa:"zstep1", need:["stepsword","stepsword","stepsword"] },
+  { pa:"timebomb", need:["timebomb","timebomb","timebomb"] },
+  { pa:"heatburst", need:["heatshot","heatside","spreader"] },
+  { pa:"bubblespread", need:["bubbler","bubbleside","spreader"] },
+  { pa:"heatspread", need:["heatshot","heatside","lavacannon1"] },
+  { pa:"elemsword", need:["firesword","aquasword","elecsword","woodsword"] },
+  { pa:"evilcut", need:["stepcross","variablesword","slasher"] },
+  { pa:"2xhero", need:["protoman","sword","widesword"] },
+  { pa:"bigheart", need:["roll","recovery80","recovery120"] },
+  { pa:"bodyguard", need:["shadow","antidamage","antisword"] },
+  { pa:"500barrier", need:["barrier","barrier100","barrier200"] },
+  { pa:"gelrain", need:["metagel1","metagel2","metagel3"] },
+  { pa:"momquake", need:["shake1","shake2","shake3"] },
+  { pa:"hyperratton", need:["ratton1","ratton2","ratton3"] }
+];
+function matchPA(queue) {
+  for (const r of PA_RECIPES) {
+    if (queue.length < r.need.length) continue;
+    const head = queue.slice(0, r.need.length);
+    const sorted = a => a.slice().sort().join(",");
+    if (sorted(head) === sorted(r.need)) return { pa: r.pa, used: r.need.length };
+  }
+  return null;
+}
+function startSelect() {
+  state.phase = "select";
+  for (const p of state.players) { drawHand(p); p.queue = []; p.ready = false; p.gauge = 0; }
+  emit({ k: "select" });
 }
 function genMatchId() {
   return (roomCode || "practice").toLowerCase() + "-" + Date.now().toString(36) +
@@ -1490,7 +1549,7 @@ function snapshot() {
     matchId: state.matchId,
     players: state.players.map(p => ({
       name: p.name, operatorName: p.operatorName, naviName: p.naviName, color: p.color, look: p.look, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp,
-      hand: p.hand, gauge: p.gauge, dead: p.dead, barrier: p.barrier, aura: p.aura,
+      hand: p.hand, queue: p.queue, ready: p.ready, gauge: p.gauge, dead: p.dead, barrier: p.barrier, aura: p.aura,
       shield: t < p.shieldUntil || t < p.invulnUntil,
       charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
       hitAgo: t - p.hitAt, attackAgo: t - p.attackAt, moveAgo: t - p.moveAt
@@ -1503,7 +1562,27 @@ function snapshot() {
 
 /* ---------------- Host engine ---------------- */
 function applyInput(slot, action, arg) {
-  if (!state || state.phase !== "fight") return;
+  if (!state) return;
+  if (state.phase === "select") {
+    if (action !== "selectOrder") return;
+    const p = state.players[slot];
+    const idxs = Array.isArray(arg) ? [...new Set(arg.map(x => x | 0))].filter(i => i >= 0 && i < p.hand.length) : [];
+    p.queue = idxs.map(i => p.hand[i]).filter(Boolean);
+    const pa = matchPA(p.queue);
+    if (pa) {
+      const rest = p.queue.slice(pa.used);
+      p.queue = [pa.pa, ...rest];
+      p.paPending = pa.pa;
+      emit({ k: "pa", slot, c: p.c, r: p.r, chip: pa.pa });
+    }
+    p.ready = true;
+    if (state.players.every(pl => pl.ready)) {
+      state.phase = "fight"; state.startedAt = now(); state.fightStartWall = Date.now();
+      emit({ k: "go" });
+    }
+    return;
+  }
+  if (state.phase !== "fight") return;
   const p = state.players[slot], foe = state.players[1 - slot], t = now();
   if (p.dead) return;
   const dir = slot === 0 ? 1 : -1;
@@ -1553,8 +1632,14 @@ function applyInput(slot, action, arg) {
   }
   else if (action === "redraw") {
     if (p.gauge < 1) return;
-    p.gauge = 0; drawHand(p);
     emit({ k: "redraw", slot, c: p.c, r: p.r });
+    startSelect();
+  }
+  else if (action === "useChip") {
+    if (!p.queue || !p.queue.length) return;
+    const key = p.queue.shift();
+    p.hand = [key, null, null, null];
+    applyInput(slot, "chip", 0);
   }
   else if (action === "chip") {
     const idx = arg | 0, key = p.hand[idx];
@@ -1573,7 +1658,11 @@ function applyInput(slot, action, arg) {
     }
     p.hand[idx] = null; p.attackAt = t;
     emit({ k: "chip", slot, c: p.c, r: p.r, chip: key });
-    if (key === "cannon") {
+    if (key === "lifesword") {
+      emit({ k: "lifesword", slot, c: p.c, r: p.r });
+      const dc = (foe.c - p.c) * dir;
+      if (dc >= 1 && dc <= 2) damage(1 - slot, 200 + p.stats.sword, foe.c, foe.r);
+    } else if (key === "cannon") {
       state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 11, dmg: 50, kind: "cannon" });
     } else if (key === "sword") {
       // Sword slashes only the square directly in front of the user.
@@ -1662,10 +1751,7 @@ function tickEngine(dt) {
   if (!state) return;
   const t = now();
   if (state.phase === "countdown") {
-    if (t - state.phaseAt >= 2400) {
-      state.phase = "fight"; state.startedAt = t; state.fightStartWall = Date.now(); emit({ k: "go" });
-      return;
-    }
+    if (t - state.phaseAt >= 2400) { startSelect(); return; }
     state.count = clamp(3 - Math.floor((t - state.phaseAt) / 800), 1, 3);
     if (state.count !== lastCountShown) {
       lastCountShown = state.count;
@@ -1722,19 +1808,24 @@ function tickEngine(dt) {
 /* Practice CPU: drives slot 1 through the same input path as a guest. */
 let cpuNextThink = 0;
 function tickCpu() {
-  if (mode !== "practice" || !state || state.phase !== "fight") return;
+  if (mode !== "practice" || !state) return;
+  if (state.phase === "select") {
+    const me = state.players[1];
+    if (!me.ready) applyInput(1, "selectOrder", me.hand.map((_, i) => i));
+    return;
+  }
+  if (state.phase !== "fight") return;
   const t = now(); if (t < cpuNextThink) return;
   cpuNextThink = t + 260 + Math.random() * 320;
   const me = state.players[1], foe = state.players[0];
   const roll = Math.random();
-  if (me.gauge >= 1 && me.hand.every(h => !h)) return applyInput(1, "redraw");
+  if (me.gauge >= 1 && (!me.queue || !me.queue.length)) return applyInput(1, "redraw");
   if (roll < 0.42) { // move: align row sometimes, else dodge
     if (me.r !== foe.r && Math.random() < 0.65) applyInput(1, "move", foe.r > me.r ? "down" : "up");
     else applyInput(1, "move", ["up","down","left","right"][Math.floor(Math.random() * 4)]);
   } else if (roll < 0.68) applyInput(1, "buster");
   else if (roll < 0.78) {
-    const idx = me.hand.findIndex(h => h);
-    if (idx >= 0) applyInput(1, "chip", idx); else applyInput(1, "buster");
+    if (me.queue && me.queue.length) applyInput(1, "useChip"); else applyInput(1, "buster");
   } else if (roll < 0.86) applyInput(1, "shield");
   else if (roll < 0.93) { applyInput(1, "chargeStart"); setTimeout(() => applyInput(1, "chargeRelease"), CHARGE_TIME + 60); }
   else applyInput(1, "move", ["up","down"][Math.floor(Math.random() * 2)]);
@@ -3700,7 +3791,7 @@ function buildNavis() {
 function view(p) {
   const t = now();
   if (p.shieldUntil !== undefined) return {
-    name: p.name, operatorName: p.operatorName, naviName: p.naviName, color: p.color, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp, hand: p.hand, gauge: p.gauge, dead: p.dead, barrier: p.barrier, aura: p.aura,
+    name: p.name, operatorName: p.operatorName, naviName: p.naviName, color: p.color, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp, hand: p.hand, queue: p.queue, ready: p.ready, gauge: p.gauge, dead: p.dead, barrier: p.barrier, aura: p.aura,
     shield: t < p.shieldUntil || t < p.invulnUntil,
     charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
     hitAgo: t - p.hitAt, attackAgo: t - p.attackAt, moveAgo: t - p.moveAt
@@ -3857,6 +3948,11 @@ function processEvent(ev) {
                     break;
     case "shield":  sfx.block(); break;
     case "fx":      floatText(ev.c, ev.r, ev.text || "", "#ffe95e"); break;
+    case "pa":      sfx.charged(); shake = Math.max(shake, .18);
+      floatText(ev.c, ev.r, "✨ PROGRAM ADVANCE!", "#ffe95e");
+      burst(w.x, 1.5, w.z, 0xffe95e, 34, 3.4, .8, 3.4);
+      burst(w.x, 1.5, w.z, 0x8fe3ff, 22, 2.6, .7, 2.6); break;
+    case "select":  selectedOrder = []; selectConfirmed = false; break;
     case "block":   sfx.block(); floatText(ev.c, ev.r, "BLOCK", "#8fe3ff"); burst(w.x, 1.2, w.z, 0x8fe3ff, 10, 2.4, .4, 2); break;
     case "heal":    sfx.heal(); floatText(ev.c, ev.r, "+" + ev.dmg, "#5eff9e"); burst(w.x, 1, w.z, 0x5eff9e, 18, 1.6, .8, 3.2); break;
     case "hit":
@@ -3955,27 +4051,56 @@ function requestRematch() {
     showBanner("REMATCH?", "Waiting for the host…", [{ label: "Back to lobby", alt: true, fn: leaveToLobby }], "wait-rematch");
   } else if (state && state.phase === "over") resetForRematch();
 }
-function renderChips(hand) {
-  const sig = hand.map(h => h || "-").join(",");
-  if (sig === chipSignature) return;
-  chipSignature = sig;
-  const box = $("chips"); box.innerHTML = "";
-  hand.forEach((key, i) => {
+let selectedOrder = [], selectConfirmed = false, selSignature = "";
+function renderChips(me) {
+  const queue = (me && me.queue) || [];
+  const sig = queue.join(",") + "|" + (state ? state.phase : "");
+  if (sig !== chipSignature) {
+    chipSignature = sig;
+    const box = $("chips"); box.innerHTML = "";
     const btn = document.createElement("button");
-    if (!key) {
-      btn.className = "chip empty"; btn.innerHTML = "<span class='icon'>·</span>Used";
-      btn.disabled = true;
-    } else {
-      const ch = CHIPS[key];
+    if (queue.length) {
+      const ch = CHIPS[queue[0]];
       btn.className = "chip"; btn.style.background = ch.css;
-      btn.innerHTML = "<span class='icon'>" + ch.icon + "</span>" + ch.name + "<small>" + ch.desc + "</small>";
-      btn.addEventListener("pointerdown", e => {
-        e.preventDefault(); ensureAudio(); buzz(18);
-        btn.classList.add("pressed"); sendInput("chip", i);
-      });
+      btn.innerHTML = "<span class='icon'>" + ch.icon + "</span>▶ USE: " + ch.name +
+        "<small>" + ch.desc + (queue.length > 1 ? " · next: " + queue.slice(1).map(k => CHIPS[k].name).join(" → ") : "") + "</small>";
+      btn.addEventListener("pointerdown", e => { e.preventDefault(); ensureAudio(); buzz(18); sendInput("useChip"); });
+    } else {
+      btn.className = "chip empty";
+      btn.innerHTML = "<span class='icon'>·</span>No chips queued<small>Fill CUSTOM, then tap CUSTOM</small>";
+      btn.disabled = true;
     }
     box.appendChild(btn);
+  }
+  renderSelect(me);
+}
+function renderSelect(me) {
+  const overlay = $("chipSelect");
+  const show = state && state.phase === "select" && me && !selectConfirmed && !me.ready;
+  overlay.style.display = show ? "block" : "none";
+  if (!show) { selSignature = ""; return; }
+  const sig = me.hand.join(",") + "|" + selectedOrder.join(",");
+  if (sig === selSignature) return;
+  selSignature = sig;
+  const box = $("selChips"); box.innerHTML = "";
+  me.hand.forEach((key, i) => {
+    const ch = CHIPS[key], b = document.createElement("button");
+    const ord = selectedOrder.indexOf(i);
+    b.className = "bagChip selChip" + (ord >= 0 ? " picked" : ""); b.style.background = ch.css;
+    b.innerHTML = (ord >= 0 ? "<span class='ord'>" + (ord + 1) + "</span>" : "") +
+      ch.icon + " " + ch.name + "<small>" + ch.desc + "</small>";
+    b.addEventListener("click", () => {
+      ensureAudio(); sfx.click();
+      const at = selectedOrder.indexOf(i);
+      if (at >= 0) selectedOrder.splice(at, 1); else selectedOrder.push(i);
+      selSignature = ""; renderSelect(me);
+    });
+    box.appendChild(b);
   });
+  const queue = selectedOrder.map(i => me.hand[i]);
+  const pa = matchPA(queue);
+  $("selHint").textContent = pa ? "✨ PROGRAM ADVANCE: " + CHIPS[pa.pa].name + "!" :
+    selectedOrder.length ? "Order: " + queue.map(k => CHIPS[k].name).join(" → ") : "Tap chips to queue them, then OK";
 }
 function updateHUD() {
   if (!state) return;
@@ -3992,10 +4117,12 @@ function updateHUD() {
   const rb = $("redrawBtn");
   rb.disabled = me.gauge < 1 || state.phase !== "fight";
   rb.className = me.gauge >= 1 ? "ready" : "";
-  renderChips(me.hand);
+  renderChips(me);
 
   if (state.phase === "countdown") {
     showBanner(String(state.count), "Get ready…", [], "count" + state.count);
+  } else if (state.phase === "select") {
+    if (bannerKey.startsWith("count") || bannerKey === "connected") hideBanner();
   } else if (state.phase === "fight") {
     if (bannerKey.startsWith("count") || bannerKey === "wait-rematch" || bannerKey === "connected") hideBanner();
   } else if (state.phase === "over" && bannerKey !== "wait-rematch") {
@@ -4333,12 +4460,26 @@ bindHold($("btnUp"),    () => sendInput("move", "up"),    null, 185, ".dbtn");
 bindHold($("btnDown"),  () => sendInput("move", "down"),  null, 185, ".dbtn");
 bindHold($("btnLeft"),  () => sendInput("move", "left"),  null, 185, ".dbtn");
 bindHold($("btnRight"), () => sendInput("move", "right"), null, 185, ".dbtn");
-bindHold($("btnBuster"),() => sendInput("buster"),        null, 360);
-bindHold($("btnShield"),() => sendInput("shield"));
-bindHold($("btnCharge"),
-  () => { $("btnCharge").classList.add("charging"); sendInput("chargeStart"); },
-  () => { $("btnCharge").classList.remove("charging"); sendInput("chargeRelease"); });
+let busterTimer = null, busterCharging = false;
+bindHold($("btnBuster"),
+  () => { busterCharging = false;
+    busterTimer = setTimeout(() => { busterCharging = true;
+      $("btnBuster").classList.add("charging"); sendInput("chargeStart"); }, 220); },
+  () => { clearTimeout(busterTimer); $("btnBuster").classList.remove("charging");
+    if (busterCharging) sendInput("chargeRelease"); else sendInput("buster");
+    busterCharging = false; });
+document.addEventListener("keyup", e => {
+  if (e.code === "KeyJ" || e.code === "KeyZ") { clearTimeout(busterTimer);
+    if (busterCharging) sendInput("chargeRelease"); else sendInput("buster"); busterCharging = false; }
+  if (e.code === "Space") { e.preventDefault(); sendInput("useChip"); }
+});
+$("redrawBtn").textContent = "🃏 CUSTOM";
 $("redrawBtn").addEventListener("pointerdown", e => { e.preventDefault(); buzz(18); sendInput("redraw"); });
+$("selOk").addEventListener("click", () => {
+  ensureAudio(); sfx.click(); buzz(24);
+  selectConfirmed = true; $("chipSelect").style.display = "none";
+  sendInput("selectOrder", selectedOrder.slice());
+});
 $("muteBtn").addEventListener("click", () => {
   muted = !muted; $("muteBtn").textContent = muted ? "🔇" : "🔊";
   profile.muted = muted; saveCloud();
@@ -4353,19 +4494,13 @@ window.addEventListener("keydown", e => {
       document.activeElement.tagName === "INPUT") return;
   if (KEY_MOVE[e.code]) { e.preventDefault(); sendInput("move", KEY_MOVE[e.code]); }
   else if (e.repeat) return;
-  else if (e.code === "KeyJ" || e.code === "KeyZ") sendInput("buster");
+  else if (e.code === "KeyJ" || e.code === "KeyZ") { if (!e.repeat) { busterCharging = false;
+    busterTimer = setTimeout(() => { busterCharging = true; sendInput("chargeStart"); }, 220); } }
   else if (e.code === "KeyK" || e.code === "KeyX") sendInput("shield");
-  else if (e.code === "KeyL" || e.code === "KeyC") { $("btnCharge").classList.add("charging"); sendInput("chargeStart"); }
-  else if (e.code === "Digit1") sendInput("chip", 0);
-  else if (e.code === "Digit2") sendInput("chip", 1);
-  else if (e.code === "Digit3") sendInput("chip", 2);
+
+  else if (e.code === "Digit1") sendInput("useChip");
   else if (e.code === "KeyR") sendInput("redraw");
   else if (e.code === "KeyM") $("muteBtn").click();
-});
-window.addEventListener("keyup", e => {
-  if (e.code === "KeyL" || e.code === "KeyC") {
-    $("btnCharge").classList.remove("charging"); sendInput("chargeRelease");
-  }
 });
 document.addEventListener("touchmove", e => {
   if ($("lobby").style.display === "none") e.preventDefault();
@@ -4824,7 +4959,7 @@ function renderBag() {
   myFolder.forEach((e, i) => {
     const ch = CHIPS[e.k];
     fg.appendChild(bagChipBtn(e.k,
-      e.code + " · " + "★".repeat(ch.stars) + " · " + ch.cls.toUpperCase() + " · tap to remove", false,
+      "★".repeat(ch.stars) + " · " + ch.cls.toUpperCase() + " · tap to remove", false,
       () => { ensureAudio(); sfx.click(); myFolder.splice(i, 1); saveFolder(); renderBag(); }));
   });
   const q = ($("bagSearch").value || "").toLowerCase();
@@ -4839,10 +4974,9 @@ function renderBag() {
     const full = myFolder.length >= FOLDER_SIZE || (counts[k] || 0) >= FOLDER_MAX_COPIES
       || (ch.cls === "mega" && mega >= FOLDER_MAX_MEGA) || (ch.cls === "giga" && giga >= FOLDER_MAX_GIGA);
     lg.appendChild(bagChipBtn(k,
-      ch.desc + " · " + ch.cls.toUpperCase() + " · codes " + ch.codes.join("/") + ((counts[k]) ? " · in folder ×" + counts[k] : ""),
+      ch.desc + " · " + ch.cls.toUpperCase() + ((counts[k]) ? " · in folder ×" + counts[k] : ""),
       full, () => { ensureAudio(); sfx.click();
-        const codes = ch.codes || ["*"];
-        myFolder.push({ k, code: codes[(counts[k] || 0) % codes.length] });
+        myFolder.push({ k });
         saveFolder(); renderBag(); }));
   }
   if (!keys.length) lg.innerHTML = "<div style='color:#bfe3ff'>No chips match.</div>";
@@ -5099,7 +5233,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 41;
+const CURRENT_BUILD = 42;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
