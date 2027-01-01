@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 54
+# Net Navi Battle — Build 55
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -428,7 +428,7 @@ recompute without reload and lobby scroll position is preserved.
 Verified headless at 412x915, 915x412, 360x740, 740x360, 320x568,
 568x320 plus rotate-mid-lobby and rotate-mid-battle.
 
-## Build 54 — seven more models, skin base for Mix & Match
+## Build 55 — seven more models, skin base for Mix & Match
 
 New full-set presets + mix-and-match sources (13 → 20): ZX Model H,
 Atlas Model F, Fighting Fefnir, Aeolus Model H, Sealed X, Force

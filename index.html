@@ -301,7 +301,7 @@
   #petXpFill { width: 0%; background: linear-gradient(90deg,#2ec5ff,#c05eff); transition: width .3s ease;
     box-shadow: 0 0 9px rgba(120,190,255,.85); }
   .petMenu { padding: calc(6px*var(--ps)) calc(8px*var(--ps)) calc(2px*var(--ps)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(5px*var(--ps)); }
-  .petMenu .create, .petMenu .practice { grid-column: span 2; }
+  .petMenu .create { grid-column: span 2; }
   .lobbyBtn.bag { background: linear-gradient(160deg, rgba(140,77,224,.94), rgba(61,20,112,.95)); }
   .petMenu .lobbyBtn { margin-top: 0; min-height: calc(48px*var(--ps)); padding: calc(9px*var(--ps)) calc(11px*var(--ps)); font-size: calc(14px*var(--ps));
     letter-spacing: .05em; border: 1.5px solid rgba(174,233,255,.9);
@@ -950,7 +950,8 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
             </div>
             <div class="petMenu">
               <button class="bigBtn lobbyBtn create" id="createBtn">▶ CREATE ROOM</button>
-              <button class="bigBtn lobbyBtn practice" id="practiceBtn">🤖 PRACTICE VS CPU</button>
+              <button class="bigBtn lobbyBtn practice" id="practiceBtn">🤖 PRACTICE</button>
+              <button class="bigBtn lobbyBtn virus" id="virusBtn">🦠 VIRUS BUSTING</button>
               <button class="bigBtn lobbyBtn loadout" id="loadoutBtn">⚙ CUSTOMIZER</button>
               <button class="bigBtn lobbyBtn bag" id="bagBtn">🃏 CHIP BAG</button>
             </div>
@@ -1047,6 +1048,21 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
       </div>
 
 
+      <div class="panel" id="virusPanel">
+        <label>🦠 VIRUS BUSTING</label>
+        <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
+          Delete viruses to earn <b>🪙 AP gold coins</b> and <b>1–2★ chip drops</b>
+          matching the enemy. Enemies from the games: Mettaur, Canodumb, Swordy,
+          Jelly, Ratton, Fishy, Bunny, HardHead.
+        </div>
+        <div id="virusBalance" style="font-weight:900;margin-bottom:8px"></div>
+        <div class="custBtns" style="flex-wrap:wrap">
+          <button id="virusEasy">🟢 Easy · 1–2 enemies</button>
+          <button id="virusDifficult">🟡 Difficult · 2–3 enemies</button>
+          <button id="virusChallenging">🔴 Challenging · 3–4 enemies</button>
+        </div>
+      </div>
+
       <div class="panel" id="bagPanel">
         <label>🃏 CHIP BAG — YOUR FOLDER</label>
         <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
@@ -1099,7 +1115,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 54 · Net Navi Battle</footer>
+      <footer>Build 55 · Net Navi Battle</footer>
     </div>
   </div>
 </div>
@@ -2070,6 +2086,7 @@ function applyInput(slot, action, arg) {
   }
 }
 function damage(slot, dmg, c, r, fromSlot) {
+  if (state.virus && slot === 1) { damageEnemy(c, r, dmg, fromSlot); return; }
   const p = state.players[slot], t = now();
   if (p.dead || state.phase !== "fight" || dmg <= 0) return;
   if (t < p.shieldUntil || t < p.invulnUntil) { emit({ k: "block", slot, c, r }); return; }
@@ -2104,7 +2121,7 @@ function tickEngine(dt) {
   if (state.phase === "countdown") {
     if (t - state.phaseAt >= 2400) {
       state.phase = "fight"; state.startedAt = t; state.fightStartWall = Date.now();
-      beginChipSelect(0); beginChipSelect(1);
+      beginChipSelect(0); if (!state.virus) beginChipSelect(1);
       emit({ k: "go" });
       return;
     }
@@ -2161,11 +2178,158 @@ function tickEngine(dt) {
   });
 }
 
+
+/* ---------------- Virus Busting mode ----------------
+   Solo mode: 1-4 virus enemies on the enemy panels. Win AP gold coins
+   (AP stamped on the coin) and 1-2 star chips matching the enemy type. */
+const VIRUS_TYPES = {
+  mettaur:  { name: "Mettaur",  icon: "⛏", hp: 40,  dmg: 10, el: null,   color: 0xffd54f, ap: 25, drops: ["shockwave", "sonicwave"], atk: "wave" },
+  canodumb: { name: "Canodumb", icon: "🎯", hp: 60,  dmg: 20, el: null,   color: 0x90a4ae, ap: 30, drops: ["cannon", "hicannon"],     atk: "shot" },
+  swordy:   { name: "Swordy",   icon: "🗡", hp: 90,  dmg: 30, el: "fire", color: 0xff5252, ap: 40, drops: ["sword", "widesword"],     atk: "slash" },
+  jelly:    { name: "Jelly",    icon: "💧", hp: 80,  dmg: 25, el: "aqua", color: 0x29b6f6, ap: 35, drops: ["bubbler", "icewave1"],        atk: "lob" },
+  ratton:   { name: "Ratton",   icon: "🐭", hp: 70,  dmg: 25, el: null,   color: 0xbcaaa4, ap: 35, drops: ["ratton1", "minibomb"],    atk: "dash" },
+  fishy:    { name: "Fishy",    icon: "🐟", hp: 80,  dmg: 30, el: "fire", color: 0xff7043, ap: 40, drops: ["heatshot", "lavacannon2"],      atk: "dash" },
+  bunny:    { name: "Bunny",    icon: "🐰", hp: 70,  dmg: 25, el: "elec", color: 0xffd740, ap: 40, drops: ["zapring1", "zapring2"],   atk: "zap" },
+  hardhead: { name: "HardHead", icon: "🛡", hp: 160, dmg: 35, el: "wood", color: 0x66bb6a, ap: 55, drops: ["guard", "rockcube"],      atk: "wave" },
+};
+const VIRUS_DIFFS = {
+  easy:        { label: "Easy",        min: 1, max: 2, hpMul: 1,   dmgMul: 1,   apMul: 1,   pool: ["mettaur", "canodumb", "jelly"] },
+  difficult:   { label: "Difficult",   min: 2, max: 3, hpMul: 1.6, dmgMul: 1.6, apMul: 1.8, pool: ["mettaur", "canodumb", "jelly", "swordy", "ratton", "bunny"] },
+  challenging: { label: "Challenging", min: 3, max: 4, hpMul: 2.4, dmgMul: 2.4, apMul: 3,   pool: ["mettaur", "canodumb", "jelly", "swordy", "ratton", "fishy", "bunny", "hardhead"] },
+};
+function virusTarget() {
+  if (!state || !state.enemies) return null;
+  const alive = state.enemies.filter(e => e.hp > 0);
+  if (!alive.length) return null;
+  return alive.sort((a, b) => a.c - b.c || Math.abs(a.r - state.players[0].r) - Math.abs(b.r - state.players[0].r))[0];
+}
+function syncVirusDummy() {
+  const t = virusTarget(), d = state.players[1];
+  if (!t) { d.dead = true; return; }
+  d.c = t.c; d.r = t.r; d.hp = t.hp; d.maxHp = t.maxHp; d.dead = false;
+  d.name = t.icon + " " + t.name; d.naviName = t.name; d.operatorName = "Virus";
+  d.color = t.colorIdx;
+}
+function damageEnemy(c, r, dmg, fromSlot) {
+  if (state.phase !== "fight" || dmg <= 0) return;
+  let e = state.enemies.find(en => en.hp > 0 && en.c === c && en.r === r) || virusTarget();
+  if (!e) return;
+  const t = now();
+  if (t < e.invulnUntil) return;
+  e.hp = Math.max(0, e.hp - dmg); e.hitAt = t; e.invulnUntil = t + 250;
+  emit({ k: "hit", slot: 1, c: e.c, r: e.r, dmg });
+  if (e.hp <= 0) {
+    emit({ k: "explode", slot: 1, c: e.c, r: e.r });
+    emit({ k: "fx", slot: 1, c: e.c, r: e.r, text: e.icon + " DELETED!" });
+    if (!state.enemies.some(en => en.hp > 0)) {
+      state.phase = "over"; state.winner = 0;
+      const diff = VIRUS_DIFFS[state.virus.difficulty];
+      const ap = Math.round(state.enemies.reduce((sum, en) => sum + VIRUS_TYPES[en.type].ap, 0) * diff.apMul);
+      const drops = state.enemies.map(en => {
+        const pool = VIRUS_TYPES[en.type].drops.filter(k => CHIPS[k]);
+        return pool[Math.floor(Math.random() * pool.length)];
+      }).filter(Boolean);
+      state.virus.reward = { ap, drops };
+      emit({ k: "virusWin", slot: 0, c: state.players[0].c, r: state.players[0].r, ap, drops });
+      emit({ k: "ko", slot: 1, c: e.c, r: e.r });
+    }
+  }
+  syncVirusDummy();
+}
+function tickEnemies() {
+  if (!state || !state.virus || state.phase !== "fight") return;
+  const t = now(), me = state.players[0];
+  syncVirusDummy();
+  for (const e of state.enemies) {
+    if (e.hp <= 0 || t < e.nextAct) continue;
+    const def = VIRUS_TYPES[e.type];
+    e.nextAct = t + 900 + Math.random() * 900;
+    const roll = Math.random();
+    if (roll < 0.45) { // move on enemy panels, drift toward player row
+      if (e.r !== me.r && Math.random() < 0.6) e.r += Math.sign(me.r - e.r);
+      else e.c = clamp(e.c + (Math.random() < 0.5 ? -1 : 1), 3, 5);
+      e.r = clamp(e.r, 0, ROWS - 1); e.moveAt = t;
+      const clash = state.enemies.some(o => o !== e && o.hp > 0 && o.c === e.c && o.r === e.r);
+      if (clash) e.c = clamp(e.c + 1, 3, 5);
+    } else { // attack
+      e.attackAt = t;
+      const dmg = Math.round(def.dmg * VIRUS_DIFFS[state.virus.difficulty].dmgMul);
+      emit({ k: "shoot", slot: 1, c: e.c, r: e.r });
+      if (def.atk === "shot" || def.atk === "zap") {
+        if (e.r === me.r) setTimeout(() => { if (state && state.phase === "fight") damage(0, dmg, me.c, me.r, 1); }, 350);
+        else e.r += Math.sign(me.r - e.r);
+      } else if (def.atk === "lob") {
+        state.bombs.push({ id: state.nextId++, owner: 1, c: me.c, r: me.r, explodeAt: t + 900, dmg, el: def.el, radius: 0 });
+      } else if (def.atk === "dash" || def.atk === "slash") {
+        const homeC = e.c; e.c = 3; e.moveAt = t;
+        emit({ k: "sword", slot: 1, c: 2, r: e.r, wide: def.atk === "slash" });
+        setTimeout(() => {
+          if (!state || state.phase !== "fight") return;
+          if (me.c === 2 && (def.atk === "slash" || me.r === e.r)) damage(0, dmg, me.c, me.r, 1);
+          e.c = homeC;
+        }, 380);
+      } else if (def.atk === "wave") {
+        emit({ k: "explode", slot: 1, c: e.c - 1, r: e.r });
+        setTimeout(() => { if (state && state.phase === "fight" && me.r === e.r) damage(0, dmg, me.c, me.r, 1); }, 450);
+      }
+    }
+  }
+  syncVirusDummy();
+}
+function startVirus(difficulty) {
+  ensureAudio(); sfx.click();
+  teardownPeer();
+  mode = "practice"; myIndex = 0;
+  const me = myProfile();
+  const diff = VIRUS_DIFFS[difficulty] || VIRUS_DIFFS.easy;
+  const count = diff.min + Math.floor(Math.random() * (diff.max - diff.min + 1));
+  const spots = [[4,1],[3,0],[5,2],[3,2],[5,0],[4,0],[4,2],[3,1],[5,1]].sort(() => Math.random() - 0.5);
+  const enemies = [];
+  for (let i = 0; i < count; i++) {
+    const type = diff.pool[Math.floor(Math.random() * diff.pool.length)];
+    const def = VIRUS_TYPES[type];
+    const hp = Math.round(def.hp * diff.hpMul);
+    enemies.push({ id: i, type, name: def.name, icon: def.icon, hp, maxHp: hp,
+      c: spots[i][0], r: spots[i][1], colorIdx: Math.max(0, COLORS.findIndex(c => c.element === def.el)),
+      nextAct: now() + 1600 + i * 500, hitAt: 0, attackAt: 0, moveAt: 0, invulnUntil: 0 });
+  }
+  const dummy = makePlayer("Virus", 1, 1, [], {}, "Virus", CPU_FOLDER);
+  state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look, me.naviName, me.folder), dummy);
+  state.virus = { difficulty, reward: null };
+  state.enemies = enemies;
+  syncVirusDummy();
+  lastCountShown = -1;
+  enterBattle();
+  setStatus("🦠 Virus Busting — " + diff.label + ": delete " + count + " viruses for AP coins + chip drops!");
+}
+/* AP coins + chip collection (local) */
+function getAP() { return parseInt(localStorage.getItem("netNaviAP") || "0", 10) || 0; }
+function getCollection() { try { return JSON.parse(localStorage.getItem("netNaviCollection") || "{}"); } catch (e) { return {}; } }
+let virusRewardClaimedFor = null;
+function claimVirusReward(ev) {
+  if (!state || virusRewardClaimedFor === state.matchId) return;
+  virusRewardClaimedFor = state.matchId;
+  localStorage.setItem("netNaviAP", String(getAP() + (ev.ap || 0)));
+  const col = getCollection();
+  for (const k of ev.drops || []) col[k] = (col[k] || 0) + 1;
+  localStorage.setItem("netNaviCollection", JSON.stringify(col));
+  const names = (ev.drops || []).map(k => (CHIPS[k] ? CHIPS[k].name : k)).join(", ");
+  showBanner("🦠 VIRUSES DELETED!", "🪙 +" + ev.ap + " AP" + (names ? " · Chip drop: " + names : "") + " · Balance: " + getAP() + " AP", "viruswin");
+  renderVirusPanel();
+}
+function renderVirusPanel() {
+  const el = $("virusBalance"); if (!el) return;
+  const col = getCollection();
+  const total = Object.values(col).reduce((a, b) => a + b, 0);
+  el.textContent = "🪙 " + getAP() + " AP · Chips collected: " + total;
+}
+
 /* Practice CPU: drives slot 1 through the same input path as a guest. */
 let cpuNextThink = 0;
 function tickCpu() {
   if (mode !== "practice" || !state) return;
   if (state.phase !== "fight") return;
+  if (state.virus) { tickEnemies(); return; }
   if (state.players[1].selecting) {
     const me = state.players[1];
     applyInput(1, "selectOrder", me.hand.map((_, i) => i));
@@ -3302,7 +3466,7 @@ function attachArmourParts(navi, look) {
     (parent ? pivots[parent] : rig).add(p);
     pivots[name] = p;
   }
-  /* Build 54: Mix & Match wears the Mega Man skin model underneath
+  /* Build 55: Mix & Match wears the Mega Man skin model underneath
      (Anthony's supplied base); full sets keep the dark suit body
      exactly as before. Skin forearms + lower legs + feet are
      chopped off so armour guards/boots sit correctly with no base
@@ -4467,12 +4631,83 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
            disp: new THREE.Vector3(start.x, 0, start.z), color: col, rookie: rookieId, body: look.body, starter: starter ? (rookieId || look.palette) : 0 };
 }
 
+
+/* Virus enemy bots: chunky original virus models with HP bars */
+let enemyBots = [];
+function buildEnemyBots() {
+  for (const b of enemyBots) scene.remove(b.group);
+  enemyBots = [];
+  if (!state || !state.virus || !state.enemies) return;
+  for (const e of state.enemies) {
+    const def = VIRUS_TYPES[e.type];
+    const g = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.45, metalness: 0.25 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x263238, roughness: 0.6, metalness: 0.3 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 16), mat);
+    body.position.y = 0.55; body.scale.y = 0.9; g.add(body);
+    const eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.35 }));
+    eyeW.position.set(-0.27, 0.62, 0); g.add(eyeW);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8),
+      new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xff1744, emissiveIntensity: 0.8 }));
+    pupil.position.set(-0.38, 0.62, 0); g.add(pupil);
+    for (let i = 0; i < 5; i++) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 8), dark);
+      const a = (i / 5) * Math.PI * 2;
+      spike.position.set(Math.cos(a) * 0.26, 0.86, Math.sin(a) * 0.26);
+      spike.rotation.z = -Math.cos(a) * 0.5; spike.rotation.x = Math.sin(a) * 0.5;
+      g.add(spike);
+    }
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.34), dark);
+    jaw.position.set(-0.28, 0.34, 0); g.add(jaw);
+    for (let i = 0; i < 4; i++) {
+      const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.1, 6),
+        new THREE.MeshStandardMaterial({ color: 0xffffff }));
+      tooth.position.set(-0.38, 0.42, -0.12 + i * 0.08); tooth.rotation.x = Math.PI; g.add(tooth);
+    }
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.14, 18), dark);
+    base.position.y = 0.1; g.add(base);
+    const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.09),
+      new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
+    hpBg.position.y = 1.12; g.add(hpBg);
+    const hpFg = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.06),
+      new THREE.MeshBasicMaterial({ color: 0x69f0ae, side: THREE.DoubleSide }));
+    hpFg.position.set(0, 1.12, 0.01); g.add(hpFg);
+    const pos = panelToWorld(e.c, e.r);
+    g.position.set(pos.x, 0, pos.z);
+    scene.add(g);
+    enemyBots.push({ group: g, hpFg, disp: new THREE.Vector3(pos.x, 0, pos.z), enemy: e });
+  }
+}
+function updateEnemyBots(t, dt) {
+  if (!enemyBots.length) return;
+  for (const b of enemyBots) {
+    const e = b.enemy;
+    b.group.visible = e.hp > 0;
+    if (e.hp <= 0) continue;
+    const pos = panelToWorld(e.c, e.r);
+    b.disp.lerp(new THREE.Vector3(pos.x, 0, pos.z), Math.min(1, dt * 7));
+    const hitAgo = now() - e.hitAt;
+    b.group.position.set(b.disp.x + (hitAgo < 200 ? Math.sin(hitAgo * 0.09) * 0.05 : 0),
+      Math.abs(Math.sin(t * 3.2 + e.id * 1.7)) * 0.07, b.disp.z);
+    b.group.rotation.y = Math.sin(t * 1.8 + e.id) * 0.18;
+    const frac = clamp(e.hp / e.maxHp, 0, 1);
+    b.hpFg.scale.x = Math.max(0.001, frac);
+    b.hpFg.position.x = -0.29 * (1 - frac);
+    b.hpFg.material.color.setHex(frac > 0.5 ? 0x69f0ae : frac > 0.25 ? 0xffd740 : 0xff5252);
+    b.group.children.forEach(ch => { if (ch.material && ch.material.emissive && ch.geometry.type === "SphereGeometry" && ch.position.y === 0.55)
+      ch.material.emissive.setHex(hitAgo < 160 ? 0xff1744 : 0x000000); });
+  }
+}
+
 function buildNavis() {
   if (!state) return;
   for (let i = 0; i < 2; i++) {
     if (navis[i]) { if (navis[i].anim) navis[i].anim.mixer.stopAllAction(); scene.remove(navis[i].group); }
     navis[i] = buildNavi(state.players[i].color, i, state.players[i].look);
   }
+  if (state.virus && navis[1]) navis[1].group.visible = false;
+  buildEnemyBots();
 }
 
 /* Normalise host/guest player shapes for rendering + HUD */
@@ -4653,6 +4888,7 @@ function processEvent(ev) {
       sfx.boom(); burst(w.x, 0.7, w.z, 0xff7a3e, 42, 5, .8, 4.5);
       burst(w.x, 0.7, w.z, 0xffe95e, 22, 3.4, .6, 3.4);
       shake = Math.max(shake, .42); buzz(70); break;
+    case "virusWin": claimVirusReward(ev); break;
     case "ko":
       sfx.ko(); burst(w.x, 1.2, w.z, col, 70, 6, 1.2, 5); shake = .6; buzz([80, 60, 160]); break;
     case "count": sfx.count(); break;
@@ -5095,7 +5331,8 @@ function animate() {
     m.material.emissiveIntensity = ei;
     m.position.y = -0.1 + Math.sin(t * 2 + c + r * 1.3) * 0.012;
   }
-  if (vs) { animateNavi(navis[0], vs[0], 0, t, dt); animateNavi(navis[1], vs[1], 1, t, dt); }
+  if (vs) { animateNavi(navis[0], vs[0], 0, t, dt); if (!state.virus) animateNavi(navis[1], vs[1], 1, t, dt); }
+  updateEnemyBots(t, dt);
   syncProjectiles(dt);
   updateChipFx(dt);
   updateSlashes(dt);
@@ -5315,6 +5552,11 @@ $("naviName").addEventListener("input", nameTyped);
 $("createBtn").addEventListener("click", () => { saveProfile(); createRoom(); });
 $("joinBtn").addEventListener("click", () => { saveProfile(); joinRoom(); });
 $("practiceBtn").addEventListener("click", () => { saveProfile(); startPractice(); });
+$("virusBtn").addEventListener("click", () => { renderVirusPanel(); $("virusPanel").scrollIntoView({ behavior: "smooth", block: "start" }); });
+$("virusEasy").addEventListener("click", () => { saveProfile(); startVirus("easy"); });
+$("virusDifficult").addEventListener("click", () => { saveProfile(); startVirus("difficult"); });
+$("virusChallenging").addEventListener("click", () => { saveProfile(); startVirus("challenging"); });
+renderVirusPanel();
 
 /* PET intro + zoom: whole device animates in, holds, then zooms to the
    screen. Zoom lands in a wider layout (not a permanent transform) so
@@ -6168,7 +6410,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 54;
+const CURRENT_BUILD = 55;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
