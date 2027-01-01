@@ -1,8 +1,8 @@
-/* Net Navi Battle service worker — Build 40
+/* Net Navi Battle service worker — Build 42
    App shell only. Battles (PeerJS/WebRTC), Firebase saves and CDN
    libraries are never cached: they always go to the network.
    models/ (optional sculpted Navi) is network-first, cache fallback. */
-const CACHE = "net-navi-battle-v42";
+const CACHE = "net-navi-battle-v43";
 const SHELL = [
   "./",
   "./index.html",

@@ -141,7 +141,12 @@
   .card { width: 100%; max-width: 440px; min-width: 0; text-align: center; position: relative; }
   .petZoomBar { position: sticky; top: calc(4px + env(safe-area-inset-top)); z-index: 30;
     height: 0; display: flex; justify-content: flex-end; pointer-events: none; }
-  #petZoomBtn { pointer-events: auto; min-height: 44px; padding: 8px 14px; cursor: pointer;
+  /* Scrim: panel text fades out under the sticky PET toggle instead
+     of being hard-clipped by it while scrolling (Build 43). */
+  .petZoomBar:before { content:""; position:absolute; top:calc(-4px - env(safe-area-inset-top));
+    left:-16px; right:-16px; height:58px; z-index:-1; pointer-events:none;
+    background:linear-gradient(180deg, rgba(3,8,32,.96) 55%, rgba(3,8,32,0)); }
+  #petZoomBtn { pointer-events: auto; min-height: 40px; padding: 6px 12px; cursor: pointer;
     color: #bffbff; font-weight: 900; font-size: 12px; letter-spacing: .18em;
     background: linear-gradient(160deg, rgba(10,40,80,.88), rgba(4,16,44,.92));
     border: 1px solid rgba(94,231,255,.75); border-radius: 4px 14px 4px 14px;
@@ -516,16 +521,75 @@
   .lookPresetRow { display:flex; align-items:center; gap:10px; margin:0 0 10px; }
   #rookieState { flex:1; font-size:12.5px; font-weight:800; letter-spacing:.05em; color:#bfe3ff; }
   /* Six starter rookies (Build 33): Male/Female A/B/C palette cards. */
-  #starterGrid, #formGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 10px; }
-  .armourRow { align-items:center; }
-  .armourStrip { display:flex; gap:6px; overflow-x:auto; padding:4px 2px; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
-  .armourChip { flex:0 0 auto; padding:8px 12px; border-radius:999px; border:1px solid #2b6ea8;
-    background:rgba(10,30,70,.85); color:#bfe3ff; font-size:12px; font-weight:700; cursor:pointer; }
-  .armourChip.active { background:linear-gradient(160deg,#18b7ff,#0b5fd7); color:#fff; border-color:#7df9ff; }
-  #formGrid { grid-template-columns:repeat(5,1fr); }
+  /* Build 43: swipeable hero/villain preset deck */
+  .presetDeck { display:flex; gap:12px; overflow-x:auto; overflow-y:hidden;
+    scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain; touch-action:pan-x pan-y;
+    padding:8px calc(50% - 78px) 16px; margin:0 -6px 4px; scrollbar-width:none; }
+  .presetDeck::-webkit-scrollbar, .armourStrip::-webkit-scrollbar { display:none; }
+  .presetCard { flex:0 0 156px; width:156px; height:224px; scroll-snap-align:center;
+    scroll-snap-stop:always; border-radius:16px; cursor:pointer; padding:10px 8px 8px;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    color:#eaf6ff; overflow:hidden; position:relative;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .presetCard.hero { border:2px solid rgba(94,231,255,.65);
+    background:linear-gradient(165deg, rgba(16,90,180,.92), rgba(4,24,70,.96) 62%, rgba(2,10,36,.98));
+    box-shadow:0 8px 22px rgba(0,0,0,.5), inset 0 0 26px rgba(24,183,255,.28); }
+  .presetCard.villain { border:2px solid rgba(255,90,140,.7);
+    background:linear-gradient(165deg, rgba(120,16,70,.92), rgba(52,6,52,.96) 62%, rgba(18,2,30,.98));
+    box-shadow:0 8px 22px rgba(0,0,0,.5), inset 0 0 26px rgba(255,47,110,.3); }
+  .presetCard img { width:132px; height:132px; object-fit:contain; pointer-events:none;
+    filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+  .presetTag { position:absolute; top:8px; left:8px; font-size:9px; font-weight:900;
+    letter-spacing:.16em; padding:3px 7px; border-radius:999px; white-space:nowrap;
+    background:rgba(24,183,255,.28); color:#bffbff; border:1px solid rgba(125,249,255,.6); }
+  .presetCard.villain .presetTag { background:rgba(255,47,110,.3); color:#ffd7e6;
+    border-color:rgba(255,120,170,.65); }
+  .presetName { display:block; margin-top:6px; font-size:15px; font-weight:900;
+    letter-spacing:.03em; line-height:1.15; white-space:nowrap; max-width:100%;
+    overflow:hidden; text-overflow:ellipsis; }
+  .presetCard small { display:block; margin-top:2px; font-size:10.5px; font-weight:700;
+    color:#a9cbe8; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  .presetCard.villain small { color:#e8b3cc; }
+  .presetCard.active { border-color:#fff; transform:scale(1.045);
+    box-shadow:0 0 0 2px rgba(255,255,255,.35), 0 10px 28px rgba(0,0,0,.55),
+      0 0 24px rgba(125,249,255,.55); }
+  .presetCard.villain.active { box-shadow:0 0 0 2px rgba(255,255,255,.35),
+    0 10px 28px rgba(0,0,0,.55), 0 0 24px rgba(255,47,110,.6); }
+  .presetBtnRow { display:flex; gap:8px; margin:2px 0 12px; }
+  .presetBtnRow .starterBtn { flex:1; min-width:0; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; }
+  /* Build 43: per-slot swipe strips — fixed-height rows, single-line
+     labels, nothing spills above/below the row. */
+  .armourRow { display:block; margin:0 0 8px; overflow:hidden; }
+  .armourHead { display:flex; align-items:baseline; gap:8px; height:20px;
+    overflow:hidden; white-space:nowrap; }
+  .armourHead .lookName { flex:0 0 92px; width:92px; font-weight:900; font-size:13px;
+    letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; }
+  .armourVal { flex:1; min-width:0; font-size:12.5px; font-weight:800; color:#8ff3ff;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .armourStrip { display:flex; gap:8px; height:54px; overflow-x:auto; overflow-y:hidden;
+    scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain; touch-action:pan-x pan-y;
+    padding:5px calc(50% - 54px); scrollbar-width:none; }
+  .armourChip { flex:0 0 108px; width:108px; height:44px; padding:0 8px;
+    scroll-snap-align:center; scroll-snap-stop:always;
+    border-radius:12px; border:1.5px solid #2b6ea8; overflow:hidden;
+    background:rgba(10,30,70,.85); color:#bfe3ff; font-size:13px; font-weight:800;
+    cursor:pointer; white-space:nowrap; text-overflow:ellipsis; line-height:44px;
+    transition:transform .15s ease, background .15s ease; }
+  .armourChip.active { background:linear-gradient(160deg,#18b7ff,#0b5fd7); color:#fff;
+    border-color:#7df9ff; transform:scale(1.05);
+    box-shadow:0 0 14px rgba(24,183,255,.55); }
+  .lookCopy { font-size:12.5px; line-height:1.5; color:#bfe3ff; margin-bottom:8px;
+    overflow-wrap:break-word; }
+  #formState, #rookieState { display:block; font-size:12.5px; font-weight:800;
+    letter-spacing:.03em; color:#bfe3ff; line-height:1.45; overflow-wrap:break-word; }
+  .lookPresetRow > span { min-width:0; overflow-wrap:break-word; }
   .starterBtn { padding:9px 6px 8px; border-radius:12px; cursor:pointer; text-align:center;
     border:2px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06);
-    color:#eaf6ff; font-weight:900; font-size:13px; letter-spacing:.04em; line-height:1.25; }
+    color:#eaf6ff; font-weight:900; font-size:13px; letter-spacing:.04em; line-height:1.25;
+    overflow-wrap:normal; word-break:keep-all; }
   .starterBtn small { display:block; font-size:10.5px; font-weight:700; color:#a9cbe8; letter-spacing:.02em; }
   .starterBtn .sw { display:flex; justify-content:center; gap:4px; margin:5px 0 2px; }
   .starterBtn .sw i { width:16px; height:16px; border-radius:50%; display:block;
@@ -699,45 +763,44 @@
       
       <div class="panel" id="lookPanel">
         <label>NAVI LOOKS — CUSTOMISE YOUR NAVI</label>
-        <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
-          <b>Full sets:</b> EXE, Falzar, Gregar, ShadowMan and seven X armours as complete
-          models. <b>Mix &amp; Match:</b> armour parts sit on top of the standard EXE base
-          body and follow its animation — cycle head, torso, shoulders, arms, legs and feet
-          through 13 sources: seven X armours, Proto/Colonel Soul, X, Zero, ZX Vent/Aile. Cosmetic only, saved
-          on this phone, and your opponent sees your style in battle.
-          This is your actual battle Navi — drag to spin it, swap parts and watch it change.
+        <div class="lookCopy">
+          <b>Presets:</b> swipe the hero/villain cards, tap to choose — armour sets
+          sit on the animated EXE base body. <b>Mix &amp; Match:</b> swipe each slot
+          left/right to swap that piece through 13 sources. Cosmetic only, saved on
+          this phone; your opponent sees your style in battle. Drag the preview to spin it.
         </div>
         <div id="lookPreviewWrap"><div id="lookPreview" role="img" aria-label="3D preview of your battle Navi — drag to rotate">
           <canvas id="lookCanvas" aria-hidden="true"></canvas>
           <div class="lookHint">DRAG TO SPIN</div>
         </div></div>
         <div class="lookPresetRow"><span id="formState"></span></div>
-        <div id="formGrid" role="group" aria-label="Choose your Navi form">
-          <button class="starterBtn formBtn" type="button" data-form="exe">EXE<small>Rigged · animated</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="falzar">FALZAR<small>Beast · wings</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="gregar">GREGAR<small>Beast · wolf</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="shadowman">SHADOWMAN<small>Ninja · Muramasa</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="armour">MIX &amp; MATCH<small>Armour on EXE base</small></button>
+        <div class="lookPresetRow"><span>PRESETS — SWIPE, TAP TO CHOOSE</span></div>
+        <div id="presetDeck" class="presetDeck" role="group" aria-label="Choose your Navi preset">
+          <button class="presetCard hero formBtn" type="button" data-form="exe"><span class="presetTag">HERO</span><img src="assets/cards/exe.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">EXE</span><small>Rigged · animated</small></button>
+          <button class="presetCard villain formBtn" type="button" data-form="falzar"><span class="presetTag">VILLAIN</span><img src="assets/cards/falzar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">FALZAR</span><small>Beast · wings</small></button>
+          <button class="presetCard villain formBtn" type="button" data-form="gregar"><span class="presetTag">VILLAIN</span><img src="assets/cards/gregar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">GREGAR</span><small>Beast · wolf</small></button>
+          <button class="presetCard villain formBtn" type="button" data-form="shadowman"><span class="presetTag">VILLAIN</span><img src="assets/cards/shadowman.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">SHADOWMAN</span><small>Ninja · Muramasa</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="armour"><span class="presetTag">CUSTOM</span><img src="assets/cards/armour.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">MIX &amp; MATCH</span><small>Armour on EXE base</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-normal"><span class="presetTag">HERO</span><img src="assets/cards/x-normal.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">NORMAL</span><small>X1 · base</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-light"><span class="presetTag">HERO</span><img src="assets/cards/x-light.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">LIGHT</span><small>X1</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-giga"><span class="presetTag">HERO</span><img src="assets/cards/x-giga.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">GIGA</span><small>X2</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-max"><span class="presetTag">HERO</span><img src="assets/cards/x-max.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">MAX</span><small>X3</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-force"><span class="presetTag">HERO</span><img src="assets/cards/x-force.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">FORCE</span><small>X4</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-falcon"><span class="presetTag">HERO</span><img src="assets/cards/x-falcon.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">FALCON</span><small>X5 · wings</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-gaea"><span class="presetTag">HERO</span><img src="assets/cards/x-gaea.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">GAEA</span><small>X5 · heavy</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-proto"><span class="presetTag">HERO</span><img src="assets/cards/x-proto.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">PROTO SOUL</span><small>EXE Soul</small></button>
+          <button class="presetCard villain formBtn" type="button" data-form="x-colonel"><span class="presetTag">VILLAIN</span><img src="assets/cards/x-colonel.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">COLONEL SOUL</span><small>EXE Soul</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-xzero"><span class="presetTag">HERO</span><img src="assets/cards/x-xzero.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">X</span><small>Zero4</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-zero"><span class="presetTag">HERO</span><img src="assets/cards/x-zero.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">ZERO</span><small>Zero4</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-zxvent"><span class="presetTag">HERO</span><img src="assets/cards/x-zxvent.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">ZX VENT</span><small>Model ZX</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="x-zxaile"><span class="presetTag">HERO</span><img src="assets/cards/x-zxaile.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">ZX AILE</span><small>Model ZX</small></button>
         </div>
-        <div class="lookPresetRow"><span id="rookieState"></span></div>
-        <div class="lookPresetRow"><span>FULL SETS — X ARMOURS, SOULS, X, ZERO, ZX</span></div>
-        <div id="starterGrid" role="group" aria-label="Choose a full X armour set">
-          <button class="starterBtn formBtn" type="button" data-form="x-normal">NORMAL<small>X1 · base</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-light">LIGHT<small>X1</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-giga">GIGA<small>X2</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-max">MAX<small>X3</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-force">FORCE<small>X4</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-falcon">FALCON<small>X5 · wings</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-gaea">GAEA<small>X5 · heavy</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-proto">PROTO SOUL<small>EXE Soul</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-colonel">COLONEL SOUL<small>EXE Soul</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-xzero">X<small>Zero4</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-zero">ZERO<small>Zero4</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-zxvent">ZX VENT<small>Model ZX</small></button>
-          <button class="starterBtn formBtn" type="button" data-form="x-zxaile">ZX AILE<small>Model ZX</small></button>
+        <div class="presetBtnRow">
           <button class="starterBtn" type="button" id="armourPresetBtn">FULL SET → MIX<small>Use set as mix base</small></button>
           <button class="starterBtn" type="button" id="armourRandomBtn">RANDOM MIX<small>Surprise me</small></button>
         </div>
+        <div class="lookPresetRow"><span id="rookieState"></span></div>
+        <div class="lookPresetRow"><span>MIX &amp; MATCH — SWIPE EACH SLOT</span></div>
         <div id="lookRows"></div>
       </div>
 
@@ -793,7 +856,7 @@
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order (D-pad stays usable). Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 42 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 43 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -813,7 +876,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 42
+   Net Navi Battle — Build 43
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1201,13 +1264,13 @@ function saveCust() {
    armours; parts sit on top of the rigged EXE base body and follow
    its bones. Full sets remain selectable as complete models. */
 const ARMOURS = [
-  { id:"normal", label:"Normal" }, { id:"light", label:"Light" },
-  { id:"giga", label:"Giga" }, { id:"max", label:"Max" },
-  { id:"force", label:"Force" }, { id:"falcon", label:"Falcon" },
-  { id:"gaea", label:"Gaea" }, { id:"proto", label:"Proto Soul" },
-  { id:"colonel", label:"Colonel Soul" }, { id:"xzero", label:"X (Zero4)" },
-  { id:"zero", label:"Zero" }, { id:"zxvent", label:"ZX Vent" },
-  { id:"zxaile", label:"ZX Aile" }
+  { id:"normal", label:"Normal", short:"Normal" }, { id:"light", label:"Light", short:"Light" },
+  { id:"giga", label:"Giga", short:"Giga" }, { id:"max", label:"Max", short:"Max" },
+  { id:"force", label:"Force", short:"Force" }, { id:"falcon", label:"Falcon", short:"Falcon" },
+  { id:"gaea", label:"Gaea", short:"Gaea" }, { id:"proto", label:"Proto Soul", short:"Proto" },
+  { id:"colonel", label:"Colonel Soul", short:"Colonel" }, { id:"xzero", label:"X (Zero4)", short:"X" },
+  { id:"zero", label:"Zero", short:"Zero" }, { id:"zxvent", label:"ZX Vent", short:"ZX Vent" },
+  { id:"zxaile", label:"ZX Aile", short:"ZX Aile" }
 ];
 const LOOK_PARTS = ["head","torso","shoulders","arms","legs","feet"].map(key => ({
   key, label: key[0].toUpperCase() + key.slice(1),
@@ -2798,7 +2861,7 @@ function buildSculptedNavi(colorIdx, slot, lookIn, targetScene, entry) {
            disp: new THREE.Vector3(start.x, 0, start.z), color: col,
            rookie: look.rookie || 0, body: look.body,
            starter: look.rookie || look.palette || 0,
-           sculpted: true, rigged, sculptedParts: Object.keys(parts) };
+           sculpted: true, rigged, statueForm: entry.file || "", sculptedParts: Object.keys(parts) };
 }
 
 /* ================= Armour mix-and-match (Build 40) =================
@@ -2850,7 +2913,7 @@ function buildArmourFullSet(colorIdx, slot, lookIn, targetScene, armourId) {
    clips carry the armour. */
 function attachArmourParts(navi, look) {
   const S = SCULPTED_TARGET_H / 1.8;
-  const MULT = { head: 1.28, torso: 1.14, shoulders: 1.12, arms: 1.06, legs: 1.02, feet: 1.08 };
+  const MULT = { head: 1.30, torso: 1.18, shoulders: 1.14, arms: 1.08, legs: 1.00, feet: 0.94 };
   const BONES = {
     head: [/bip head/], torso: [/spine1/], shoulders: [/spine1/],
     armL_upper: [/l upperarm/], armL_lower: [/l forearm/],
@@ -2874,7 +2937,9 @@ function attachArmourParts(navi, look) {
       const m = MULT[part.key] || 1;
       mesh.scale.setScalar(S * m);
       mesh.position.copy(c).multiplyScalar(S * (1 - m));
-      mesh.position.y += 0.02;
+      mesh.position.y += part.key === "feet" ? -0.035 : 0.02;  // feet sit on the disc, not floating
+      if (part.key === "legs" || part.key === "feet")   // pull wide armour legs onto EXE stance
+        mesh.position.x += /L(_|$)/.test(sub) ? 0.05 : -0.05;
       navi.group.add(mesh);
       placed.push({ mesh, sub });
     }
@@ -2994,14 +3059,25 @@ function updateChipFx(dt) {
 function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const formLook = sanitizeLook(lookIn);
   if (formLook.form.startsWith("x-") || formLook.form === "armour") loadArmourParts();
+  /* Build 43: armour ALWAYS sits on the standard EXE base body —
+     full sets are all parts of one source bone-attached over the
+     rigged base (animated, base visible in the gaps), exactly like
+     Mix & Match. Statue assembly only if the EXE model is missing. */
+  if ((formLook.form.startsWith("x-") || formLook.form === "armour") &&
+      armourParts.status === "ready" &&
+      sculptedForms.exe.status === "ready" && sculptedForms.exe.template) {
+    const base = buildSculptedNavi(colorIdx, slot, lookIn, targetScene, sculptedForms.exe);
+    if (formLook.form === "armour") return attachArmourParts(base, formLook);
+    const idx = Math.max(0, ARMOURS.findIndex(a => "x-" + a.id === formLook.form));
+    const setLook = { ...formLook };
+    for (const p of LOOK_PARTS) setLook[p.key] = idx;
+    const navi = attachArmourParts(base, setLook);
+    navi.armourFullSet = formLook.form;
+    return navi;
+  }
   if (formLook.form.startsWith("x-") && armourParts.status === "ready") {
     const full = buildArmourFullSet(colorIdx, slot, lookIn, targetScene, formLook.form.slice(2));
     if (full) return full;
-  }
-  if (formLook.form === "armour" && armourParts.status === "ready" &&
-      sculptedForms.exe.status === "ready" && sculptedForms.exe.template) {
-    const base = buildSculptedNavi(colorIdx, slot, lookIn, targetScene, sculptedForms.exe);
-    return attachArmourParts(base, formLook);
   }
   const formEntry = sculptedForms[formLook.form];
   if (formEntry && formEntry.status === "ready" && formEntry.template)
@@ -4173,6 +4249,7 @@ function animateNavi(navi, v, slot, t, dt) {
   if (jumpAgo >= 0 && jumpAgo < 380) navi.group.position.y += Math.sin(jumpAgo / 380 * Math.PI) * 0.85;   // Step Sword leap
   const swing = moving ? Math.sin(t * 17) * 0.75 : Math.sin(t * 3.2 + slot * 2) * 0.12;
   const attacking = v.attackAgo < 260 || v.charge > 0;
+  const swordAgo = now() - swordAnimAt[slot];
   if (!navi.animated) {   // skeletal clips own the pose when rigged
     navi.legL.rotation.x = swing; navi.legR.rotation.x = -swing;
     navi.armL.rotation.x = -swing * 0.8;
@@ -4204,9 +4281,76 @@ function animateNavi(navi, v, slot, t, dt) {
     a.mixer.update(dt);
     syncSculptedAnchors(navi);
   }
+  /* Build 43 detailed animation layer.
+     Skeletal forms (EXE base + armour full sets/mix, ShadowMan): clips
+     above drive bones, armour bone-attached follows; add move-hop and
+     buster recoil so shots read. Statue forms (Falzar/Gregar, any
+     non-rigged preset): rich whole-body procedural animation. */
+  {
+    const dir = slot === 0 ? 1 : -1;
+    navi._scaleY = 1; navi._scaleXZ = 1;
+    if (navi.animated) {
+      if (moving && !v.dead) navi.group.position.y += Math.abs(Math.sin(t * 15 + slot * 2)) * 0.055;
+      if (v.attackAgo < 230 && !(swordAgo >= 0 && swordAgo < 700))
+        navi.group.position.x -= dir * 0.075 * Math.sin(Math.PI * v.attackAgo / 230);  // buster recoil
+      if (v.charge > 0.03 && !v.dead)
+        navi.group.position.x += Math.sin(t * 64 + slot * 3) * 0.012 * v.charge;       // charge shake
+      if (v.hitAgo < 320 && !v.dead)
+        navi.group.position.x -= dir * 0.13 * (1 - v.hitAgo / 320);                    // hit knockback
+    } else if (navi.sculpted) {
+      const hover = /falzar/i.test(navi.statueForm || "");
+      const breath = Math.sin(t * 2.3 + slot * 2.1);
+      let lean = 0.035 + breath * 0.022;                       // idle breathing lean
+      let roll = Math.sin(t * 1.55 + slot * 2.4) * (hover ? 0.075 : 0.04);  // sway / wing-rock
+      navi.group.position.y += hover
+        ? 0.13 + Math.sin(t * 2.6 + slot * 2) * 0.075          // Falzar hover-flap bob
+        : Math.max(0, breath) * 0.035;                         // breathing bob
+      navi._scaleY = 1 + breath * 0.014;                       // chest-breath squash
+      navi._scaleXZ = 1 - breath * 0.008;
+      if (moving && !v.dead) {                                 // panel hop-lean
+        navi.group.position.y += Math.abs(Math.sin(t * 15 + slot * 2)) * 0.11;
+        lean += 0.16; roll += Math.sin(t * 15 + slot * 2) * 0.06;
+      }
+      if (v.charge > 0.03 && !v.dead) {                        // charge crouch + shake
+        navi._scaleY *= 1 - v.charge * 0.13;
+        navi._scaleXZ *= 1 + v.charge * 0.07;
+        lean += v.charge * 0.2;
+        navi.group.position.x += Math.sin(t * 68 + slot * 3) * 0.02 * v.charge;
+        navi.group.position.y -= v.charge * 0.05;
+      }
+      if (v.shield && !v.dead) { lean -= 0.13; navi._scaleY *= 0.96; }  // shield brace
+      if (v.attackAgo < 420 && !v.dead && !(swordAgo >= 0 && swordAgo < 700)) {
+        const k = v.attackAgo / 420;                           // wind-up, lunge, recoil
+        if (k < 0.28) { lean -= 0.16 * Math.sin(k / 0.28 * Math.PI / 2);
+                        navi.group.position.x -= dir * 0.1 * (k / 0.28); }
+        else if (k < 0.62) { const j = (k - 0.28) / 0.34;
+                        lean += 0.3 * Math.sin(j * Math.PI);
+                        navi.group.position.x += dir * 0.34 * Math.sin(j * Math.PI);
+                        navi.group.position.y += 0.07 * Math.sin(j * Math.PI); }
+        else { const j = (k - 0.62) / 0.38;
+                        lean -= 0.1 * Math.sin(j * Math.PI);
+                        navi.group.position.x -= dir * 0.08 * Math.sin(j * Math.PI); }
+      }
+      if (v.hitAgo < 380 && !v.dead) {                         // flinch knockback
+        const d = 1 - v.hitAgo / 380;
+        navi.group.position.x -= dir * 0.26 * d;
+        lean -= 0.34 * d; roll += 0.2 * d;
+        navi._scaleY *= 1 - 0.07 * d;
+      }
+      const winner = state && state.phase === "over" && state.winner === slot && !v.dead;
+      if (winner) {                                            // victory bounce + show-off sway
+        navi.group.position.y += Math.abs(Math.sin(t * 6.2 + slot)) * 0.24;
+        roll += Math.sin(t * 6.2 + slot) * 0.1;
+        lean -= 0.06;
+      }
+      if (v.dead) { navi._scaleY = 0.82; roll = 0.12; }        // collapse squash (fall below)
+      navi.torso.rotation.x = lean;
+      navi.torso.rotation.z = roll;
+      navi.head.rotation.x = -lean * 0.55 + Math.sin(t * 1.9 + slot) * 0.03;
+    }
+  }
   // Sword chip: right arm transforms into a sword buster, winds up,
   // slashes diagonally at the enemy, then transforms back.
-  const swordAgo = now() - swordAnimAt[slot];
   if (swordAgo >= 0 && swordAgo < 700 && !v.dead) {
     const dir = slot === 0 ? 1 : -1;
     const ease = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
@@ -4214,6 +4358,14 @@ function animateNavi(navi, v, slot, t, dt) {
     const tk = swordAgo < 170 ? ease(swordAgo / 170)
              : swordAgo > 540 ? 1 - ease((swordAgo - 540) / 160) : 1;
     navi.swordBlade.visible = tk > 0.02;
+    if (navi.sculpted) {   // blade arc synced to wind-up/slash/recover
+      if (swordAgo < 210) { const k = swordAgo / 210;
+        navi.swordBlade.rotation.set(-1.25 * k, 0.75 * k, 0.5 * k); }
+      else if (swordAgo < 400) { const k = (swordAgo - 210) / 190;
+        navi.swordBlade.rotation.set(-1.25 + 1.85 * k, 0.75 - 1.5 * k, 0.5 - 1.0 * k); }
+      else { const k = Math.min(1, (swordAgo - 400) / 300);
+        navi.swordBlade.rotation.set(0.6 * (1 - k), -0.75 * (1 - k), -0.5 * (1 - k)); }
+    }
     const big = swordBig[slot] ? 1.7 : 1;
     navi.swordBlade.scale.set(big, big, Math.max(0.01, tk) * (swordLong[slot] ? 1.65 : swordBig[slot] ? 1.45 : 1));
     navi.bladeMat.emissive.setHex(swordTint[slot]);
@@ -4263,6 +4415,7 @@ function animateNavi(navi, v, slot, t, dt) {
     }
   } else if (navi.swordBlade.visible) {
     navi.swordBlade.visible = false;
+    navi.swordBlade.rotation.set(0, 0, 0);
     navi.cannon.visible = true; navi.muzzle.visible = !navi.sculpted;
     navi.cannon.scale.setScalar(1); navi.muzzle.scale.setScalar(1);
   }
@@ -4296,11 +4449,12 @@ function animateNavi(navi, v, slot, t, dt) {
   for (const m of navi.mats) {
     if (m.emissiveIntensity !== undefined && m.userData.baseEI === undefined) m.userData.baseEI = m.emissiveIntensity;
   }
-  navi.group.scale.setScalar(flash ? 0.855 : 0.8);
+  { const bs = flash ? 0.855 : 0.8;
+    navi.group.scale.set(bs * (navi._scaleXZ || 1), bs * (navi._scaleY || 1), bs * (navi._scaleXZ || 1)); }
   navi.core.scale.setScalar(1 + Math.sin(t * 5 + slot) * 0.18 + (v.charge || 0) * 0.35);
   if (v.dead && !navi.animated) {
     navi.group.rotation.x += (-Math.PI / 2.15 - navi.group.rotation.x) * Math.min(1, dt * 5);
-    navi.group.position.y = Math.max(-0.25, navi.group.position.y - dt * 0.25);
+    navi.group.position.y = Math.max(navi.sculpted ? -0.45 : -0.25, navi.group.position.y - dt * 0.3);
   } else navi.group.rotation.x *= Math.max(0, 1 - dt * 8);
 }
 let lastFrame = now(), fpsFrames = 0, fpsWindowStart = now(), fpsGoodWindows = 0, frameMsEma = 16.7;
@@ -5010,36 +5164,76 @@ function renderLooks() {
       falzar: "FORM: FALZAR — beast form (statue pose, effects still fire).",
       gregar: "FORM: GREGAR — beast form. The CPU fights as Gregar too.",
       shadowman: "FORM: SHADOWMAN — ninja Navi with Muramasa, full skeletal animation (idle, slash, heavy, win, hit, logout).",
-      armour: "FORM: MIX & MATCH — armour parts on the animated EXE base. Cycle parts below." }[myLook.form || "exe"] ||
-    ("FORM: " + (myLook.form || "").replace("x-", "").toUpperCase() + " ARMOUR — full set model.");
+      armour: "FORM: MIX & MATCH — armour parts on the animated EXE base. Swipe each slot below." }[myLook.form || "exe"] ||
+    ("FORM: " + (myLook.form || "").replace("x-", "").toUpperCase() +
+     " — full set on the animated EXE base.");
   if (rookieState) rookieState.textContent =
     "MIX: " + LOOK_PARTS.map(p => p.label + " " + ARMOURS[myLook[p.key]].label).join(" · ");
+  /* Centre the active preset card in the deck (no page scroll). */
+  const deck = $("presetDeck");
+  if (deck) {
+    const act = deck.querySelector(".presetCard.active");
+    if (act) requestAnimationFrame(() => {
+      deck.scrollTo({ left: act.offsetLeft - (deck.clientWidth - act.offsetWidth) / 2,
+                      behavior: "auto" });
+    });
+  }
   const box = $("lookRows"); box.innerHTML = "";
   for (const part of LOOK_PARTS) {
-    const row = document.createElement("div"); row.className = "lookRow armourRow";
-    const name = document.createElement("div"); name.className = "lookName";
+    const row = document.createElement("div"); row.className = "armourRow";
+    const head = document.createElement("div"); head.className = "armourHead";
+    const name = document.createElement("span"); name.className = "lookName";
     name.textContent = part.label;
+    const val = document.createElement("span"); val.className = "armourVal";
+    val.textContent = ARMOURS[myLook[part.key]].label +
+      (myLook.form === "armour" ? "" : "  (swipe to mix)");
+    head.append(name, val);
     const strip = document.createElement("div"); strip.className = "armourStrip";
     strip.setAttribute("role", "group");
-    strip.setAttribute("aria-label", part.label + " armour source");
+    strip.setAttribute("aria-label", part.label + " armour source — swipe or tap");
+    const select = i => {
+      if (myLook.form === "armour" && myLook[part.key] === i) return;
+      ensureAudio(); sfx.click(); buzz(12); loadArmourParts();
+      myLook = sanitizeLook({ ...myLook, form: "armour" });
+      myLook[part.key] = i;
+      saveLook(); renderLooks(); rebuildLookPreview();
+    };
+    let activeChip = null;
     ARMOURS.forEach((a, i) => {
       const chip = document.createElement("button");
       chip.type = "button"; chip.className = "armourChip";
-      chip.textContent = a.label;
-      const on = myLook[part.key] === i && myLook.form === "armour";
-      chip.classList.toggle("active", on);
-      chip.setAttribute("aria-pressed", on ? "true" : "false");
-      chip.addEventListener("click", () => {
-        ensureAudio(); sfx.click(); buzz(12); loadArmourParts();
-        myLook = sanitizeLook({ ...myLook, form: "armour" });
-        myLook[part.key] = i;
-        saveLook(); renderLooks(); rebuildLookPreview();
-      });
+      chip.textContent = a.short;
+      chip.title = a.label;
+      const on = myLook[part.key] === i;
+      chip.classList.toggle("active", on && myLook.form === "armour");
+      chip.setAttribute("aria-pressed", on && myLook.form === "armour" ? "true" : "false");
+      chip.addEventListener("click", () => select(i));
       strip.appendChild(chip);
-      if (on) requestAnimationFrame(() => chip.scrollIntoView({ inline: "center", block: "nearest" }));
+      if (on) activeChip = chip;
     });
-    row.append(name, strip);
+    row.append(head, strip);
     box.appendChild(row);
+    /* Land centred on the current piece; suppress the scroll-settle
+       selector while we position programmatically. */
+    strip._suppressUntil = Date.now() + 350;
+    if (activeChip) strip.scrollLeft =
+      activeChip.offsetLeft - (strip.clientWidth - activeChip.offsetWidth) / 2;
+    /* Swipe to change: when scrolling settles, the centred card wins. */
+    let settle = 0;
+    strip.addEventListener("scroll", () => {
+      if (Date.now() < (strip._suppressUntil || 0)) return;
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        if (Date.now() < (strip._suppressUntil || 0)) return;
+        const centre = strip.scrollLeft + strip.clientWidth / 2;
+        let best = 0, bestD = 1e9;
+        [...strip.children].forEach((c, i) => {
+          const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - centre);
+          if (d < bestD) { bestD = d; best = i; }
+        });
+        select(best);
+      }, 150);
+    }, { passive: true });
   }
 }
 renderLooks();
@@ -5173,6 +5367,13 @@ function lookPreviewFrame(tMs, still) {
       syncSculptedAnchors(lookNavi);
     } else {
       lookNavi.head.rotation.y = Math.sin(t * 1.7) * 0.1;
+      if (lookNavi.sculpted) {   // statue idle in preview: breath + sway
+        lookNavi.torso.rotation.x = 0.035 + Math.sin(t * 2.3) * 0.022;
+        lookNavi.torso.rotation.z = Math.sin(t * 1.55) * 0.045;
+        const bs = 0.8;
+        lookNavi.group.scale.set(bs * (1 - Math.sin(t * 2.3) * 0.008),
+          bs * (1 + Math.sin(t * 2.3) * 0.014), bs * (1 - Math.sin(t * 2.3) * 0.008));
+      }
       const swing = Math.sin(t * 3.2) * 0.1;
       lookNavi.legL.rotation.x = swing; lookNavi.legR.rotation.x = -swing;
       lookNavi.armL.rotation.x = -swing * 0.8; lookNavi.armR.rotation.x = swing * 0.8;
@@ -5233,7 +5434,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 42;
+const CURRENT_BUILD = 43;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {

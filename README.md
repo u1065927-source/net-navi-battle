@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 42
+# Net Navi Battle — Build 43
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -285,5 +285,31 @@ cache name together for every release.
 Navi Customizer: place shaped programs on a 5x5 grid (solid programs avoid the command line, plus programs must touch it); builds save on-device and apply in battle.
 
 
-## Build 42 — armour mix-and-match (13 sources)
-Seven X armours + Proto Soul, Colonel Soul, X (Zero4), Zero, ZX Vent, ZX Aile segmented into head/torso/shoulders/arms/legs/feet in `models/armour-parts.glb` (regenerate: `models/build_armour_parts.py`). Full sets selectable as complete models; Mix & Match overlays parts on the rigged EXE base, bone-attached so they follow skeletal animation. Armour file lazy-loads on first selection. Cosmetic, saved + synced. Peter's Build 40 Chip Bag preserved.
+## Build 41 — armour mix-and-match (13 sources)
+Seven X armours + Proto Soul, Colonel Soul, X (Zero4), Zero, ZX Vent, ZX Aile segmented into head/torso/shoulders/arms/legs/feet in `models/armour-parts.glb` (regenerate: `models/build_armour_parts.py`). Full sets selectable as complete models; Mix & Match overlays parts on the rigged EXE base, bone-attached so they follow skeletal animation. Armour file lazy-loads on first selection. Cosmetic, saved + synced. Peter's Build 40 Chip Bag preserved. Detailed animation: armour full sets +
+mix and ShadowMan/EXE are skeletal (idle/move/attack/heavy/hit/win/logout
+clips, armour bone-attached) with move-hop, buster recoil, charge shake and
+hit knockback; statue forms (Falzar/Gregar) get procedural breathing
+bob/sway (Falzar hover-flap), panel hop-lean, attack wind-up/lunge/recoil,
+charge crouch+shake, shield brace, hit flinch, death collapse, victory
+bounce — CPU included. Sword blade arcs in sync with slash phases.
+
+## Build 42 — armour on base body, swipe pickers, hero/villain cards
+Full armour sets now render over the standard rigged EXE base body (all parts
+bone-attached, animated, base visible in gaps) instead of floating assembled
+pieces; Mix & Match unchanged in behaviour, feet seated on the disc. Preset
+picker is a swipeable scroll-snap deck of hero (blue/cyan) / villain
+(red/purple) cards with pre-rendered model thumbnails in `assets/cards/`
+(lazy-loaded, cache-first via service worker). Per-slot style picker is
+fixed-height left/right swipe strips: swipe to change (centred card wins on
+settle), tap to select, single-line abbreviated labels, no text spill.
+Panel text fades under the sticky PET toggle instead of clipping; MIX/form
+lines wrap cleanly at 320–412px. Peter's Build 40 Chip Bag preserved.
+
+## Build 43 — merged: Peter's chip select + Anthony's armour picker
+Peter's Build 42 (folder max 3 copies, no letter codes, 331 chips, 4-chip
+order select phase with order badges and OK/confirm both sides, single USE
+queue, CUSTOM gauge reopen, 25 Program Advance recipes with hint + combine,
+combined buster tap/hold) merged with Anthony's Build 42 (armour over base
+body, swipe slot strips, hero/villain preset cards, detailed animation,
+text-overflow fixes). Card thumbnails in `assets/cards/` already live.
