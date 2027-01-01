@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 30
+# Net Navi Battle — Build 31
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -103,7 +103,13 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 30: NAVI LOOKS
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 31: mature
+  detailed Navi rebuild — heroic adult proportions, sharper face with intense
+  eyes, brushed-metal PBR-feel armour (canvas colour + roughness maps,
+  panel lines/vents/rivets/weathering/decals) over a carbon-fibre bodysuit,
+  layered plates, joint pistons, thruster backpack, segmented cannon,
+  deeper desaturated palette, tattered tech-ribbon; detail/outlines/texture
+  size scale with graphics tier. Build 30: NAVI LOOKS
   preview is a live 3D turntable of the actual battle model (same
   builder, current colour + parts, drag to spin, auto-rotates,
   pauses off-screen/in battle/hidden tab; sprite overlays removed,

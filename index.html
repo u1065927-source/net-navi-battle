@@ -653,7 +653,7 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 30 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 31 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -666,7 +666,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 30
+   Net Navi Battle — Build 31
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1470,11 +1470,17 @@ scene.background = new THREE.Color(0x070b24);
 scene.fog = new THREE.Fog(0x070b24, 18, 42);
 const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 100);
 
-scene.add(new THREE.AmbientLight(0x8899ff, 0.75));
-const sun = new THREE.DirectionalLight(0xffffff, 1.15);
+/* Build 31 lighting: hemisphere fill + warm key + cool rim so the
+   brushed-metal armour picks up specular edges (PBR feel). */
+scene.add(new THREE.HemisphereLight(0x9db8ff, 0x141a30, 0.85));
+const sun = new THREE.DirectionalLight(0xfff2df, 1.5);
 sun.position.set(4, 10, 6); scene.add(sun);
-const glowLight = new THREE.PointLight(0x2ec5ff, 1.1, 26);
+const rimLight = new THREE.DirectionalLight(0x6fd8ff, 0.85);
+rimLight.position.set(-6, 4, -6); scene.add(rimLight);
+const glowLight = new THREE.PointLight(0x2ec5ff, 0.9, 26);
 glowLight.position.set(0, 4, 3); scene.add(glowLight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
 
 /* Arena panels */
 const panelMeshes = [];
@@ -1531,7 +1537,7 @@ let starField; const floatCubes = [];
 }
 applyQuality();   // now renderer + effects objects all exist
 
-/* ---------------- Navi models (rounded primitives, anime proportions) ---------------- */
+/* ---------------- Navi models (mature armoured warrior, heroic proportions) ---------------- */
 let navis = [null, null];
 /* Geometry cache shared by both Navis and across rebuilds: rounded
    parts are reused instead of re-created every battle. */
@@ -1541,7 +1547,7 @@ function naviGeo(key, make) {
   if (!geo) { geo = make(); naviGeoCache.set(key, geo); }
   return geo;
 }
-/* Painted canvas textures (Build 28 face; Build 29 clean cel colour-blocking):
+/* Painted canvas textures (Build 31 mature face + brushed metal/carbon):
    generated in code, cached per colour — no external assets. */
 const naviTexCache = new Map();
 function naviCanvasTex(key, w, h, draw) {
@@ -1553,70 +1559,165 @@ function naviCanvasTex(key, w, h, draw) {
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   naviTexCache.set(key, tex); return tex;
 }
+/* Deepen + desaturate a palette colour for the mature Build 31 armour:
+   mix toward slate so brights read as painted metal, not toy plastic. */
+function deepCss(css, amt) {
+  const n = parseInt(css.slice(1), 16);
+  let r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  const grey = (r + g + b) / 3, desat = 0.32;
+  r += (grey - r) * desat; g += (grey - g) * desat; b += (grey - b) * desat;
+  const slate = [38, 46, 66];
+  r += (slate[0] - r) * amt; g += (slate[1] - g) * amt; b += (slate[2] - b) * amt;
+  return `rgb(${r|0},${g|0},${b|0})`;
+}
 function faceTexture() {
-  // Sphere UV: the +z front of the face sits at u=0.25, so the painted
-  // face is centred at x=64 on a 256 canvas; the rest is plain skin.
-  return naviCanvasTex("face", 256, 256, (x) => {
+  // Mature face (Build 31): narrower features, smaller intense almond
+  // eyes, angled brows, straight determined mouth. No blush, no smile.
+  // Sphere UV: +z front at u=0.25, face centred x=64 on a 256 canvas.
+  return naviCanvasTex("face31", 256, 256, (x) => {
     const skinG = x.createLinearGradient(0, 0, 0, 256);
-    skinG.addColorStop(0, "#ffd9b0"); skinG.addColorStop(1, "#f2b183");
+    skinG.addColorStop(0, "#e8bd96"); skinG.addColorStop(.6, "#d9a678"); skinG.addColorStop(1, "#c08a5c");
     x.fillStyle = skinG; x.fillRect(0, 0, 256, 256);
     const cx = 64;
+    // cheek/jaw shading for a sharper, adult bone structure
     for (const sd of [-1, 1]) {
-      const ex = cx + sd * 27;
-      // big anime eye: white, cyan iris, pupil, highlights, lash line
-      x.fillStyle = "#ffffff";
-      x.beginPath(); x.ellipse(ex, 138, 13, 19, 0, 0, 7); x.fill();
-      const iris = x.createLinearGradient(0, 120, 0, 158);
-      iris.addColorStop(0, "#8ff7ff"); iris.addColorStop(.55, "#0e9fd8"); iris.addColorStop(1, "#063a7d");
-      x.fillStyle = iris;
-      x.beginPath(); x.ellipse(ex, 140, 10.5, 16, 0, 0, 7); x.fill();
-      x.fillStyle = "#04182e";
-      x.beginPath(); x.ellipse(ex, 142, 5, 9, 0, 0, 7); x.fill();
-      x.fillStyle = "#ffffff";
-      x.beginPath(); x.arc(ex - 3.5, 132, 3.6, 0, 7); x.fill();
-      x.beginPath(); x.arc(ex + 3.5, 149, 2, 0, 7); x.fill();
-      x.strokeStyle = "#101828"; x.lineWidth = 5; x.lineCap = "round";
-      x.beginPath(); x.arc(ex, 136, 14, Math.PI * 1.08, Math.PI * 1.92); x.stroke();
-      // brow
-      x.strokeStyle = "#233a75"; x.lineWidth = 4.5;
-      x.beginPath(); x.moveTo(ex - 13, 108 + (sd < 0 ? 2 : 0));
-      x.quadraticCurveTo(ex, 101, ex + 13, 107 + (sd > 0 ? 2 : 0)); x.stroke();
-      // blush
-      x.fillStyle = "rgba(255,130,160,.5)";
-      x.beginPath(); x.ellipse(cx + sd * 42, 168, 10, 5, 0, 0, 7); x.fill();
+      const cg = x.createLinearGradient(cx + sd * 14, 0, cx + sd * 52, 0);
+      cg.addColorStop(0, "rgba(120,70,40,0)"); cg.addColorStop(1, "rgba(120,70,40,.34)");
+      x.fillStyle = cg; x.fillRect(Math.min(cx + sd * 14, cx + sd * 52), 96, 38, 120);
     }
-    x.strokeStyle = "#d98a5a"; x.lineWidth = 2.5; x.lineCap = "round";
-    x.beginPath(); x.moveTo(cx + 1, 156); x.lineTo(cx - 1.5, 166); x.stroke();   // nose
-    x.strokeStyle = "#8a3b2e"; x.lineWidth = 3.5;
-    x.beginPath(); x.arc(cx, 172, 10, Math.PI * .18, Math.PI * .82); x.stroke(); // smile
+    for (const sd of [-1, 1]) {
+      const ex = cx + sd * 25;
+      // almond eye: narrow, angled, heavy upper lash
+      x.fillStyle = "#eef4f8";
+      x.beginPath();
+      x.moveTo(ex - 13, 140); x.quadraticCurveTo(ex, 128, ex + 13, 139);
+      x.quadraticCurveTo(ex, 148, ex - 13, 140); x.fill();
+      const iris = x.createRadialGradient(ex, 139, 1, ex, 139, 8);
+      iris.addColorStop(0, "#bffbff"); iris.addColorStop(.45, "#1fb6e8"); iris.addColorStop(1, "#063a7d");
+      x.fillStyle = iris;
+      x.beginPath(); x.ellipse(ex, 139, 6.4, 7.6, 0, 0, 7); x.fill();
+      x.fillStyle = "#020d18";
+      x.beginPath(); x.ellipse(ex, 139, 2.7, 4.2, 0, 0, 7); x.fill();
+      x.fillStyle = "#ffffff";
+      x.beginPath(); x.arc(ex - 2.2, 135.5, 1.7, 0, 7); x.fill();
+      x.strokeStyle = "#0a1220"; x.lineWidth = 4.6; x.lineCap = "round";
+      x.beginPath(); x.moveTo(ex - 14, 141 - sd * 1.5);
+      x.quadraticCurveTo(ex, 127.5, ex + 14, 138 + sd * 2.5); x.stroke();
+      // angled brow, lowered toward the nose: determined
+      x.strokeStyle = "#1c2a4a"; x.lineWidth = 5;
+      x.beginPath(); x.moveTo(ex - 14 * sd, 116);
+      x.lineTo(ex + 12 * sd, 122); x.stroke();
+    }
+    // nose: shadow bridge + nostril shade
+    x.strokeStyle = "rgba(140,84,48,.85)"; x.lineWidth = 2.6; x.lineCap = "round";
+    x.beginPath(); x.moveTo(cx + 2, 146); x.lineTo(cx - 1, 162); x.stroke();
+    x.fillStyle = "rgba(120,68,38,.5)";
+    x.beginPath(); x.ellipse(cx, 165, 6, 2.6, 0, 0, 7); x.fill();
+    // straight, set mouth
+    x.strokeStyle = "#7c4436"; x.lineWidth = 3.4;
+    x.beginPath(); x.moveTo(cx - 10, 184); x.quadraticCurveTo(cx, 186.5, cx + 10, 183.4); x.stroke();
+    x.fillStyle = "rgba(90,50,30,.28)";   // chin/jaw shadow
+    x.beginPath(); x.ellipse(cx, 204, 17, 7, 0, 0, 7); x.fill();
   });
 }
 function armourTexture(colorIdx, kind) {
-  // Build 29 style pass: clean cel colour-blocking. Bold flat armour over a
-  // near-black navy suit; only a whisper of seam/shading so the silhouette
-  // reads at battle distance (Build 28 panel-lines/vents/stripes removed).
+  /* Build 31: brushed painted metal + carbon suit. Panel lines, vents,
+     rivets, scratches, decals — density scales with graphics tier. */
   const col = COLORS[colorIdx] || COLORS[0];
-  return naviCanvasTex("arm29" + kind + colorIdx, 256, 256, (x) => {
-    const base = kind === "main" ? col.css : kind === "white" ? "#f2f6ff" : kind === "suit" ? "#101830" : "#1b2138";
-    x.fillStyle = base; x.fillRect(0, 0, 256, 256);
-    // Two-tone cel shading: soft light from top-left, deep shade bottom-right.
-    const g = x.createLinearGradient(0, 0, 200, 256);
-    g.addColorStop(0, "rgba(255,255,255,.38)");
-    g.addColorStop(.42, "rgba(255,255,255,0)");
-    g.addColorStop(.78, "rgba(0,0,0,0)");
-    g.addColorStop(1, "rgba(2,6,20,.42)");
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-    // One subtle seam + its highlight edge; nothing busier.
-    x.strokeStyle = "rgba(4,10,28,.28)"; x.lineWidth = 3;
-    x.beginPath(); x.moveTo(0, 176); x.lineTo(256, 176); x.stroke();
-    x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 1.6;
-    x.beginPath(); x.moveTo(0, 180); x.lineTo(256, 180); x.stroke();
-    if (kind === "suit") {  // faint centre sheen so the dark suit isn't a void
-      const sg = x.createLinearGradient(70, 0, 186, 0);
-      sg.addColorStop(0, "rgba(90,140,255,0)");
-      sg.addColorStop(.5, "rgba(90,140,255,.16)");
-      sg.addColorStop(1, "rgba(90,140,255,0)");
-      x.fillStyle = sg; x.fillRect(70, 0, 116, 256);
+  const size = qualityTier >= 2 ? 512 : 256, u = size / 256;
+  return naviCanvasTex("arm31" + kind + colorIdx + "s" + size, size, size, (x) => {
+    const base = kind === "main" ? deepCss(col.css, 0.34)
+      : kind === "white" ? "#c9d2de" : kind === "suit" ? "#141a28" : "#232a3a";
+    x.fillStyle = base; x.fillRect(0, 0, size, size);
+    if (kind === "suit") {
+      // carbon-fibre weave: alternating dark checks with a sheen sweep
+      const c = 8 * u;
+      for (let j = 0; j < size / c; j++) for (let i = 0; i < size / c; i++) {
+        x.fillStyle = (i + j) % 2 ? "rgba(255,255,255,.055)" : "rgba(0,0,0,.22)";
+        x.fillRect(i * c, j * c, c, c);
+      }
+      const sg = x.createLinearGradient(0, 0, size, size);
+      sg.addColorStop(0, "rgba(140,180,255,.14)"); sg.addColorStop(.5, "rgba(140,180,255,0)");
+      sg.addColorStop(1, "rgba(0,0,0,.3)");
+      x.fillStyle = sg; x.fillRect(0, 0, size, size);
+      return;
+    }
+    // brushed metal: fine horizontal streaks
+    for (let i = 0; i < 340; i++) {
+      const y = Math.random() * size;
+      x.strokeStyle = Math.random() < .5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.07)";
+      x.lineWidth = u;
+      x.beginPath(); x.moveTo(0, y); x.lineTo(size, y + (Math.random() - .5) * 3 * u); x.stroke();
+    }
+    const g = x.createLinearGradient(0, 0, size * .8, size);
+    g.addColorStop(0, "rgba(255,255,255,.26)"); g.addColorStop(.4, "rgba(255,255,255,0)");
+    g.addColorStop(1, "rgba(2,6,20,.38)");
+    x.fillStyle = g; x.fillRect(0, 0, size, size);
+    // panel lines with highlight edge
+    x.lineWidth = 2.4 * u;
+    for (const py of [58, 128, 198]) {
+      x.strokeStyle = "rgba(3,8,20,.55)";
+      x.beginPath(); x.moveTo(0, py * u); x.lineTo(size, py * u); x.stroke();
+      x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 1.3 * u;
+      x.beginPath(); x.moveTo(0, (py + 3) * u); x.lineTo(size, (py + 3) * u); x.stroke();
+      x.lineWidth = 2.4 * u;
+    }
+    for (const px of [64, 192]) {
+      x.strokeStyle = "rgba(3,8,20,.45)";
+      x.beginPath(); x.moveTo(px * u, 0); x.lineTo(px * u, size); x.stroke();
+    }
+    // vents
+    x.fillStyle = "rgba(4,10,24,.72)";
+    for (let v = 0; v < 4; v++) x.fillRect(158 * u, (74 + v * 11) * u, 62 * u, 5.5 * u);
+    for (let v = 0; v < 3; v++) x.fillRect(28 * u, (142 + v * 11) * u, 44 * u, 5.5 * u);
+    // rivets/screws along panel corners
+    const rivet = (rx, ry) => {
+      x.fillStyle = "rgba(10,16,32,.8)";
+      x.beginPath(); x.arc(rx * u, ry * u, 4.4 * u, 0, 7); x.fill();
+      x.fillStyle = "rgba(230,240,255,.75)";
+      x.beginPath(); x.arc((rx - 1.3) * u, (ry - 1.3) * u, 1.7 * u, 0, 7); x.fill();
+      x.strokeStyle = "rgba(0,0,0,.6)"; x.lineWidth = 1.4 * u;
+      x.beginPath(); x.moveTo((rx - 3) * u, ry * u); x.lineTo((rx + 3) * u, ry * u); x.stroke();
+    };
+    for (const [rx, ry] of [[14,14],[242,14],[14,242],[242,242],[14,128],[242,128],[128,14],[128,242]]) rivet(rx, ry);
+    // decals: warning chevrons + unit number
+    x.fillStyle = "rgba(255,190,40,.85)";
+    for (let i = 0; i < 3; i++) {
+      x.beginPath();
+      x.moveTo((24 + i * 17) * u, 224 * u); x.lineTo((36 + i * 17) * u, 224 * u);
+      x.lineTo((30 + i * 17) * u, 210 * u); x.lineTo((18 + i * 17) * u, 210 * u);
+      x.closePath(); x.fill();
+    }
+    x.fillStyle = "rgba(235,245,255,.82)";
+    x.font = `900 ${21 * u}px system-ui, sans-serif`;
+    x.fillText("NN-0" + (colorIdx + 1), 176 * u, 238 * u);
+    // weathering: scratches + scuffs
+    for (let i = 0; i < 46; i++) {
+      const sx = Math.random() * size, sy = Math.random() * size, a = Math.random() * 6.28, l = (6 + Math.random() * 30) * u;
+      x.strokeStyle = Math.random() < .55 ? "rgba(225,238,255,.20)" : "rgba(0,0,0,.24)";
+      x.lineWidth = (Math.random() < .2 ? 2 : 1) * u;
+      x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); x.stroke();
+    }
+    for (let i = 0; i < 22; i++) {
+      x.fillStyle = "rgba(8,12,24,.13)";
+      x.beginPath(); x.ellipse(Math.random() * size, Math.random() * size,
+        (6 + Math.random() * 22) * u, (3 + Math.random() * 9) * u, Math.random() * 3, 0, 7); x.fill();
+    }
+  });
+}
+function roughnessTexture(kind) {
+  // Grayscale roughness variation: polished streaks vs worn matte patches.
+  return naviCanvasTex("rough31" + kind, 256, 256, (x) => {
+    x.fillStyle = kind === "suit" ? "#9a9a9a" : "#6e6e6e"; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 260; i++) {
+      const y = Math.random() * 256;
+      x.strokeStyle = Math.random() < .5 ? "rgba(40,40,40,.35)" : "rgba(210,210,210,.3)";
+      x.beginPath(); x.moveTo(0, y); x.lineTo(256, y + (Math.random() - .5) * 4); x.stroke();
+    }
+    for (let i = 0; i < 30; i++) {
+      x.fillStyle = Math.random() < .5 ? "rgba(50,50,50,.28)" : "rgba(220,220,220,.24)";
+      x.beginPath(); x.ellipse(Math.random() * 256, Math.random() * 256,
+        8 + Math.random() * 34, 4 + Math.random() * 14, Math.random() * 3, 0, 7); x.fill();
     }
   });
 }
@@ -1625,33 +1726,37 @@ const naviOutlineMat = () => naviTexCache.get("outlineMat") ||
 function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const look = sanitizeLook(lookIn);
   const col = COLORS[colorIdx] || COLORS[0];
-  /* Segment counts follow the graphics tier: Eco stays cheap,
-     High/Ultra get properly round silhouettes. */
-  const SEG = [12, 16, 22, 26][clamp(qualityTier, 0, 3)];
+  /* Build 31 mature rebuild: heroic ~7.5-head proportions, PBR-feel
+     brushed metal over a carbon bodysuit, dense mechanical detail.
+     Segment/detail density follows the graphics tier; Eco stays cheap. */
+  const TIER = clamp(qualityTier, 0, 3);
+  const SEG = [12, 16, 22, 26][TIER];
+  const D1 = TIER >= 1, D2 = TIER >= 2;   // detail gates
   const mats = [];
-  const mat = (color, emissive, ei, rough) => {
+  const mat = (color, emissive, ei, rough, metal) => {
     const m = new THREE.MeshStandardMaterial({ color, emissive: emissive || 0x000000,
-      emissiveIntensity: ei || 0, roughness: rough === undefined ? 0.42 : rough, metalness: 0.05 });
+      emissiveIntensity: ei || 0, roughness: rough === undefined ? 0.42 : rough,
+      metalness: metal === undefined ? 0.5 : metal });
     mats.push(m); return m;
   };
-  const main  = mat(0xffffff, col.hex, 0.07, 0.42);    // bold coloured armour (chosen colour)
-  main.map = armourTexture(colorIdx, "main");
-  const suit  = mat(0xffffff, 0x050a1e, 0.12, 0.62);  // slim near-black navy bodysuit
-  suit.map = armourTexture(colorIdx, "suit");
-  const dark  = mat(0xffffff, 0x000000, 0, 0.5);
-  dark.map = armourTexture(colorIdx, "dark");
-  const white = mat(0xffffff, 0xbfd9ff, 0.04, 0.36);  // white accent trim
-  white.map = armourTexture(colorIdx, "white");
-  const skin  = mat(0xffffff, 0x442200, 0.12, 0.6);   // painted anime face
+  const main  = mat(0xffffff, col.hex, 0.045, 0.42, 0.62);   // deepened painted metal
+  main.map = armourTexture(colorIdx, "main"); main.roughnessMap = roughnessTexture("main");
+  const suit  = mat(0xffffff, 0x04081a, 0.1, 0.62, 0.28);    // carbon-fibre bodysuit
+  suit.map = armourTexture(colorIdx, "suit"); suit.roughnessMap = roughnessTexture("suit");
+  const dark  = mat(0xffffff, 0x000000, 0, 0.46, 0.72);      // gunmetal
+  dark.map = armourTexture(colorIdx, "dark"); dark.roughnessMap = roughnessTexture("main");
+  const white = mat(0xffffff, 0x9db8dd, 0.03, 0.38, 0.4);    // worn off-white armour
+  white.map = armourTexture(colorIdx, "white"); white.roughnessMap = roughnessTexture("main");
+  const skin  = mat(0xffffff, 0x2a1408, 0.1, 0.62, 0.0);     // mature painted face
   skin.map = faceTexture(); skin.emissiveMap = skin.map;
-  const hair  = mat(0x16265e, 0x000000, 0, 0.55);     // fringe under helmet
-  const glow  = mat(0xffffff, col.hex, 1.7, 0.2);     // glowing accents
-  const eyes  = mat(0xdffcff, 0x2fd8ff, 2.2, 0.15);   // glowing cyan eyes
-  const coreM = mat(0xd81b3e, 0xff2b4d, 0.85, 0.22);  // red chest core
-  const trim  = mat(0xffd23e, 0xffb300, 0.4, 0.3);    // gold trim / crest
+  const hair  = mat(0x101c3e, 0x000000, 0, 0.6, 0.05);
+  const glow  = mat(0xffffff, col.hex, 1.55, 0.2, 0.1);      // restrained emissive accents
+  const coreM = mat(0xb8122e, 0xff2445, 0.8, 0.24, 0.35);    // chest core
+  const trim  = mat(0xc9971f, 0x8a5c00, 0.28, 0.3, 0.88);    // brushed gold
+  const chrome = mat(0xd7e2ee, 0x223349, 0.12, 0.17, 0.96);  // piston rods / polished edges
+  const rubber = mat(0x11151f, 0x000000, 0, 0.88, 0.05);     // joints, soles, grips
+  const visor = mat(0x0a1626, col.hex, 0.55, 0.12, 0.85);    // glossy dark visor/ear cores
 
-  /* Rounded-part helpers. Spheres are unit geometry scaled per mesh;
-     capsules/cylinders/cones/tori are cached by size + segments. */
   const sph = (r, m, x, y, z, sx, sy, sz) => {
     const o = new THREE.Mesh(naviGeo("sph" + SEG, () => new THREE.SphereGeometry(1, SEG, Math.max(8, SEG - 4))), m);
     o.position.set(x, y, z); o.scale.set(r * (sx || 1), r * (sy || 1), r * (sz || 1)); return o;
@@ -1677,14 +1782,27 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       () => new THREE.TorusGeometry(r, tube, Math.max(8, SEG >> 1), SEG + 6)), m);
     o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); return o;
   };
-  const box = (w, h, d, m, x, y, z) => {   // thin plates/fins/blade only
+  const box = (w, h, d, m, x, y, z, rx, ry, rz) => {
     const o = new THREE.Mesh(naviGeo(`box${w},${h},${d}`,
       () => new THREE.BoxGeometry(w, h, d)), m);
-    o.position.set(x, y, z); return o;
+    o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); return o;
   };
-
-  /* Extruded curved fin (crest / side fins / wings): a swept shape with
-     real thickness instead of a flattened cone. */
+  /* Bevelled armour plate: flattened, edge-rounded slab. */
+  const plate = (w, h, d, m, x, y, z, rx, ry, rz) => {
+    const o = sph(0.5, m, x, y, z, w, h, d);
+    o.rotation.set(rx || 0, ry || 0, rz || 0); return o;
+  };
+  /* Mechanical micro-detail helpers (tier-gated at call sites). */
+  const rivets = (parent, pts, r) => { for (const [x, y, z] of pts)
+    parent.add(cyl(r || 0.016, r || 0.016, 0.02, chrome, x, y, z, Math.PI / 2)); };
+  const vents = (parent, x, y, z, n, w, gap, rz) => { for (let i = 0; i < n; i++)
+    parent.add(box(w, 0.018, 0.02, rubber, x, y - i * gap, z, 0, 0, rz || 0)); };
+  const piston = (parent, x, y, z, len, rz) => {
+    parent.add(cyl(0.032, 0.032, len * 0.55, dark, x, y, z, 0, 0, rz || 0));
+    parent.add(cyl(0.017, 0.017, len * 0.6, chrome, x - Math.sin(rz || 0) * len * 0.42,
+      y - Math.cos(rz || 0) * len * 0.42, z, 0, 0, rz || 0));
+  };
+  /* Extruded swept fin/blade with real thickness + bevel. */
   const fin = (w, h, depth, m, x, y, z, rx, ry, rz) => {
     const o = new THREE.Mesh(naviGeo(`fin${w},${h},${depth}`, () => {
       const sh = new THREE.Shape();
@@ -1701,266 +1819,321 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
 
   const g = new THREE.Group();
 
-  /* ---- Legs (pivot at hip): capsule thigh/shin, rounded guards,
-         chunky rounded boots like the artwork ---- */
+  /* ---- Legs (pivot at hip): long heroic legs, layered thigh/shin
+         armour, knee pistons, armoured boots with treads ---- */
   const mkLeg = side => {
-    const leg = new THREE.Group(); leg.position.set(0.19 * side, 0.94, 0); leg.scale.set(1, 1.14, 1); // longer legs
-    leg.add(cap(0.115, 0.34, suit, 0, -0.27, 0));                       // slim dark thigh
-    leg.add(sph(0.135, main, 0, -0.08, 0.02, 1, 1.05, 0.95));           // hip armour cap
-    leg.add(cap(0.026, 0.52, glow, 0.115 * side, -0.34, 0.02));         // light stripe down leg side
-    leg.add(sph(0.105, main, 0, -0.46, 0.08, 1, 1, 0.72));              // knee disc
-    leg.add(cap(0.092, 0.18, suit, 0, -0.55, 0));                       // slim shin above boot
-    /* Chunky oversized boot: tall wide cuff, big toe (reference style) */
-    leg.add(cyl(0.205, 0.175, 0.4, main, 0, -0.66, 0.02));              // tall boot cuff/shaft
-    leg.add(tor(0.205, 0.038, white, 0, -0.47, 0.02, Math.PI / 2));     // cuff rim
-    leg.add(sph(0.205, main, 0, -0.84, 0.14, 1, 0.68, 1.55));           // big boot body/toe
-    leg.add(sph(0.16, white, 0, -0.78, 0.3, 0.95, 0.55, 0.9));          // toe cap highlight
-    leg.add(cap(0.095, 0.42, dark, 0, -0.95, 0.14, Math.PI / 2));       // thick sole
-    leg.add(cap(0.03, 0.14, glow, 0, -0.76, 0.42, Math.PI / 2));        // toe light
-    if (look.legs === 1) {                                              // Heavy legs
-      leg.add(sph(0.19, main, 0, -0.26, 0, 1, 1.3, 1.02));              // thigh armour shell
-      leg.add(tor(0.2, 0.035, trim, 0, -0.52, 0.02, Math.PI / 2));      // gold cuff band
-      leg.add(sph(0.17, white, 0, -0.62, 0.14, 0.95, 1.05, 0.7));       // shin plate
-    } else if (look.legs === 2) {                                       // Swift: elegant calf blade
-      leg.add(fin(0.3, 0.62, 0.035, trim, 0, -0.34, -0.2, 2.65, 0, 0));
-      leg.add(fin(0.2, 0.46, 0.025, glow, 0, -0.36, -0.22, 2.65, 0, 0));
+    const leg = new THREE.Group(); leg.position.set(0.21 * side, 1.24, 0);
+    leg.add(cap(0.105, 0.42, suit, 0, -0.32, 0));                        // carbon thigh
+    leg.add(plate(0.34, 0.52, 0.3, main, 0, -0.3, 0.07, 0.06));          // thigh armour plate
+    leg.add(plate(0.28, 0.4, 0.24, dark, 0.1 * side, -0.34, 0.03, 0, 0.5 * side)); // outer thigh guard
+    if (D2) rivets(leg, [[-0.11,-0.12,0.2],[0.11,-0.12,0.2],[-0.11,-0.48,0.2],[0.11,-0.48,0.2]]);
+    leg.add(sph(0.15, main, 0, -0.05, 0.02, 1, 0.95, 0.95));             // hip armour
+    leg.add(cap(0.02, 0.56, glow, 0.13 * side, -0.4, 0.03));             // restrained leg light line
+    leg.add(cyl(0.1, 0.1, 0.2, dark, 0, -0.62, 0.02, 0, 0, Math.PI / 2)); // knee joint housing
+    leg.add(plate(0.24, 0.26, 0.16, main, 0, -0.62, 0.12, 0.15));        // knee plate
+    leg.add(sph(0.045, glow, 0, -0.62, 0.2));                            // knee light
+    if (D1) { piston(leg, 0.13 * side, -0.5, -0.08, 0.34, 0.12 * side);  // knee piston
+              piston(leg, -0.13 * side, -0.5, -0.08, 0.34, -0.12 * side); }
+    leg.add(cap(0.085, 0.3, suit, 0, -0.82, 0));                         // shin suit
+    leg.add(plate(0.3, 0.46, 0.26, main, 0, -0.84, 0.08, -0.04));        // shin armour
+    leg.add(plate(0.2, 0.34, 0.18, white, 0, -0.86, 0.16, -0.04));       // shin face plate
+    if (D2) vents(leg, 0, -0.74, 0.26, 3, 0.12, 0.055);
+    leg.add(cap(0.11, 0.16, suit, 0, -1.02, -0.04));                     // calf
+    /* Armoured boot: cuff, toe cap, heel, treaded sole */
+    leg.add(cyl(0.175, 0.15, 0.3, main, 0, -1.0, 0.02));
+    leg.add(tor(0.175, 0.028, dark, 0, -0.86, 0.02, Math.PI / 2));       // cuff rim
+    leg.add(plate(0.34, 0.24, 0.62, main, 0, -1.13, 0.13));              // boot body
+    leg.add(plate(0.3, 0.18, 0.3, dark, 0, -1.15, 0.34, 0.12));          // toe cap
+    leg.add(box(0.3, 0.14, 0.18, dark, 0, -1.16, -0.14));                // heel block
+    leg.add(box(0.34, 0.07, 0.68, rubber, 0, -1.22, 0.13));              // sole
+    if (D2) for (let tr = 0; tr < 5; tr++)
+      leg.add(box(0.36, 0.035, 0.07, rubber, 0, -1.26, -0.12 + tr * 0.14)); // treads
+    leg.add(cap(0.022, 0.1, glow, 0, -1.08, 0.46, Math.PI / 2));         // toe light
+    if (D2) rivets(leg, [[-0.13,-1.02,0.16],[0.13,-1.02,0.16]]);
+    if (look.legs === 1) {                                               // Heavy: layered leg armour
+      leg.add(plate(0.42, 0.62, 0.38, main, 0, -0.34, 0.05, 0.05));
+      leg.add(plate(0.36, 0.52, 0.34, dark, 0, -0.86, 0.06));
+      leg.add(tor(0.21, 0.032, trim, 0, -0.62, 0.02, Math.PI / 2));
+      if (D1) vents(leg, 0.12 * side, -0.2, 0.24, 3, 0.1, 0.06);
+    } else if (look.legs === 2) {                                        // Swift: calf blades + thruster
+      leg.add(fin(0.26, 0.72, 0.03, trim, 0, -0.42, -0.2, 2.7, 0, 0));
+      leg.add(fin(0.17, 0.52, 0.022, glow, 0, -0.44, -0.22, 2.7, 0, 0));
+      leg.add(cyl(0.07, 0.1, 0.18, dark, 0, -0.98, -0.2, 0.5));
+      leg.add(sph(0.045, glow, 0, -1.05, -0.26));
     }
-    if (look.feet === 1) {                                              // Heavy boots: even chunkier
-      leg.add(cyl(0.24, 0.21, 0.44, main, 0, -0.66, 0.03));
-      leg.add(sph(0.24, main, 0, -0.85, 0.16, 1.05, 0.7, 1.65));
-      leg.add(cap(0.11, 0.5, trim, 0, -0.96, 0.16, Math.PI / 2));
-    } else if (look.feet === 2) {                                       // Hover feet
-      leg.add(cyl(0.28, 0.35, 0.1, dark, 0, -0.9, 0.1));
-      leg.add(tor(0.32, 0.042, glow, 0, -0.95, 0.1, Math.PI / 2));
-    } else if (look.feet === 3) {                                       // Claw toe
+    if (look.feet === 1) {                                               // Heavy boots
+      leg.add(cyl(0.21, 0.18, 0.36, main, 0, -1.0, 0.03));
+      leg.add(plate(0.42, 0.28, 0.72, main, 0, -1.14, 0.15));
+      leg.add(box(0.42, 0.08, 0.76, trim, 0, -1.24, 0.15));
+    } else if (look.feet === 2) {                                        // Hover: thruster discs
+      leg.add(cyl(0.24, 0.32, 0.11, dark, 0, -1.16, 0.1));
+      leg.add(tor(0.3, 0.036, glow, 0, -1.21, 0.1, Math.PI / 2));
+      leg.add(cyl(0.1, 0.16, 0.12, chrome, 0, -1.08, 0.1));
+    } else if (look.feet === 3) {                                        // Claw toe
       for (let f = -1; f <= 1; f++)
-        leg.add(cone(0.06, 0.3, trim, f * 0.12, -0.86, 0.5, Math.PI / 2.25));
+        leg.add(cone(0.05, 0.34, trim, f * 0.11, -1.16, 0.56, Math.PI / 2.2, 0, f * 0.18, 0.7, 1));
     }
     g.add(leg); return leg;
   };
   const legL = mkLeg(-1), legR = mkLeg(1);
 
-  /* ---- Torso: lathe profile (broad chest tapering to a slim waist),
-         flattened front-to-back, chest plates, red core in gold ring ---- */
-  const torso = new THREE.Group(); torso.position.y = 1.3; torso.scale.set(0.96, 1.04, 1); g.add(torso); // slimmer waist
-  const torsoGeo = naviGeo("torso" + SEG, () => {
-    const pts = [[0.02,-0.42],[0.24,-0.4],[0.29,-0.26],[0.33,-0.08],[0.4,0.12],[0.42,0.28],[0.36,0.42],[0.2,0.5],[0.02,0.52]]
+  /* ---- Torso: broad shoulders, tapered waist, layered chest plates,
+         core in a bolted mechanical housing, thruster backpack ---- */
+  const torso = new THREE.Group(); torso.position.y = 1.78; g.add(torso);
+  const torsoGeo = naviGeo("torso31" + SEG, () => {
+    const pts = [[0.02,-0.52],[0.23,-0.5],[0.27,-0.34],[0.3,-0.12],[0.38,0.14],[0.44,0.34],[0.4,0.5],[0.22,0.6],[0.02,0.62]]
       .map(p => new THREE.Vector2(p[0], p[1]));
     return new THREE.LatheGeometry(pts, SEG + 4);
   });
-  const torsoMesh = new THREE.Mesh(torsoGeo, suit);   // dark bodysuit under armour
-  torsoMesh.scale.set(1, 1, 0.74); torso.add(torsoMesh);
-  torso.add(sph(0.3, suit, 0, -0.3, 0, 1, 0.85, 0.72));                // waist/abs suit
-  torso.add(sph(0.42, main, 0, 0.22, 0.05, 1, 0.82, 0.72));            // bold chest armour block
-  for (const sd of [-1, 1]) {                                           // pec plates
-    const pec = sph(0.2, trim, 0.18 * sd, 0.24, 0.22, 1.05, 0.9, 0.45);  // gold shoulder/chest accents
-    pec.rotation.z = -0.22 * sd; pec.rotation.y = 0.3 * sd; torso.add(pec);
-    torso.add(cap(0.028, 0.14, glow, 0.21 * sd, 0.33, 0.26, 0, 0, Math.PI / 2.3 * sd)); // chest light
-    torso.add(cap(0.035, 0.3, glow, 0.3 * sd, -0.08, 0.17, 0.25, 0, 0.35 * sd));       // side light stripe
-  }
-  torso.add(tor(0.185, 0.045, trim, 0, 0.14, 0.3));                     // gold emblem disc ring
-  const core = new THREE.Group(); core.position.set(0, 0.14, 0.29); torso.add(core);
-  core.add(sph(0.155, coreM, 0, 0, 0, 1, 1, 0.62));                     // red emblem disc (group: pulse scales it)
-  core.add(sph(0.05, white, -0.045, 0.05, 0.07, 1, 1, 0.5));            // core highlight
-  torso.add(tor(0.19, 0.055, trim, 0, 0.47, 0, Math.PI / 2));           // gold collar
-  torso.add(sph(0.3, dark, 0, 0.04, -0.3, 1, 1.25, 0.62));              // backpack
-  torso.add(cap(0.04, 0.2, glow, 0, 0.22, -0.46, 0, 0, Math.PI / 2));   // backpack light
+  const torsoMesh = new THREE.Mesh(torsoGeo, suit);
+  torsoMesh.scale.set(1.06, 1, 0.72); torso.add(torsoMesh);
+  for (let ab = 0; ab < 3; ab++)                                         // segmented ab plates
+    torso.add(plate(0.4 - ab * 0.04, 0.16, 0.2, ab === 1 ? dark : main, 0, -0.3 + ab * 0.17, 0.2, 0.18 - ab * 0.08));
+  torso.add(plate(0.86, 0.56, 0.44, main, 0, 0.32, 0.08, 0.05));         // chest armour shell
   for (const sd of [-1, 1]) {
-    torso.add(cap(0.055, 0.22, main, 0.15 * sd, -0.14, -0.44));         // backpack vents
-    const ant = cyl(0.016, 0.016, 0.5, white, 0.2 * sd, 0.56, -0.32, 0, 0, -0.18 * sd);
-    torso.add(ant);
-    torso.add(sph(0.042, glow, 0.245 * sd, 0.8, -0.32));                // antenna tips
+    const pec = plate(0.42, 0.4, 0.2, main, 0.21 * sd, 0.36, 0.26, 0.1, 0.34 * sd, -0.12 * sd);
+    torso.add(pec);                                                      // layered pec plate
+    torso.add(plate(0.3, 0.14, 0.12, trim, 0.24 * sd, 0.54, 0.24, 0.15, 0.3 * sd)); // gold chest trim
+    torso.add(cap(0.02, 0.16, glow, 0.3 * sd, 0.22, 0.32, 0, 0, Math.PI / 2.6 * sd)); // chest light slit
+    torso.add(plate(0.2, 0.5, 0.34, dark, 0.42 * sd, 0.12, 0.02, 0, 0, 0.1 * sd));    // rib guards
+    if (D2) vents(torso, 0.34 * sd, -0.02, 0.24, 3, 0.1, 0.055, 0.2 * sd);
   }
-  const belt = tor(0.3, 0.075, white, 0, -0.42, 0, Math.PI / 2);        // belt
-  belt.scale.set(1, 0.78, 1); torso.add(belt);
-  torso.add(sph(0.11, glow, 0, -0.42, 0.24, 0.85, 1.1, 0.45));         // belt gem
-  for (const sd of [-1, 1])
-    torso.add(sph(0.15, main, 0.33 * sd, -0.46, 0, 0.75, 1.25, 1.05));  // hip guards
-  torso.add(cap(0.03, 0.34, glow, 0, -0.2, 0.24));                     // clean centre suit stripe
-  for (const sd of [-1, 1])
-    torso.add(sph(0.16, main, 0.34 * sd, 0.3, 0.1, 0.55, 0.9, 0.9));     // chest side plates
-  if (look.torso === 1) {                                               // Heavy torso
-    torso.add(sph(0.46, main, 0, 0.08, -0.03, 1.05, 0.95, 0.82));
-    const band = tor(0.45, 0.045, trim, 0, -0.22, -0.03, Math.PI / 2);
-    band.scale.set(1, 0.8, 1); torso.add(band);
-    torso.add(sph(0.3, white, 0, 0.16, 0.26, 1.15, 0.85, 0.45));
-    torso.add(tor(0.165, 0.042, trim, 0, 0.14, 0.38));
-    torso.add(sph(0.135, coreM, 0, 0.14, 0.39, 1, 1, 0.62));
-  } else if (look.torso === 2) {                                        // Sleek torso
-    torso.add(cap(0.05, 0.52, glow, 0, -0.05, 0.27));                   // centre light stripe
-    torso.add(tor(0.37, 0.04, white, 0, 0.36, 0, Math.PI / 2));
-  } else if (look.torso === 3) {                                        // Grand Core
-    torso.add(tor(0.27, 0.055, glow, 0, 0.14, 0.3));
-    torso.add(sph(0.2, coreM, 0, 0.14, 0.31, 1, 1, 0.6));
+  if (D2) rivets(torso, [[-0.36,0.52,0.3],[0.36,0.52,0.3],[-0.38,0.12,0.28],[0.38,0.12,0.28]]);
+  /* Core in mechanical housing: gunmetal ring, bolts, gold inner ring */
+  torso.add(cyl(0.21, 0.23, 0.1, dark, 0, 0.26, 0.3, Math.PI / 2));
+  torso.add(tor(0.175, 0.032, trim, 0, 0.26, 0.36));
+  if (D2) for (let b = 0; b < 6; b++) {
+    const a = b / 6 * Math.PI * 2;
+    torso.add(cyl(0.018, 0.018, 0.03, chrome, Math.cos(a) * 0.2, 0.26 + Math.sin(a) * 0.2, 0.36, Math.PI / 2));
+  }
+  const core = new THREE.Group(); core.position.set(0, 0.26, 0.34); torso.add(core);
+  core.add(sph(0.145, coreM, 0, 0, 0, 1, 1, 0.58));
+  core.add(sph(0.045, white, -0.04, 0.05, 0.06, 1, 1, 0.5));
+  torso.add(tor(0.2, 0.05, dark, 0, 0.6, 0, Math.PI / 2));               // neck guard ring
+  torso.add(cyl(0.13, 0.16, 0.16, suit, 0, 0.62, 0));                    // neck
+  /* Backpack: thruster pack with vents, nozzles, antenna */
+  torso.add(plate(0.56, 0.78, 0.34, dark, 0, 0.22, -0.34));
+  torso.add(plate(0.44, 0.5, 0.16, main, 0, 0.34, -0.48));
+  for (const sd of [-1, 1]) {
+    torso.add(cyl(0.11, 0.14, 0.3, dark, 0.19 * sd, -0.12, -0.42, 0.35)); // thruster nozzle
+    torso.add(sph(0.055, glow, 0.19 * sd, -0.24, -0.48));                 // thruster glow
+    torso.add(cap(0.028, 0.3, glow, 0.19 * sd, 0.42, -0.52));             // pack light strip
+    if (D2) vents(torso, 0.19 * sd, 0.2, -0.57, 3, 0.14, 0.07);
+  }
+  torso.add(cyl(0.012, 0.012, 0.56, chrome, 0.26, 0.78, -0.4, 0, 0, -0.14)); // antenna
+  torso.add(sph(0.032, glow, 0.3, 1.05, -0.4));
+  const belt = tor(0.3, 0.065, dark, 0, -0.5, 0, Math.PI / 2);
+  belt.scale.set(1.05, 0.76, 1); torso.add(belt);
+  torso.add(box(0.2, 0.14, 0.07, trim, 0, -0.5, 0.24));                   // belt buckle
+  torso.add(sph(0.05, glow, 0, -0.5, 0.29, 1, 1, 0.5));
+  for (const sd of [-1, 1]) {
+    torso.add(plate(0.24, 0.42, 0.36, main, 0.36 * sd, -0.52, 0.02, 0, 0, 0.16 * sd)); // hip armour
+    if (D1) torso.add(box(0.16, 0.1, 0.24, dark, 0.38 * sd, -0.36, 0.12));            // hip pouch
+  }
+  if (look.torso === 1) {                                                // Heavy: siege chest
+    torso.add(plate(1.0, 0.72, 0.52, main, 0, 0.24, 0.02, 0.04));
+    torso.add(plate(0.7, 0.4, 0.2, white, 0, 0.3, 0.3, 0.08));
+    torso.add(tor(0.19, 0.04, trim, 0, 0.26, 0.42));
+    torso.add(sph(0.15, coreM, 0, 0.26, 0.43, 1, 1, 0.58));
+    if (D2) rivets(torso, [[-0.42,0.5,0.32],[0.42,0.5,0.32],[-0.44,-0.02,0.3],[0.44,-0.02,0.3]]);
+  } else if (look.torso === 2) {                                         // Sleek: light spine
+    torso.add(cap(0.032, 0.66, glow, 0, 0.02, 0.3));
+    torso.add(tor(0.4, 0.032, chrome, 0, 0.5, 0, Math.PI / 2));
+    for (const sd of [-1, 1]) torso.add(fin(0.2, 0.55, 0.025, main, 0.34 * sd, 0.3, -0.3, -0.5, 0.4 * sd, -0.4 * sd));
+  } else if (look.torso === 3) {                                         // Grand Core: reactor housing
+    torso.add(tor(0.27, 0.05, glow, 0, 0.26, 0.36));
+    torso.add(tor(0.31, 0.035, dark, 0, 0.26, 0.33));
+    torso.add(sph(0.19, coreM, 0, 0.26, 0.37, 1, 1, 0.58));
+    if (D2) for (let b = 0; b < 8; b++) {
+      const a = b / 8 * Math.PI * 2 + 0.39;
+      torso.add(cyl(0.016, 0.016, 0.03, chrome, Math.cos(a) * 0.3, 0.26 + Math.sin(a) * 0.3, 0.36, Math.PI / 2));
+    }
   }
 
-  /* ---- Arms (pivot at shoulder): rounded pads, capsule limbs;
-         right arm carries the chunky buster cannon ---- */
+  /* ---- Arms (pivot at shoulder): layered pauldrons, piston elbows,
+         armoured forearms, knuckle-plated gloves ---- */
   const mkArm = side => {
-    const arm = new THREE.Group(); arm.position.set(0.5 * side, 1.6, 0);
-    arm.add(sph(0.27, main, 0.02 * side, 0.05, 0, 1, 0.95, 1));         // bold shoulder pad
-    arm.add(sph(0.2, trim, 0.05 * side, 0.18, 0, 1, 0.58, 1));          // gold pad cap
-    arm.add(sph(0.065, glow, 0.25 * side, 0.06, 0.12));                 // shoulder light
-    arm.add(cap(0.09, 0.3, suit, 0.03 * side, -0.3, 0, 0, 0, 0.1 * side));    // slim dark upper arm
-    arm.add(cyl(0.185, 0.155, 0.42, main, 0.05 * side, -0.55, 0.01));   // chunky forearm guard
-    arm.add(tor(0.185, 0.035, white, 0.05 * side, -0.36, 0.01, Math.PI / 2)); // guard cuff rim
-    arm.add(tor(0.16, 0.03, trim, 0.05 * side, -0.74, 0.01, Math.PI / 2));    // gold wrist band
-    arm.add(cap(0.028, 0.2, glow, 0.21 * side, -0.55, 0.07));           // forearm light
-    arm.add(sph(0.165, main, 0.06 * side, -0.84, 0, 0.95, 1.05, 0.95)); // chunky glove fist
-    if (side < 0) {                                                     // glove fingers (free hand)
-      for (let fg = 0; fg < 4; fg++)
-        arm.add(cap(0.036, 0.1, main, 0.06 * side + (fg - 1.5) * 0.062, -0.99, 0.05, 0.5, 0, (fg - 1.5) * 0.14));
-      arm.add(cap(0.038, 0.09, main, 0.06 * side + 0.145, -0.88, 0.08, 0.3, 0, -0.8)); // thumb
-    }
-    if (look.shoulders === 1) {                                         // Spiked shoulders
+    const arm = new THREE.Group(); arm.position.set(0.58 * side, 2.24, 0);
+    arm.add(sph(0.21, dark, 0, 0, 0));                                   // shoulder joint
+    arm.add(plate(0.52, 0.42, 0.52, main, 0.06 * side, 0.1, 0, 0, 0, -0.14 * side)); // pauldron
+    arm.add(plate(0.44, 0.24, 0.44, white, 0.08 * side, 0.26, 0, 0, 0, -0.18 * side)); // pauldron cap
+    arm.add(plate(0.46, 0.18, 0.46, dark, 0.1 * side, -0.1, 0, 0, 0, -0.1 * side));    // lower lame
+    arm.add(sph(0.05, glow, 0.3 * side, 0.12, 0.14));                    // shoulder light
+    if (D2) rivets(arm, [[0.06*side,0.3,0.24],[0.24*side,0.08,0.26]]);
+    arm.add(cap(0.095, 0.36, suit, 0.04 * side, -0.34, 0, 0, 0, 0.08 * side));  // upper arm
+    arm.add(plate(0.24, 0.36, 0.26, main, 0.1 * side, -0.32, 0.03, 0, 0.4 * side)); // bicep guard
+    arm.add(cyl(0.09, 0.09, 0.18, dark, 0.05 * side, -0.56, 0, 0, 0, Math.PI / 2)); // elbow housing
+    if (D1) piston(arm, 0.14 * side, -0.44, -0.1, 0.36, 0.1 * side);     // elbow piston
+    arm.add(cyl(0.165, 0.135, 0.46, main, 0.06 * side, -0.8, 0.01));     // forearm armour
+    arm.add(plate(0.3, 0.42, 0.3, main, 0.06 * side, -0.8, 0.08, 0.03)); // forearm face plate
+    arm.add(tor(0.165, 0.03, dark, 0.06 * side, -0.6, 0.01, Math.PI / 2));
+    arm.add(tor(0.14, 0.026, trim, 0.06 * side, -1.0, 0.01, Math.PI / 2));
+    arm.add(cap(0.02, 0.26, glow, 0.2 * side, -0.8, 0.08));              // forearm light line
+    if (D2) vents(arm, 0.06 * side, -0.68, 0.24, 3, 0.12, 0.06);
+    arm.add(plate(0.28, 0.3, 0.28, dark, 0.06 * side, -1.14, 0.01));     // glove
+    if (D1) for (let kn = 0; kn < 4; kn++)                               // knuckle plates
+      arm.add(plate(0.07, 0.09, 0.1, chrome, 0.06 * side + (kn - 1.5) * 0.066, -1.26, 0.1, 0.4));
+    if (side < 0) for (let fg = 0; fg < 4; fg++)                         // fingers (free hand)
+      arm.add(cap(0.03, 0.11, dark, 0.06 * side + (fg - 1.5) * 0.06, -1.34, 0.06, 0.55, 0, (fg - 1.5) * 0.12));
+    if (side < 0) arm.add(cap(0.032, 0.1, dark, 0.06 * side + 0.15, -1.18, 0.08, 0.3, 0, -0.85)); // thumb
+    if (look.shoulders === 1) {                                          // Spiked pauldrons
       for (let sp = -1; sp <= 1; sp++)
-        arm.add(cone(0.085, 0.46, trim, 0.16 * side + sp * 0.05, 0.38, sp * 0.14, 0, 0, -0.5 * side));
-    } else if (look.shoulders === 2) {                                  // Bulwark shoulders
-      arm.add(sph(0.37, main, 0.08 * side, 0.08, 0, 1, 0.9, 1));
-      arm.add(sph(0.3, white, 0.37 * side, -0.08, 0, 0.35, 1.05, 1.1));
-    } else if (look.shoulders === 3) {                                  // Winged: elegant curved gold blades
-      arm.add(fin(0.42, 0.95, 0.04, trim, 0.18 * side, 0.16, -0.16, -0.2, 0.35 * side, -0.55 * side));
-      arm.add(fin(0.3, 0.72, 0.03, main, 0.26 * side, 0.2, -0.18, -0.2, 0.35 * side, -0.62 * side));
+        arm.add(cone(0.07, 0.52, trim, 0.14 * side + sp * 0.04, 0.48, sp * 0.15, 0, 0, -0.42 * side));
+      arm.add(cone(0.06, 0.4, chrome, 0.34 * side, 0.3, 0, 0, 0, -0.9 * side));
+    } else if (look.shoulders === 2) {                                   // Bulwark: tower shields
+      arm.add(plate(0.62, 0.66, 0.58, main, 0.12 * side, 0.08, 0, 0, 0, -0.08 * side));
+      arm.add(plate(0.16, 0.72, 0.62, white, 0.44 * side, -0.16, 0, 0, 0, 0.06 * side));
+      if (D2) rivets(arm, [[0.44*side,0.12,0.32],[0.44*side,-0.44,0.32]]);
+    } else if (look.shoulders === 3) {                                   // Winged: back-swept blade wings
+      arm.add(fin(0.4, 1.15, 0.035, trim, 0.16 * side, 0.2, -0.2, -0.35, 0.4 * side, -0.5 * side));
+      arm.add(fin(0.3, 0.9, 0.028, main, 0.28 * side, 0.24, -0.22, -0.35, 0.4 * side, -0.58 * side));
+      arm.add(fin(0.2, 0.62, 0.022, glow, 0.38 * side, 0.26, -0.24, -0.35, 0.4 * side, -0.66 * side));
     }
-    if (look.arms === 1) {                                              // Gauntlets: extra chunky
-      arm.add(cyl(0.23, 0.19, 0.46, main, 0.05 * side, -0.58, 0.02));
-      arm.add(tor(0.23, 0.042, trim, 0.05 * side, -0.38, 0.02, Math.PI / 2));
-      arm.add(sph(0.19, main, 0.06 * side, -0.88, 0.02, 1, 1.05, 1));
-    } else if (look.arms === 2) {                                       // Sleek arms
-      arm.add(cap(0.04, 0.44, glow, 0.22 * side, -0.44, 0.1));
-    } else if (look.arms === 3) {                                       // Blade fins: curved gold arm blades
-      arm.add(fin(0.34, 0.92, 0.035, trim, 0.22 * side, -0.88, -0.12, 0.15, 0.3 * side, 2.85 * side));
-      arm.add(fin(0.22, 0.66, 0.025, glow, 0.26 * side, -0.86, -0.14, 0.15, 0.3 * side, 2.85 * side));
+    if (look.arms === 1) {                                               // Gauntlets: siege fists
+      arm.add(cyl(0.21, 0.17, 0.5, main, 0.06 * side, -0.82, 0.02));
+      arm.add(tor(0.21, 0.038, trim, 0.06 * side, -0.6, 0.02, Math.PI / 2));
+      arm.add(plate(0.36, 0.36, 0.36, dark, 0.06 * side, -1.18, 0.02));
+      for (let kn = 0; kn < 4; kn++)
+        arm.add(plate(0.085, 0.11, 0.12, trim, 0.06 * side + (kn - 1.5) * 0.082, -1.32, 0.12, 0.4));
+    } else if (look.arms === 2) {                                        // Sleek: energy conduits
+      arm.add(cap(0.032, 0.52, glow, 0.22 * side, -0.62, 0.1));
+      arm.add(cap(0.02, 0.4, glow, -0.08 * side, -0.7, 0.14));
+    } else if (look.arms === 3) {                                        // Blade fins: forearm blades
+      arm.add(fin(0.32, 1.05, 0.032, trim, 0.24 * side, -1.18, -0.14, 0.15, 0.3 * side, 2.85 * side));
+      arm.add(fin(0.2, 0.76, 0.024, glow, 0.28 * side, -1.16, -0.16, 0.15, 0.3 * side, 2.85 * side));
     }
     g.add(arm); return arm;
   };
   const armL = mkArm(-1), armR = mkArm(1);
 
-  /* Buster cannon: rounded housing + tapered barrel + glowing rings.
-     Group origin at the fist so the sword transform can shrink it. */
-  const cannon = new THREE.Group(); cannon.position.set(0.06, -0.84, 0.3); armR.add(cannon);
-  cannon.add(sph(0.24, main, 0, 0, -0.08, 1, 1, 1.25));                 // housing
-  cannon.add(cyl(0.155, 0.2, 0.55, dark, 0, 0, 0.24, Math.PI / 2));     // tapered barrel
-  cannon.add(sph(0.19, white, 0, 0.14, 0.02, 1, 0.55, 1.3));            // top shell
-  for (let i = 0; i < 3; i++)
-    cannon.add(tor(0.185 - i * 0.014, 0.03, i === 1 ? trim : main, 0, 0, 0.08 + i * 0.17));
-  cannon.add(cap(0.035, 0.34, glow, 0, 0.2, 0.24, Math.PI / 2));        // top light rail
-  cannon.add(cyl(0.13, 0.13, 0.04, dark, 0, 0, 0.52, Math.PI / 2));     // muzzle bore
-  cannon.add(sph(0.075, glow, 0, 0, 0.54, 1, 1, 0.4));                  // muzzle glow core
-  for (const sd of [-1, 1])                                             // cannon side vents
-    for (let vt = 0; vt < 3; vt++)
-      cannon.add(box(0.03, 0.045, 0.16, dark, 0.21 * sd, 0.07 - vt * 0.07, 0.02));
-  const muzzle = tor(0.155, 0.048, glow, 0.06, -0.84, 0.84); armR.add(muzzle);
+  /* Buster cannon: segmented barrel, cooling fins, glow core.
+     Origin at the fist so the sword transform can shrink it. */
+  const cannon = new THREE.Group(); cannon.position.set(0.06, -1.14, 0.28); armR.add(cannon);
+  cannon.add(plate(0.42, 0.42, 0.52, main, 0, 0, -0.06));                // housing
+  cannon.add(plate(0.34, 0.2, 0.44, white, 0, 0.18, -0.02));             // top shell
+  cannon.add(cyl(0.14, 0.185, 0.52, dark, 0, 0, 0.3, Math.PI / 2));      // barrel
+  for (let i = 0; i < 4; i++)                                            // barrel segments
+    cannon.add(tor(0.175 - i * 0.012, 0.026, i % 2 ? trim : chrome, 0, 0, 0.1 + i * 0.15));
+  if (D2) for (let fIdx = 0; fIdx < 6; fIdx++) {                         // cooling fins
+    const a = fIdx / 6 * Math.PI * 2;
+    cannon.add(box(0.02, 0.09, 0.34, dark, Math.cos(a) * 0.19, Math.sin(a) * 0.19, 0.22, 0, 0, a));
+  }
+  cannon.add(cap(0.026, 0.4, glow, 0, 0.22, 0.28, Math.PI / 2));         // top light rail
+  cannon.add(cyl(0.115, 0.115, 0.05, rubber, 0, 0, 0.58, Math.PI / 2));  // muzzle bore
+  cannon.add(sph(0.065, glow, 0, 0, 0.6, 1, 1, 0.4));                    // muzzle glow core
+  for (const sd of [-1, 1]) if (D2) vents(cannon, 0.22 * sd, 0.08, 0.02, 3, 0.02, 0.07);
+  const muzzle = tor(0.14, 0.042, glow, 0.06, -1.14, 0.88); armR.add(muzzle);
   const chargeOrb = new THREE.Mesh(
     naviGeo("orb" + SEG, () => new THREE.SphereGeometry(0.2, SEG, Math.max(8, SEG - 4))),
     new THREE.MeshBasicMaterial({ color: 0xffd23e, transparent: true, opacity: 0.9 }));
-  chargeOrb.position.set(0.06, -0.84, 0.96); chargeOrb.visible = false; armR.add(chargeOrb);
+  chargeOrb.position.set(0.06, -1.14, 1.0); chargeOrb.visible = false; armR.add(chargeOrb);
 
-  /* Sword blade the buster arm transforms into for the Sword chip.
-     Group origin at the fist, blade extends forward (+z local), so
-     scaling the group on z grows/shrinks the blade out of the buster. */
+  /* Sword blade the buster arm transforms into (origin at fist). */
   const swordBlade = new THREE.Group();
-  swordBlade.position.set(0.06, -0.84, 0.3); swordBlade.visible = false; armR.add(swordBlade);
-  const bladeMat = mat(0xeaf7ff, 0x53c8ff, 1.25, 0.2);
-  swordBlade.add(cap(0.055, 0.3, glow, 0, 0, 0.08, 0, 0, Math.PI / 2)); // rounded guard
-  swordBlade.add(sph(0.09, trim, 0, 0, 0.08, 1, 1, 0.7));               // guard gem
-  swordBlade.add(box(0.06, 0.26, 1.2, bladeMat, 0, 0, 0.76));           // blade
-  swordBlade.add(cap(0.032, 1.1, glow, 0, 0.13, 0.76, Math.PI / 2));    // glowing edge
-  swordBlade.add(cone(0.16, 0.46, bladeMat, 0, 0, 1.58, Math.PI / 2, 0, 0, 0.32, 1)); // tip
+  swordBlade.position.set(0.06, -1.14, 0.28); swordBlade.visible = false; armR.add(swordBlade);
+  const bladeMat = mat(0xdff2ff, 0x53c8ff, 1.15, 0.16, 0.7);
+  swordBlade.add(cap(0.05, 0.34, dark, 0, 0, 0.08, 0, 0, Math.PI / 2));  // guard bar
+  swordBlade.add(sph(0.08, trim, 0, 0, 0.08, 1, 1, 0.7));                // guard gem
+  swordBlade.add(box(0.045, 0.22, 1.25, bladeMat, 0, 0, 0.78));          // blade
+  swordBlade.add(cap(0.026, 1.15, glow, 0, 0.11, 0.78, Math.PI / 2));    // glowing edge
+  swordBlade.add(cone(0.14, 0.48, bladeMat, 0, 0, 1.62, Math.PI / 2, 0, 0, 0.3, 1)); // tip
 
-  /* ---- Head: rounded helmet, anime face, gold crest fin,
-         round ear covers with glowing centres ---- */
-  const head = new THREE.Group(); head.position.y = 2.12; head.scale.setScalar(1.13); g.add(head); // bigger helmet
-  head.add(sph(0.37, main, 0, 0.03, -0.02, 1, 1.04, 1.02));             // helmet dome
-  head.add(sph(0.3, skin, 0, -0.1, 0.13, 0.88, 0.92, 0.82));            // face
-  head.add(sph(0.34, main, 0, 0.16, 0.06, 1.02, 0.72, 0.98));           // helmet brow shell
-  head.add(sph(0.37, white, 0, 0.1, -0.02, 0.42, 0.98, 1.0));           // bold centre helmet stripe
-  for (let f = -2; f <= 2; f++) {                                       // fringe spikes
-    const spike = cone(0.085, 0.3 - Math.abs(f) * 0.04, hair,
-      f * 0.115, 0.02 - Math.abs(f) * 0.015, 0.33, Math.PI * 0.94, 0, f * 0.16, 1, 0.55);
-    head.add(spike);
-  }
+  /* ---- Head: smaller, sharper. Armoured helmet with seams, brow
+         guard, glossy ear cores, swept crest blade ---- */
+  const head = new THREE.Group(); head.position.y = 2.66; g.add(head);
+  head.add(sph(0.31, main, 0, 0.04, -0.03, 0.94, 1.06, 1.0));            // helmet dome
+  head.add(plate(0.5, 0.3, 0.44, main, 0, 0.2, 0.05, 0.22));             // brow shell
+  head.add(plate(0.16, 0.44, 0.5, white, 0, 0.14, -0.02, 0.1));          // centre stripe plate
+  head.add(sph(0.245, skin, 0, -0.12, 0.11, 0.82, 0.98, 0.8));           // narrower face
+  head.add(plate(0.34, 0.16, 0.2, dark, 0, -0.34, 0.1, 0.25));           // jaw guard
   for (const sd of [-1, 1]) {
-    // eyes/brows/blush are painted in the face texture now
-    head.add(sph(0.14, main, 0.3 * sd, -0.18, 0.08, 0.5, 0.95, 0.9));     // cheek guards
-    head.add(fin(0.3, 0.46, 0.045, main, 0.32 * sd, 0.14, -0.08, -0.25, 0.5 * sd, -0.5 * sd)); // extruded side fin
-    head.add(fin(0.2, 0.34, 0.03, glow, 0.38 * sd, 0.18, -0.08, -0.25, 0.5 * sd, -0.5 * sd));
-    const ear = cyl(0.185, 0.185, 0.12, main, 0.37 * sd, -0.02, 0, 0, 0, Math.PI / 2); // big circular ear cover
-    head.add(ear);                                                        // ear cover
-    head.add(tor(0.185, 0.035, trim, 0.43 * sd, -0.02, 0, 0, Math.PI / 2)); // gold ear ring
-    head.add(sph(0.095, coreM, 0.44 * sd, -0.02, 0, 0.45, 1, 1));         // red ear emblem centre
+    head.add(plate(0.14, 0.3, 0.3, main, 0.24 * sd, -0.16, 0.05, 0.1, 0.35 * sd)); // cheek armour
+    head.add(fin(0.24, 0.5, 0.035, main, 0.27 * sd, 0.16, -0.1, -0.4, 0.55 * sd, -0.55 * sd)); // side blade fin
+    head.add(cyl(0.14, 0.14, 0.1, dark, 0.3 * sd, -0.02, 0, 0, 0, Math.PI / 2));   // ear housing
+    head.add(tor(0.14, 0.026, trim, 0.35 * sd, -0.02, 0, 0, Math.PI / 2));         // gold ear ring
+    head.add(sph(0.075, visor, 0.36 * sd, -0.02, 0, 0.45, 1, 1));                  // glossy ear core
+    head.add(sph(0.03, glow, 0.39 * sd, -0.02, 0, 0.4, 1, 1));
+    if (D2) head.add(cap(0.014, 0.3, chrome, 0.2 * sd, 0.3, -0.16, 0.3, 0, -0.3 * sd)); // helmet seam rail
   }
-  // nose/smile painted in the face texture
-  head.add(sph(0.18, main, 0, -0.36, 0.12, 1.15, 0.45, 0.8));           // jaw guard
-  head.add(fin(0.34, 0.68, 0.05, trim, 0, 0.3, -0.12, -0.38, Math.PI / 2, 0)); // extruded gold crest
-  head.add(fin(0.22, 0.5, 0.03, glow, 0, 0.32, -0.1, -0.38, Math.PI / 2, 0));  // crest glow core
-  if (look.head === 1) {                                                 // Horned
-    for (const sd of [-1, 1])
-      head.add(cone(0.1, 0.58, trim, 0.31 * sd, 0.44, 0, 0, 0, -0.55 * sd));
-  } else if (look.head === 2) {                                          // Scout: visor + antenna
-    head.add(sph(0.3, mat(0x06121f, 0x53e9ff, 0.9, 0.2), 0, -0.04, 0.24, 1.05, 0.42, 0.62));
-    head.add(cyl(0.02, 0.02, 0.62, white, 0.29, 0.56, -0.05, 0, 0, -0.22));
-    head.add(sph(0.06, glow, 0.36, 0.86, -0.05));
-  } else if (look.head === 3) {                                          // Royal crown
+  for (let f = -2; f <= 2; f++)                                          // swept dark fringe
+    head.add(cone(0.062, 0.26 - Math.abs(f) * 0.035, hair,
+      f * 0.088, 0.03 - Math.abs(f) * 0.012, 0.27, Math.PI * 0.96, 0, f * 0.2, 1, 0.5));
+  head.add(fin(0.3, 0.78, 0.045, trim, 0, 0.3, -0.14, -0.5, Math.PI / 2, 0));  // crest blade
+  head.add(fin(0.19, 0.56, 0.026, glow, 0, 0.32, -0.12, -0.5, Math.PI / 2, 0)); // crest glow inlay
+  if (D2) rivets(head, [[-0.16,0.3,0.24],[0.16,0.3,0.24]]);
+  if (look.head === 1) {                                                 // Horned: swept war horns
+    for (const sd of [-1, 1]) {
+      head.add(cone(0.075, 0.66, trim, 0.26 * sd, 0.44, -0.02, -0.25, 0, -0.6 * sd));
+      head.add(tor(0.085, 0.024, dark, 0.2 * sd, 0.24, 0, 0, 0, -0.6 * sd));
+    }
+  } else if (look.head === 2) {                                          // Scout: visor + sensor mast
+    head.add(plate(0.46, 0.16, 0.24, visor, 0, -0.06, 0.24, 0.12));
+    head.add(cap(0.018, 0.34, glow, 0, -0.06, 0.37, 0, 0, Math.PI / 2));
+    head.add(cyl(0.014, 0.014, 0.66, chrome, 0.24, 0.58, -0.08, 0, 0, -0.2));
+    head.add(sph(0.045, glow, 0.31, 0.9, -0.08));
+  } else if (look.head === 3) {                                          // Royal: crown of blades
     for (let sp = -2; sp <= 2; sp++)
-      head.add(cone(0.07, 0.36 - Math.abs(sp) * 0.05, trim,
-        sp * 0.145, 0.46, 0.1 - Math.abs(sp) * 0.045));
-    const band = tor(0.34, 0.045, trim, 0, 0.3, 0.02, Math.PI / 2);
-    band.scale.set(1, 0.92, 1); head.add(band);
+      head.add(fin(0.13, 0.44 - Math.abs(sp) * 0.06, 0.03, trim,
+        sp * 0.12, 0.36, 0.06 - Math.abs(sp) * 0.04, -0.15, 0, sp * 0.16));
+    const band = tor(0.29, 0.038, trim, 0, 0.32, 0, Math.PI / 2);
+    band.scale.set(0.95, 0.95, 1); head.add(band);
+    head.add(sph(0.05, coreM, 0, 0.34, 0.28, 1, 1, 0.55));
   }
 
-  /* Shield bubble */
+  /* Shield bubble sized to the taller frame */
   const bubble = new THREE.Mesh(
-    naviGeo("bubble" + SEG, () => new THREE.SphereGeometry(1.08, SEG + 4, SEG)),
-    new THREE.MeshBasicMaterial({ color: col.hex, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
-  bubble.position.y = 1.3; bubble.scale.set(1, 1.18, 1); bubble.visible = false; g.add(bubble);
+    naviGeo("bubble31" + SEG, () => new THREE.SphereGeometry(1.12, SEG + 4, SEG)),
+    new THREE.MeshBasicMaterial({ color: col.hex, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }));
+  bubble.position.y = 1.62; bubble.scale.set(1, 1.34, 1); bubble.visible = false; g.add(bubble);
 
-  /* Scarf/ribbon behind the neck: segmented planes, sine-flow animated
-     in animateNavi (cheap cloth). Colour follows the Navi. */
-  const scarfMat = mat(col.hex, col.hex, 0.3, 0.55);
-  scarfMat.side = THREE.DoubleSide;
+  /* Tattered tech-ribbon (mature scarf): dark segmented banner with a
+     glowing edge, sine-flow animated in animateNavi. */
+  const ribbonMat = mat(new THREE.Color(col.hex).multiplyScalar(0.42).getHex(), col.hex, 0.16, 0.72, 0.1);
+  ribbonMat.side = THREE.DoubleSide;
   const scarf = [];
-  let scarfParent = torso, scarfY = 0.44;
+  let scarfParent = torso, scarfY = 0.56;
   for (let sg = 0; sg < 5; sg++) {
     const segG = new THREE.Group();
-    segG.position.set(0, sg === 0 ? scarfY : -0.17, sg === 0 ? -0.24 : 0);
+    segG.position.set(0.1, sg === 0 ? scarfY : -0.2, sg === 0 ? -0.3 : 0);
     const seg = new THREE.Mesh(
-      naviGeo("scarf" + sg, () => new THREE.PlaneGeometry(0.3 - sg * 0.028, 0.2, 1, 1)), scarfMat);
-    seg.position.y = -0.09; segG.add(seg);
-    if (sg === 4) {  // glowing scarf tip
-      const tip = new THREE.Mesh(naviGeo("scarfTip", () => new THREE.PlaneGeometry(0.16, 0.07)), glow);
-      tip.material = glow; tip.position.y = -0.2; segG.add(tip);
+      naviGeo("ribbon" + sg, () => new THREE.PlaneGeometry(0.24 - sg * 0.026, 0.24, 1, 1)), ribbonMat);
+    seg.position.y = -0.11; segG.add(seg);
+    const edge = new THREE.Mesh(naviGeo("ribbonEdge" + sg,
+      () => new THREE.PlaneGeometry(0.035, 0.24)), glow);
+    edge.position.set(-0.1 + sg * 0.013, -0.11, 0.004); segG.add(edge);
+    if (sg === 4) {
+      const tip = new THREE.Mesh(naviGeo("ribbonTip", () => new THREE.PlaneGeometry(0.13, 0.06)), glow);
+      tip.position.y = -0.25; segG.add(tip);
     }
     scarfParent.add(segG); scarf.push(segG); scarfParent = segG;
   }
-  torso.add(tor(0.21, 0.07, scarfMat, 0, 0.46, -0.04, Math.PI / 2));    // scarf wrap
+  torso.add(tor(0.2, 0.055, ribbonMat, 0, 0.58, -0.05, Math.PI / 2));    // ribbon wrap
 
-  /* Toon outlines: inverted hulls on major parts only (draw-call sane).
-     Eco skips them; higher tiers outline smaller parts too. */
-  const outlineMin = [Infinity, 0.31, 0.25, 0.2][clamp(qualityTier, 0, 3)];
+  /* Edge definition: thin dark inverted hulls on the largest parts only
+     (subtle now — materials carry the detail). Eco skips them. */
+  const outlineMin = [Infinity, 0.36, 0.3, 0.25][TIER];
   if (outlineMin !== Infinity) {
     const targets = [];
     g.traverse(o => {
       if (!o.isMesh || o === bubble || o === chargeOrb) return;
       if (!o.material || o.material.transparent) return;
-      if (o.material.emissiveIntensity > 1) return;      // glow parts stay clean
+      if (o.material.emissiveIntensity > 1) return;
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
       const r = o.geometry.boundingSphere.radius *
         Math.max(Math.abs(o.scale.x), Math.abs(o.scale.y), Math.abs(o.scale.z));
       if (r >= outlineMin) targets.push([r, o]);
     });
-    // Cap outline draw calls: only the largest parts get inked.
     targets.sort((a, b) => b[0] - a[0]);
-    const outlineCap = [0, 14, 22, 30][clamp(qualityTier, 0, 3)];
+    const outlineCap = [0, 10, 16, 22][TIER];
     for (const [, o] of targets.slice(0, outlineCap)) {
       const ol = new THREE.Mesh(o.geometry, naviOutlineMat());
-      ol.scale.setScalar(qualityTier >= 3 ? 1.045 : 1.06);
+      ol.scale.setScalar(TIER >= 3 ? 1.024 : 1.03);
       ol.raycast = () => {}; o.add(ol);
     }
   }
 
   g.rotation.y = slot === 0 ? Math.PI / 2 : -Math.PI / 2;   // face opponent
-  g.scale.setScalar(0.86);
+  g.scale.setScalar(0.8);                                    // taller frame, same panel footprint
   (targetScene || scene).add(g);
   const start = panelToWorld(slot === 0 ? 1 : 4, 1);
   return { group: g, legL, legR, armL, armR, head, torso, core, chargeOrb, cannon, muzzle, swordBlade, bladeMat, bubble, mats, scarf, glowMat: glow, coreMat: coreM,
@@ -2365,7 +2538,7 @@ function animateNavi(navi, v, slot, t, dt) {
     });
   }
   // Circuit light strips pulse; chest core flares while charging
-  if (navi.glowMat) navi.glowMat.emissiveIntensity = 1.55 + Math.sin(t * 4.2 + slot * 2) * 0.45 + (v.charge || 0) * 1.4;
+  if (navi.glowMat) navi.glowMat.emissiveIntensity = 1.4 + Math.sin(t * 4.2 + slot * 2) * 0.35 + (v.charge || 0) * 1.4;
   if (navi.coreMat) navi.coreMat.emissiveIntensity = 0.85 + (v.charge || 0) * 2.2;
   navi.torso.rotation.z = moving ? Math.sin(t * 17) * 0.05 : 0;
   // Charge orb
@@ -2386,7 +2559,7 @@ function animateNavi(navi, v, slot, t, dt) {
   for (const m of navi.mats) {
     if (m.emissiveIntensity !== undefined && m.userData.baseEI === undefined) m.userData.baseEI = m.emissiveIntensity;
   }
-  navi.group.scale.setScalar(flash ? 0.92 : 0.86);
+  navi.group.scale.setScalar(flash ? 0.855 : 0.8);
   navi.core.scale.setScalar(1 + Math.sin(t * 5 + slot) * 0.18 + (v.charge || 0) * 0.35);
   if (v.dead) {
     navi.group.rotation.x += (-Math.PI / 2.15 - navi.group.rotation.x) * Math.min(1, dt * 5);
@@ -2861,7 +3034,7 @@ function renderLooks() {
 }
 renderLooks();
 
-/* NAVI LOOKS preview (Build 30): live 3D turntable of the ACTUAL
+/* NAVI LOOKS preview (Build 30, model Build 31): live 3D turntable of the ACTUAL
    battle model — same buildNavi builder, current colour + Looks —
    rotating on a glowing disc. Drag to spin (auto-rotate resumes
    after a pause); renderer pauses off-screen, in battle and when
@@ -2881,12 +3054,14 @@ function lookPreviewInit() {
   lookRenderer.setClearColor(0x000000, 0);
   lookScene = new THREE.Scene();
   lookCamera = new THREE.PerspectiveCamera(40, 320 / 300, 0.1, 50);
-  lookCamera.position.set(0, 1.5, 5.6);
-  lookCamera.lookAt(0, 1.22, 0);
-  lookScene.add(new THREE.AmbientLight(0x8899ff, 0.85));
-  const key = new THREE.DirectionalLight(0xffffff, 1.25);
+  lookCamera.position.set(0, 1.62, 5.9);
+  lookCamera.lookAt(0, 1.34, 0);
+  lookRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+  lookRenderer.toneMappingExposure = 1.12;
+  lookScene.add(new THREE.HemisphereLight(0x9db8ff, 0x141a30, 0.9));
+  const key = new THREE.DirectionalLight(0xfff2df, 1.6);
   key.position.set(3, 6, 5); lookScene.add(key);
-  const rim = new THREE.DirectionalLight(0x7df9ff, 0.55);
+  const rim = new THREE.DirectionalLight(0x7df9ff, 0.95);
   rim.position.set(-4, 3, -4); lookScene.add(rim);
   lookGlowLight = new THREE.PointLight(0x18b7ff, 0.9, 12);
   lookGlowLight.position.set(0, 0.6, 2.2); lookScene.add(lookGlowLight);
@@ -2970,7 +3145,7 @@ function lookPreviewFrame(tMs, still) {
       segG.rotation.x = -0.4 + Math.sin(t * 4.5 + i * 1.15) * 0.07;
       segG.rotation.z = Math.sin(t * 3.4 + i * 0.9) * 0.09;
     });
-    if (lookNavi.glowMat) lookNavi.glowMat.emissiveIntensity = 1.55 + Math.sin(t * 4.2) * 0.45;
+    if (lookNavi.glowMat) lookNavi.glowMat.emissiveIntensity = 1.4 + Math.sin(t * 4.2) * 0.35;
     lookNavi.core.scale.setScalar(1 + Math.sin(t * 5) * 0.15);
   }
   lookNavi.group.rotation.y = lookAngle;
@@ -3018,7 +3193,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 30;
+const CURRENT_BUILD = 31;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
