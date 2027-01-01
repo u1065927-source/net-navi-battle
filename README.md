@@ -313,3 +313,6 @@ queue, CUSTOM gauge reopen, 25 Program Advance recipes with hint + combine,
 combined buster tap/hold) merged with Anthony's Build 42 (armour over base
 body, swipe slot strips, hero/villain preset cards, detailed animation,
 text-overflow fixes). Card thumbnails in `assets/cards/` already live.
+
+## Build 44 — chip select in original chip row
+Peter asked for no select window: the 4 drawn chips appear in the original bottom chip row, tap to set order, green OK chip confirms; queued chips stay in the same row with first chip tap-to-use.

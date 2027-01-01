@@ -354,19 +354,13 @@
     text-shadow: 0 1px 3px rgba(0,0,0,.65); }
   .bagChip small { display: block; font-weight: 700; opacity: .92; font-size: 10.5px; margin-top: 2px; }
   .bagChip:disabled { opacity: .38; cursor: default; }
-  #chipSelect { position: fixed; left: 50%; top: 54%; transform: translate(-50%,-50%); z-index: 40;
-    width: min(94vw, 560px); background: linear-gradient(160deg, rgba(10,38,88,.96), rgba(4,16,48,.97));
-    border: 2px solid rgba(94,231,255,.8); border-radius: 8px 22px 8px 22px; padding: 14px;
-    box-shadow: 0 18px 44px rgba(0,0,0,.65), 0 0 24px rgba(46,197,255,.35); text-align: center; }
-  .selTitle { color: #eaf6ff; font-weight: 1000; letter-spacing: .06em; margin-bottom: 10px; }
-  #selChips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .selChip { position: relative; min-height: 92px; }
-  .selChip .ord { position: absolute; top: -8px; right: -6px; background: #ffe95e; color: #231a00;
-    border-radius: 50%; width: 26px; height: 26px; line-height: 26px; font-weight: 1000; }
-  .selChip.picked { outline: 3px solid #ffe95e; }
-  #selHint { color: #ffe95e; font-weight: 900; min-height: 22px; margin: 8px 0 2px; }
-  #selOk { background: linear-gradient(180deg,#37e08b,#0f7038); color: #fff; border: 2px solid #b6ff5e;
-    border-radius: 6px 18px 6px 18px; font-size: 20px; font-weight: 1000; padding: 12px 54px; cursor: pointer; }
+  .chip { position: relative; }
+  .chip .ord { position: absolute; top: -8px; right: -6px; background: #ffe95e; color: #231a00;
+    border-radius: 50%; width: 24px; height: 24px; line-height: 24px; font-weight: 1000; font-size: 13px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  .chip.picked { outline: 3px solid #ffe95e; }
+  .chip.okBtn { background: linear-gradient(180deg,#37e08b,#0f7038); }
+  .chip.paHint { outline: 3px solid #ff5ec4; }
   .howto { font-size: 13.5px; line-height: 1.55; color: #c6d7fa; }
   .howto b { color: #fff; }
   .qRow { display: flex; gap: 8px; margin-top: 4px; }
@@ -622,12 +616,7 @@
 </div>
 
 <div id="chips"></div>
-<div id="chipSelect" style="display:none">
-  <div class="selTitle">🃏 SELECT CHIPS — tap in the order you'll use them</div>
-  <div id="selChips"></div>
-  <div id="selHint"></div>
-  <button id="selOk">✔ OK</button>
-</div>
+
 
 <div id="topBtns">
   <button class="smallBtn" id="muteBtn" aria-label="Mute">🔊</button>
@@ -856,7 +845,7 @@
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order (D-pad stays usable). Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 43 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 44 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -4127,56 +4116,48 @@ function requestRematch() {
     showBanner("REMATCH?", "Waiting for the host…", [{ label: "Back to lobby", alt: true, fn: leaveToLobby }], "wait-rematch");
   } else if (state && state.phase === "over") resetForRematch();
 }
-let selectedOrder = [], selectConfirmed = false, selSignature = "";
+let selectedOrder = [], selectConfirmed = false;
 function renderChips(me) {
   const queue = (me && me.queue) || [];
-  const sig = queue.join(",") + "|" + (state ? state.phase : "");
-  if (sig !== chipSignature) {
-    chipSignature = sig;
-    const box = $("chips"); box.innerHTML = "";
+  const selecting = state && state.phase === "select" && me && !selectConfirmed && !me.ready;
+  const sig = (state ? state.phase : "") + "|" + (selecting ? me.hand.join(",") + "|" + selectedOrder.join(",") : queue.join(","));
+  if (sig === chipSignature) return;
+  chipSignature = sig;
+  const box = $("chips"); box.innerHTML = "";
+  const mkChip = (key, label, sub, cls, onTap, ord) => {
+    const ch = key ? CHIPS[key] : null;
     const btn = document.createElement("button");
-    if (queue.length) {
-      const ch = CHIPS[queue[0]];
-      btn.className = "chip"; btn.style.background = ch.css;
-      btn.innerHTML = "<span class='icon'>" + ch.icon + "</span>▶ USE: " + ch.name +
-        "<small>" + ch.desc + (queue.length > 1 ? " · next: " + queue.slice(1).map(k => CHIPS[k].name).join(" → ") : "") + "</small>";
-      btn.addEventListener("pointerdown", e => { e.preventDefault(); ensureAudio(); buzz(18); sendInput("useChip"); });
-    } else {
-      btn.className = "chip empty";
-      btn.innerHTML = "<span class='icon'>·</span>No chips queued<small>Fill CUSTOM, then tap CUSTOM</small>";
-      btn.disabled = true;
-    }
+    btn.className = "chip " + (cls || "");
+    if (ch) btn.style.background = ch.css;
+    btn.innerHTML = (ord ? "<span class='ord'>" + ord + "</span>" : "") +
+      "<span class='icon'>" + (ch ? ch.icon : "·") + "</span>" + label + "<small>" + sub + "</small>";
+    if (onTap) btn.addEventListener("pointerdown", e => { e.preventDefault(); ensureAudio(); buzz(18); onTap(); });
+    else btn.disabled = true;
     box.appendChild(btn);
-  }
-  renderSelect(me);
-}
-function renderSelect(me) {
-  const overlay = $("chipSelect");
-  const show = state && state.phase === "select" && me && !selectConfirmed && !me.ready;
-  overlay.style.display = show ? "block" : "none";
-  if (!show) { selSignature = ""; return; }
-  const sig = me.hand.join(",") + "|" + selectedOrder.join(",");
-  if (sig === selSignature) return;
-  selSignature = sig;
-  const box = $("selChips"); box.innerHTML = "";
-  me.hand.forEach((key, i) => {
-    const ch = CHIPS[key], b = document.createElement("button");
-    const ord = selectedOrder.indexOf(i);
-    b.className = "bagChip selChip" + (ord >= 0 ? " picked" : ""); b.style.background = ch.css;
-    b.innerHTML = (ord >= 0 ? "<span class='ord'>" + (ord + 1) + "</span>" : "") +
-      ch.icon + " " + ch.name + "<small>" + ch.desc + "</small>";
-    b.addEventListener("click", () => {
-      ensureAudio(); sfx.click();
-      const at = selectedOrder.indexOf(i);
-      if (at >= 0) selectedOrder.splice(at, 1); else selectedOrder.push(i);
-      selSignature = ""; renderSelect(me);
+    return btn;
+  };
+  if (selecting) {
+    const pa = matchPA(selectedOrder.map(i => me.hand[i]));
+    me.hand.forEach((key, i) => {
+      const ord = selectedOrder.indexOf(i);
+      mkChip(key, CHIPS[key].name, CHIPS[key].desc, (ord >= 0 ? "picked" : "") + (pa ? " paHint" : ""),
+        () => { const at = selectedOrder.indexOf(i);
+          if (at >= 0) selectedOrder.splice(at, 1); else selectedOrder.push(i);
+          chipSignature = ""; renderChips(me); }, ord >= 0 ? ord + 1 : 0);
     });
-    box.appendChild(b);
-  });
-  const queue = selectedOrder.map(i => me.hand[i]);
-  const pa = matchPA(queue);
-  $("selHint").textContent = pa ? "✨ PROGRAM ADVANCE: " + CHIPS[pa.pa].name + "!" :
-    selectedOrder.length ? "Order: " + queue.map(k => CHIPS[k].name).join(" → ") : "Tap chips to queue them, then OK";
+    mkChip(null, "✔ OK", pa ? "✨ " + CHIPS[pa.pa].name + "!" : "confirm order", "okBtn",
+      () => { selectConfirmed = true; chipSignature = "";
+        sendInput("selectOrder", selectedOrder.slice()); renderChips(me); });
+  } else if (queue.length) {
+    queue.forEach((key, i) => {
+      if (i === 0) mkChip(key, "▶ " + CHIPS[key].name, "tap to use · " + CHIPS[key].desc, "",
+        () => sendInput("useChip"), 1);
+      else mkChip(key, CHIPS[key].name, CHIPS[key].desc, "empty", null, i + 1);
+    });
+  } else {
+    mkChip(null, state && state.phase === "select" ? "Waiting…" : "No chips",
+      state && state.phase === "select" ? "opponent selecting" : "fill CUSTOM, tap CUSTOM", "empty", null, 0);
+  }
 }
 function updateHUD() {
   if (!state) return;
@@ -4629,11 +4610,6 @@ document.addEventListener("keyup", e => {
 });
 $("redrawBtn").textContent = "🃏 CUSTOM";
 $("redrawBtn").addEventListener("pointerdown", e => { e.preventDefault(); buzz(18); sendInput("redraw"); });
-$("selOk").addEventListener("click", () => {
-  ensureAudio(); sfx.click(); buzz(24);
-  selectConfirmed = true; $("chipSelect").style.display = "none";
-  sendInput("selectOrder", selectedOrder.slice());
-});
 $("muteBtn").addEventListener("click", () => {
   muted = !muted; $("muteBtn").textContent = muted ? "🔇" : "🔊";
   profile.muted = muted; saveCloud();
@@ -5434,7 +5410,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 43;
+const CURRENT_BUILD = 44;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
