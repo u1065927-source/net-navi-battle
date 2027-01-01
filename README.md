@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 19
+# Net Navi Battle — Build 20
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -103,7 +103,7 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 19
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 20
   refines the PET menu: fixed-aspect shield shell with smooth curvature
   and a broad rounded bottom, gold trim, attached grip, small screen with
   square anime Navi portrait, red JACK IN core button (creates a room),
@@ -125,3 +125,6 @@ every minute. A newer build reloads automatically in the lobby — no
 reinstalling. Mid-battle, the update waits until the battle ends. Bump
 `CURRENT_BUILD` in `index.html`, `version.json` and the service-worker
 cache name together for every release.
+
+
+Navi Customizer: place shaped programs on a 5x5 grid (solid programs avoid the command line, plus programs must touch it); builds save on-device and apply in battle.

@@ -332,6 +332,23 @@
     .petCoreRow { padding-top: 10px; }
     #coreBtn { width: 92px; height: 92px; }
   }
+
+  /* Navi Customizer */
+  .custWrap { display:flex; gap:14px; flex-wrap:wrap; }
+  .custGrid { display:grid; grid-template-columns:repeat(5,44px); gap:4px; }
+  .custCell { width:44px; height:44px; border-radius:8px; border:2px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.05); color:#fff; font-weight:900; font-size:15px; cursor:pointer; padding:0; }
+  .custCell.cmd { border-color:#ffd23e; background:rgba(255,210,62,.14); }
+  .custPalette { display:flex; flex-direction:column; gap:6px; flex:1; min-width:180px; }
+  .custProg { text-align:left; border-radius:10px; border:2px solid rgba(255,255,255,.2); color:#fff;
+    padding:7px 10px; cursor:pointer; font-size:13px; background:rgba(255,255,255,.06); }
+  .custProg.sel { border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.35); }
+  .custProg.placed { opacity:.45; }
+  .custProg b { display:block; font-size:14px; }
+  .custBtns { display:flex; gap:8px; margin-top:10px; }
+  .custBtns button { flex:1; padding:10px; border-radius:10px; border:0; font-weight:800; cursor:pointer;
+    background:linear-gradient(180deg,#2e9be0,#145a9e); color:#fff; }
+  #custStats { margin-top:10px; font-size:13px; color:#bfe3ff; line-height:1.5; }
 </style>
 </head>
 <body>
@@ -437,7 +454,7 @@
             <div class="petMenu">
               <button class="bigBtn lobbyBtn create" id="createBtn">▶ CREATE ROOM</button>
               <button class="bigBtn lobbyBtn practice" id="practiceBtn">🤖 PRACTICE VS CPU</button>
-              <button class="bigBtn lobbyBtn loadout" id="loadoutBtn" disabled title="Skills and gear are coming soon">⚙ LOADOUT · SOON</button>
+              <button class="bigBtn lobbyBtn loadout" id="loadoutBtn">⚙ CUSTOMIZER</button>
             </div>
             <div class="petCodeArea">
             <div id="roomCodeBox">
@@ -479,13 +496,34 @@
         <div id="perfLine"></div>
       </div>
 
+      
+      <div class="panel" id="custPanel">
+        <label>NAVI CUSTOMIZER — BUILD YOUR NAVI</label>
+        <div style="font-size:13px;color:#bfe3ff;margin-bottom:10px">
+          Tap a program, then tap the grid to place it. Tap a placed block to remove it.
+          <b style="color:#ffd23e">Solid programs</b> can't touch the gold command line;
+          <b style="color:#ffd23e">plus programs</b> must touch it. Your build applies in every battle and is saved on this phone.
+        </div>
+        <div class="custWrap">
+          <div>
+            <div class="custGrid" id="custGrid"></div>
+            <div class="custBtns">
+              <button id="custRotate">⟳ Rotate</button>
+              <button id="custClear">Clear</button>
+            </div>
+          </div>
+          <div class="custPalette" id="custPalette"></div>
+        </div>
+        <div id="custStats"></div>
+      </div>
+
       <div class="panel howto">
         <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row. Elemental swords slash a column for 80 — double if they beat your opponent's element (your colour is your element: Cyan=Aqua, Red=Fire, Green=Wood, Gold=Elec). <b>Cust Sword</b> hits harder the fuller your CUSTOM gauge is. <b>Step Sword</b> jumps you two panels forward, then slashes the column in front. Hold <b>Sword + Wide Sword + Long Sword</b> together and use one for the <b>Life Sword</b> combo: 200 damage across the 2×3 area in front!
         Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 19 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 20 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -498,7 +536,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 19
+   Net Navi Battle — Build 20
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -553,6 +591,84 @@ const CHIPS = {
   aegis:  { name:"Aegis",  icon:"⛨", desc:"Invincible 2.5s", css:"linear-gradient(180deg,#1597b8,#0b5f78)" }
 };
 const CHIP_KEYS = Object.keys(CHIPS);
+
+/* ---------------- Navi Customizer ----------------
+   Original program-block system: place shaped programs on a 5x5 grid.
+   Solid programs must avoid the command line (middle row); plus
+   programs must touch it. Each program can be installed once. */
+const CUST_W = 5, CUST_H = 5, CUST_CMD = 2;
+const PROGRAMS = {
+  power:    { name:"Power Core",  desc:"Buster +4 damage",        css:"#e03b4e", plus:false, shape:[[0,0],[1,0],[0,1]] },
+  vitality: { name:"Vitality",    desc:"+60 max HP",              css:"#2fae4f", plus:false, shape:[[0,0],[1,0],[0,1],[1,1]] },
+  swift:    { name:"Swift Boots", desc:"Move 22% faster",         css:"#e0c01f", plus:false, shape:[[0,0],[1,0],[2,0]] },
+  custom:   { name:"Custom Core", desc:"CUSTOM gauge 30% faster", css:"#8c4de0", plus:false, shape:[[0,0],[1,0],[2,0],[1,1]] },
+  blade:    { name:"Blade Amp",   desc:"Sword chips +20 damage",  css:"#2e9be0", plus:false, shape:[[0,0],[0,1],[1,1]] },
+  coil:     { name:"Charge Coil", desc:"Charge shot +25 damage",  css:"#e07b1f", plus:false, shape:[[0,0],[0,1],[0,2]] },
+  guard:    { name:"Guard Chip",  desc:"Shield lasts +0.4s",      css:"#18b7ff", plus:true,  shape:[[0,0],[1,0]] },
+  regen:    { name:"Regen Chip",  desc:"Restore 3 HP per second", css:"#ff5ec4", plus:true,  shape:[[0,0]] },
+  float:    { name:"Float Chip",  desc:"Post-hit invincibility +0.4s", css:"#eaf7ff", plus:true, shape:[[0,0],[0,1]] },
+  magnet:   { name:"Magnet Chip", desc:"Start battle with half CUSTOM gauge", css:"#ffb300", plus:true, shape:[[0,0]] }
+};
+function custCells(key, x, y, rot) {
+  let cells = PROGRAMS[key].shape.map(([cx, cy]) => [cx, cy]);
+  for (let i = 0; i < ((rot % 4) + 4) % 4; i++) cells = cells.map(([cx, cy]) => [cy, -cx]);
+  const minX = Math.min(...cells.map(c => c[0])), minY = Math.min(...cells.map(c => c[1]));
+  return cells.map(([cx, cy]) => [x + cx - minX, y + cy - minY]);
+}
+function custCanPlace(placed, key, x, y, rot) {
+  if (!PROGRAMS[key] || placed.some(pl => pl.key === key)) return false;
+  const cells = custCells(key, x, y, rot);
+  const occupied = new Set();
+  for (const pl of placed) for (const [cx, cy] of custCells(pl.key, pl.x, pl.y, pl.rot)) occupied.add(cx + "," + cy);
+  for (const [cx, cy] of cells) {
+    if (cx < 0 || cy < 0 || cx >= CUST_W || cy >= CUST_H) return false;
+    if (occupied.has(cx + "," + cy)) return false;
+  }
+  const touchesCmd = cells.some(([, cy]) => cy === CUST_CMD);
+  return PROGRAMS[key].plus ? touchesCmd : !touchesCmd;
+}
+function sanitizeCust(list) {
+  const out = [];
+  if (!Array.isArray(list)) return out;
+  for (const pl of list.slice(0, 10)) {
+    if (!pl || !PROGRAMS[pl.key]) continue;
+    const cand = { key: pl.key, x: pl.x | 0, y: pl.y | 0, rot: ((pl.rot | 0) % 4 + 4) % 4 };
+    if (custCanPlace(out, cand.key, cand.x, cand.y, cand.rot)) out.push(cand);
+  }
+  return out;
+}
+function custStats(placed) {
+  const st = { hp:0, buster:0, sword:0, move:1, gauge:1, shield:0, charge:0, regen:0, iframes:0, startGauge:0 };
+  for (const pl of placed) {
+    if (pl.key === "power") st.buster += 4;
+    else if (pl.key === "vitality") st.hp += 60;
+    else if (pl.key === "swift") st.move *= 0.78;
+    else if (pl.key === "custom") st.gauge *= 1.3;
+    else if (pl.key === "blade") st.sword += 20;
+    else if (pl.key === "coil") st.charge += 25;
+    else if (pl.key === "guard") st.shield += 400;
+    else if (pl.key === "regen") st.regen += 3;
+    else if (pl.key === "float") st.iframes += 400;
+    else if (pl.key === "magnet") st.startGauge = 0.5;
+  }
+  return st;
+}
+const CUST_DEFAULT = [
+  { key:"power", x:0, y:0, rot:0 }, { key:"vitality", x:3, y:0, rot:0 },
+  { key:"guard", x:0, y:2, rot:0 }, { key:"swift", x:0, y:3, rot:0 }
+];
+const CUST_CPU = [
+  { key:"blade", x:0, y:0, rot:0 }, { key:"vitality", x:3, y:0, rot:0 },
+  { key:"regen", x:2, y:2, rot:0 }, { key:"swift", x:0, y:4, rot:0 }
+];
+let custPlaced = sanitizeCust(CUST_DEFAULT);
+try {
+  const savedCust = JSON.parse(localStorage.getItem("netNaviCust") || "null");
+  if (savedCust) custPlaced = sanitizeCust(savedCust);
+} catch(e) {}
+function saveCust() {
+  try { localStorage.setItem("netNaviCust", JSON.stringify(custPlaced)); } catch(e) {}
+}
 const panelToWorld = (c, r) => ({ x: (c - 2.5) * PANEL, z: (r - 1) * PANEL });
 
 /* ---------------- Sound (synth) + haptics ---------------- */
@@ -723,12 +839,14 @@ function randomHand() {
   for (let i = 0; i < 3; i++) hand.push(CHIP_KEYS[Math.floor(Math.random() * CHIP_KEYS.length)]);
   return hand;
 }
-function makePlayer(name, colorIdx, slot) {
+function makePlayer(name, colorIdx, slot, cust) {
+  const placed = sanitizeCust(cust || []);
+  const stats = custStats(placed);
   return {
     name: (name || ("Player " + (slot + 1))).slice(0, 14),
-    color: colorIdx,
+    color: colorIdx, cust: placed, stats, maxHp: MAX_HP + stats.hp,
     c: slot === 0 ? 1 : 4, r: 1,
-    hp: MAX_HP, hand: randomHand(), gauge: 0,
+    hp: MAX_HP + stats.hp, hand: randomHand(), gauge: stats.startGauge,
     shieldUntil: 0, invulnUntil: 0, shieldReadyAt: 0,
     moveReadyAt: 0, busterReadyAt: 0, chargeStart: 0,
     hitAt: 0, attackAt: 0, moveAt: 0, dead: false
@@ -749,7 +867,7 @@ function makeState(p0, p1) {
 }
 function resetForRematch() {
   const [a, b] = state.players;
-  state = makeState(makePlayer(a.name, a.color, 0), makePlayer(b.name, b.color, 1));
+  state = makeState(makePlayer(a.name, a.color, 0, a.cust), makePlayer(b.name, b.color, 1, b.cust));
   lastCountShown = -1;
   emit({ k: "rematch" });
 }
@@ -762,7 +880,7 @@ function snapshot() {
     type: "state", phase: state.phase, count: state.count, winner: state.winner,
     matchId: state.matchId,
     players: state.players.map(p => ({
-      name: p.name, color: p.color, c: p.c, r: p.r, hp: p.hp,
+      name: p.name, color: p.color, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp,
       hand: p.hand, gauge: p.gauge, dead: p.dead,
       shield: t < p.shieldUntil || t < p.invulnUntil,
       charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
@@ -789,12 +907,12 @@ function applyInput(slot, action, arg) {
     const nc = clamp(p.c + dc, minC, maxC), nr = clamp(p.r + dr, 0, ROWS - 1);
     if (nc === p.c && nr === p.r) return;
     p.c = nc; p.r = nr; p.moveAt = t;
-    p.moveReadyAt = t + (p.chargeStart ? MOVE_CD * 1.8 : MOVE_CD);
+    p.moveReadyAt = t + (p.chargeStart ? MOVE_CD * 1.8 : MOVE_CD) * p.stats.move;
   }
   else if (action === "buster") {
     if (t < p.busterReadyAt || p.chargeStart) return;
     p.busterReadyAt = t + BUSTER_CD; p.attackAt = t;
-    state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 7.5, dmg: 12, kind: "buster" });
+    state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 7.5, dmg: 12 + p.stats.buster, kind: "buster" });
     emit({ k: "shoot", slot, c: p.c, r: p.r });
   }
   else if (action === "chargeStart") {
@@ -805,16 +923,16 @@ function applyInput(slot, action, arg) {
     const full = (t - p.chargeStart) >= CHARGE_TIME;
     p.chargeStart = 0; p.attackAt = t;
     if (full) {
-      state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 9, dmg: 45, kind: "charged" });
+      state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 9, dmg: 45 + p.stats.charge, kind: "charged" });
       emit({ k: "charged", slot, c: p.c, r: p.r });
     } else {
-      state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 7.5, dmg: 12, kind: "buster" });
+      state.projectiles.push({ id: state.nextId++, owner: slot, x: p.c + dir * 0.55, r: p.r, dir, speed: 7.5, dmg: 12 + p.stats.buster, kind: "buster" });
       emit({ k: "shoot", slot, c: p.c, r: p.r });
     }
   }
   else if (action === "shield") {
     if (t < p.shieldReadyAt) return;
-    p.shieldUntil = t + SHIELD_TIME; p.shieldReadyAt = t + SHIELD_CD;
+    p.shieldUntil = t + SHIELD_TIME + p.stats.shield; p.shieldReadyAt = t + SHIELD_CD;
     emit({ k: "shield", slot, c: p.c, r: p.r });
   }
   else if (action === "redraw") {
@@ -834,7 +952,7 @@ function applyInput(slot, action, arg) {
       emit({ k: "chip", slot, c: p.c, r: p.r, chip: "lifesword" });
       emit({ k: "lifesword", slot, c: p.c, r: p.r });
       const dc = (foe.c - p.c) * dir;
-      if (dc >= 1 && dc <= 2) damage(1 - slot, 200, foe.c, foe.r);
+      if (dc >= 1 && dc <= 2) damage(1 - slot, 200 + p.stats.sword, foe.c, foe.r);
       return;
     }
     p.hand[idx] = null; p.attackAt = t;
@@ -846,19 +964,19 @@ function applyInput(slot, action, arg) {
       // The slash event (and its animation) fires whether it hits or misses.
       const tc = p.c + dir, tr = p.r;
       emit({ k: "sword", slot, c: tc, r: tr });
-      if (foe.c === tc && foe.r === tr) damage(1 - slot, 60, foe.c, foe.r);
+      if (foe.c === tc && foe.r === tr) damage(1 - slot, 60 + p.stats.sword, foe.c, foe.r);
     } else if (key === "widesword") {
       // Wide Sword: like Sword, but slashes the whole column in front —
       // the square ahead plus the panels above and below it.
       const tc = p.c + dir;
       emit({ k: "widesword", slot, c: tc, r: p.r });
-      if (foe.c === tc) damage(1 - slot, 60, foe.c, foe.r);
+      if (foe.c === tc) damage(1 - slot, 60 + p.stats.sword, foe.c, foe.r);
     } else if (key === "longsword") {
       // Long Sword: like Sword, but reaches three squares straight ahead
       // in the user's row.
       emit({ k: "longsword", slot, c: p.c, r: p.r });
       if (foe.r === p.r && (foe.c - p.c) * dir >= 1 && (foe.c - p.c) * dir <= 3)
-        damage(1 - slot, 60, foe.c, foe.r);
+        damage(1 - slot, 60 + p.stats.sword, foe.c, foe.r);
     } else if (key === "firesword" || key === "aquasword" || key === "elecsword" || key === "woodsword") {
       // Elemental wide swords: column in front, double damage on weakness.
       const element = key.replace("sword", "");
@@ -866,13 +984,13 @@ function applyInput(slot, action, arg) {
       emit({ k: "elemsword", slot, c: tc, r: p.r, element });
       if (foe.c === tc) {
         const foeElement = (COLORS[foe.color] || {}).element;
-        damage(1 - slot, ELEMENT_BEATS[element] === foeElement ? 160 : 80, foe.c, foe.r);
+        damage(1 - slot, (80 + p.stats.sword) * (ELEMENT_BEATS[element] === foeElement ? 2 : 1), foe.c, foe.r);
       }
     } else if (key === "custsword") {
       // Cust Sword: wide column, damage scales with the Custom Gauge,
       // which it then spends.
       const tc = p.c + dir;
-      const dmg = 40 + Math.round(80 * p.gauge);
+      const dmg = 40 + Math.round(80 * p.gauge) + p.stats.sword;
       p.gauge = 0;
       emit({ k: "custsword", slot, c: tc, r: p.r });
       if (foe.c === tc) damage(1 - slot, dmg, foe.c, foe.r);
@@ -882,11 +1000,11 @@ function applyInput(slot, action, arg) {
       p.c = clamp(p.c + dir * 2, 0, COLS - 1); p.moveAt = t;
       const tc = p.c + dir;
       emit({ k: "stepsword", slot, c: tc, r: p.r });
-      if (foe.c === tc) damage(1 - slot, 90, foe.c, foe.r);
+      if (foe.c === tc) damage(1 - slot, 90 + p.stats.sword, foe.c, foe.r);
     } else if (key === "bomb") {
       state.bombs.push({ id: state.nextId++, owner: slot, c: foe.c, r: foe.r, explodeAt: t + 900 });
     } else if (key === "heal") {
-      p.hp = Math.min(MAX_HP, p.hp + 70);
+      p.hp = Math.min(p.maxHp, p.hp + 70);
       emit({ k: "heal", slot, c: p.c, r: p.r, dmg: 70 });
     } else if (key === "aegis") {
       p.invulnUntil = t + 2500;
@@ -898,7 +1016,7 @@ function damage(slot, dmg, c, r) {
   if (p.dead || state.phase !== "fight") return;
   if (t < p.shieldUntil || t < p.invulnUntil) { emit({ k: "block", slot, c, r }); return; }
   p.hp = Math.max(0, p.hp - dmg); p.hitAt = t; p.chargeStart = 0;
-  p.invulnUntil = Math.max(p.invulnUntil, t + 700);   // brief post-hit invincibility
+  p.invulnUntil = Math.max(p.invulnUntil, t + 700 + p.stats.iframes);   // brief post-hit invincibility
   emit({ k: "hit", slot, c, r, dmg });
   if (p.hp <= 0) {
     p.dead = true; state.phase = "over"; state.winner = 1 - slot;
@@ -922,7 +1040,10 @@ function tickEngine(dt) {
   }
   if (state.phase !== "fight") return;
 
-  for (const p of state.players) p.gauge = clamp(p.gauge + dt * 1000 / GAUGE_TIME, 0, 1);
+  for (const p of state.players) {
+    p.gauge = clamp(p.gauge + dt * 1000 / GAUGE_TIME * p.stats.gauge, 0, 1);
+    if (p.stats.regen && !p.dead) p.hp = Math.min(p.maxHp, p.hp + p.stats.regen * dt);
+  }
 
   // Projectiles
   state.projectiles = state.projectiles.filter(pr => {
@@ -971,7 +1092,7 @@ function setStatus(msg, isErr) {
 }
 function setConnPill(txt) { $("connPill").textContent = txt; }
 function myProfile() {
-  return { name: ($("playerName").value.trim() || "Player"), color: selectedColor };
+  return { name: ($("playerName").value.trim() || "Player"), color: selectedColor, cust: custPlaced };
 }
 function genCode() {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -1041,8 +1162,8 @@ function wireConnection(isHost) {
     if (!msg || !msg.type) return;
     if (isHost && msg.type === "hello") {
       const me = myProfile();
-      state = makeState(makePlayer(me.name, me.color, 0),
-                        makePlayer(msg.profile.name, msg.profile.color, 1));
+      state = makeState(makePlayer(me.name, me.color, 0, me.cust),
+                        makePlayer(msg.profile.name, msg.profile.color, 1, msg.profile.cust));
       lastCountShown = -1;
       conn.send({ type: "welcome", code: roomCode });
       enterBattle();
@@ -1081,7 +1202,7 @@ function startPractice() {
   mode = "practice"; myIndex = 0;
   const me = myProfile();
   const cpuColor = COLORS.findIndex((c, i) => i !== me.color);
-  state = makeState(makePlayer(me.name, me.color, 0), makePlayer("CPU Navi", cpuColor, 1));
+  state = makeState(makePlayer(me.name, me.color, 0, me.cust), makePlayer("CPU Navi", cpuColor, 1, CUST_CPU));
   lastCountShown = -1;
   enterBattle();
 }
@@ -1618,7 +1739,7 @@ function updateHUD() {
   const vs = state.players.map(view);
   for (let i = 0; i < 2; i++) {
     $("name" + i).textContent = vs[i].name + (i === myIndex ? " (you)" : "");
-    $("hpBar" + i).style.width = clamp(vs[i].hp / MAX_HP * 100, 0, 100) + "%";
+    $("hpBar" + i).style.width = clamp(vs[i].hp / (vs[i].maxHp || MAX_HP) * 100, 0, 100) + "%";
     $("hpNum" + i).textContent = Math.ceil(vs[i].hp) + " HP";
   }
   const me = vs[myIndex];
@@ -1983,6 +2104,59 @@ $("coreBtn").addEventListener("click", () => {
   ensureAudio(); sfx.click(); buzz(18);
   saveProfile(); createRoom();
 });
+/* Navi Customizer UI */
+let custSel = "power", custRot = 0;
+function renderCust() {
+  const grid = $("custGrid"); grid.innerHTML = "";
+  const owner = {};
+  for (const pl of custPlaced)
+    for (const [cx, cy] of custCells(pl.key, pl.x, pl.y, pl.rot)) owner[cx + "," + cy] = pl.key;
+  for (let y = 0; y < CUST_H; y++) for (let x = 0; x < CUST_W; x++) {
+    const b = document.createElement("button");
+    const key = owner[x + "," + y];
+    b.className = "custCell" + (y === CUST_CMD ? " cmd" : "");
+    if (key) { b.style.background = PROGRAMS[key].css; b.textContent = PROGRAMS[key].name[0]; }
+    b.setAttribute("aria-label", key ? PROGRAMS[key].name : "Empty customizer cell");
+    b.addEventListener("click", () => {
+      ensureAudio();
+      if (key) { custPlaced = custPlaced.filter(pl => pl.key !== key); sfx.click(); }
+      else if (custCanPlace(custPlaced, custSel, x, y, custRot)) {
+        custPlaced.push({ key: custSel, x, y, rot: custRot }); sfx.chip(); buzz(15);
+      } else { buzz(60); return; }
+      saveCust(); renderCust();
+    });
+    grid.appendChild(b);
+  }
+  const pal = $("custPalette"); pal.innerHTML = "";
+  for (const [key, prog] of Object.entries(PROGRAMS)) {
+    const placed = custPlaced.some(pl => pl.key === key);
+    const b = document.createElement("button");
+    b.className = "custProg" + (custSel === key ? " sel" : "") + (placed ? " placed" : "");
+    b.style.borderLeft = "10px solid " + prog.css;
+    b.innerHTML = "<b>" + prog.name + (prog.plus ? " +" : "") + (placed ? " ✓" : "") + "</b>" + prog.desc;
+    b.addEventListener("click", () => { ensureAudio(); sfx.click(); custSel = key; custRot = 0; renderCust(); });
+    pal.appendChild(b);
+  }
+  const st = custStats(custPlaced);
+  const bits = ["Max HP " + (MAX_HP + st.hp)];
+  if (st.buster) bits.push("Buster +" + st.buster);
+  if (st.sword) bits.push("Swords +" + st.sword);
+  if (st.charge) bits.push("Charge +" + st.charge);
+  if (st.move < 1) bits.push("Move faster");
+  if (st.gauge > 1) bits.push("Gauge faster");
+  if (st.shield) bits.push("Shield +0.4s");
+  if (st.regen) bits.push("Regen " + st.regen + "/s");
+  if (st.iframes) bits.push("I-frames +0.4s");
+  if (st.startGauge) bits.push("Half gauge start");
+  $("custStats").textContent = "Your build: " + bits.join(" · ");
+}
+$("custRotate").addEventListener("click", () => { ensureAudio(); sfx.click(); custRot = (custRot + 1) % 4; buzz(10); });
+$("custClear").addEventListener("click", () => { ensureAudio(); sfx.click(); custPlaced = []; saveCust(); renderCust(); });
+$("loadoutBtn").addEventListener("click", () => {
+  ensureAudio(); sfx.click();
+  $("custPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+renderCust();
 $("joinCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
 $("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") { saveProfile(); joinRoom(); } });
 window.addEventListener("beforeunload", teardownPeer);
@@ -2000,7 +2174,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 19;
+const CURRENT_BUILD = 20;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
