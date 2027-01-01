@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 46
+# Net Navi Battle — Build 47
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -329,3 +329,18 @@ Mix & Match both work this way; idle/attack/heavy/hit/win/logout clips
 deform the armour itself. Sources with no usable arm geometry
 (Proto/Colonel/ZX) borrow Normal's arms so no limb is missing. Peter's
 Build 44 chip-row select is preserved underneath.
+
+
+## Build 47 — rigid-part armour (no mush) + Peter live chip select
+
+Build 45 skinned armour to the chibi EXE skeleton and distorted its
+proportions. Armour parts now keep their own geometry/proportions on
+an action-figure pivot hierarchy (shoulder/elbow/wrist, hip/knee/
+ankle, waist, neck). The hidden EXE skeleton is only a motion
+source: bone world-rotation deltas from the idle reference pose drive
+the matching armour pivots each frame, pelvis translation gives root
+bob. No vertex deformation. Full sets + Mix & Match, turntable +
+battle; EXE body hidden.
+
+Peter's Build 46 (combat continues during chip selection, no pause)
+is merged in full underneath.
