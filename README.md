@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 25
+# Net Navi Battle — Build 26
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -103,8 +103,9 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 25
-  refines the PET menu: the whole PET animates in, holds, then zooms into
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 26
+  refines the PET menu motion (FLIP transform-only zoom, reserved status
+  readouts, no landing snap, cropped dead shell): the whole PET animates in, holds, then zooms into
   its screen (73% of shell width, framed by shell + gold trim) until the
   semi-futuristic holo display is almost full-screen; PET button zooms
   back out, tap skips the intro, reduced motion goes straight to zoomed.
