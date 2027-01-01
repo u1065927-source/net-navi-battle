@@ -1,9 +1,39 @@
-# Net Navi Battle — Build 60
+# Net Navi Battle — Build 61
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
 No build step. `index.html` is the game; `manifest.webmanifest`, `sw.js` and
 the icon PNGs make it installable (below).
+
+## Build 61 — mix-and-match rebuilt on one canonical frame
+
+- Root-cause fix for Build 59's messed-up mixes: every mix piece is now
+  normalised at build time (`models/build_armour_parts.py`) onto one
+  canonical adult frame. Rigged sources are segmented by dominant bone
+  weight, landmarks come from the skeleton, and each segment (head, torso,
+  shoulders, upper/lower arms, upper/lower legs, feet) gets a rigid +
+  uniform-scale transform onto the canonical segment — T-pose arms come
+  down to a slight-down idle, dynamic poses straighten segment by segment.
+  Mix pieces ship as extra GLB nodes (`mix_<id>_<sub>`) sharing the same
+  meshes; full-set presets keep their exact original assembly untouched.
+- Skin under mixes is fitted to the canonical frame once (no skin head —
+  helmets carry their own face), palette suit + cuffs/collars/joint balls
+  sized to canonical limbs, so any normalised piece stitches over it.
+- 27 armour sources. Seven new presets with cards: Lan Hikari, Zero Ver.Ke,
+  Beast Soul, Shadow Armor, Omega Zero, Red Joker, Black Ace (the Star
+  Force file held both forms; the Ciel/Omega file is Omega Zero).
+- BreakMan (static twisted leap, missing leg) and Lan Hikari are full
+  preset only — marked ★ in mix pickers, excluded from Random Mix; saved
+  looks using them fall back to Normal pieces. Zero Ver.Ke, Force Armor
+  Ver.Ke and Shadow Armor have no separate shoulder pads, so their mix
+  shoulders borrow Normal's.
+- ShadowMan carries no sword by default (built-in Muramasa hidden); using
+  a sword chip spawns a blade in EACH hand for the swing, matching the
+  chip's colour/length (Sword/Wide/Long/elemental/Life), then despawns.
+  Applies to player and opponent ShadowMan.
+- Includes Peter's Build 60: virus chip drop rates (Easy 5% / Difficult
+  10% / Challenging 15%) and Challenging 3-star enemy variants with their
+  own 3-star chip drops.
 
 ## How battles work (PeerJS, no game server)
 
