@@ -842,10 +842,10 @@
       <div class="panel howto">
         <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row. Elemental swords slash a column for 80 — double if they beat your opponent's element (your colour is your element: Cyan=Aqua, Red=Fire, Green=Wood, Gold=Elec). <b>Cust Sword</b> hits harder the fuller your CUSTOM gauge is. <b>Step Sword</b> jumps you two panels forward, then slashes the column in front. Hold <b>Sword + Wide Sword + Long Sword</b> together and use one for the <b>Life Sword</b> combo: 200 damage across the 2×3 area in front!
         Your hand is drawn from <b>your folder</b> — build it in the <b>🃏 CHIP BAG</b>: 30 chips from the full library (hundreds of working chips with their ★ rarity and Standard/Mega/Giga class), max 3 copies, 5 Mega, 1 Giga, like the games. <b>BUSTER</b>: tap to fire, hold to charge a heavy shot. <b>SHIELD</b> blocks briefly.
-        Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order (D-pad stays usable). Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
+        Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 45 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 46 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -1515,7 +1515,7 @@ function makePlayer(name, colorIdx, slot, cust, look, naviName, folder) {
     c: slot === 0 ? 1 : 4, r: 1,
     hp: MAX_HP + stats.hp, folder: sanitizeFolder(folder), deck: [], hand: [], gauge: stats.startGauge,
     shieldUntil: 0, invulnUntil: 0, shieldReadyAt: 0,
-    queue: [], ready: false, barrier: 0, aura: 0, atkBoost: 0, elemBoost: {}, stunUntil: 0, slowUntil: 0,
+    queue: [], ready: false, selecting: false, barrier: 0, aura: 0, atkBoost: 0, elemBoost: {}, stunUntil: 0, slowUntil: 0,
     poisonUntil: 0, poisonDps: 0, gaugeRate: 1, gaugeRateUntil: 0, areaShift: 0,
     guardUntil: 0, guardDmg: 0, antiUntil: 0, antiDmg: 0, copyUntil: 0,
     antiRecoverUntil: 0, speedUntil: 0, mineAt: null, mineDmg: 0,
@@ -1567,10 +1567,10 @@ function matchPA(queue) {
   }
   return null;
 }
-function startSelect() {
-  state.phase = "select";
-  for (const p of state.players) { drawHand(p); p.queue = []; p.ready = false; p.gauge = 0; }
-  emit({ k: "select" });
+function beginChipSelect(slot) {
+  const p = state.players[slot];
+  drawHand(p); p.queue = []; p.ready = false; p.selecting = true;
+  emit({ k: "select", slot, c: p.c, r: p.r });
 }
 function genMatchId() {
   return (roomCode || "practice").toLowerCase() + "-" + Date.now().toString(36) +
@@ -1601,7 +1601,7 @@ function snapshot() {
     matchId: state.matchId,
     players: state.players.map(p => ({
       name: p.name, operatorName: p.operatorName, naviName: p.naviName, color: p.color, look: p.look, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp,
-      hand: p.hand, queue: p.queue, ready: p.ready, gauge: p.gauge, dead: p.dead, barrier: p.barrier, aura: p.aura,
+      hand: p.hand, queue: p.queue, ready: p.ready, selecting: p.selecting, gauge: p.gauge, dead: p.dead, barrier: p.barrier, aura: p.aura,
       shield: t < p.shieldUntil || t < p.invulnUntil,
       charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
       hitAgo: t - p.hitAt, attackAgo: t - p.attackAt, moveAgo: t - p.moveAt
@@ -1615,25 +1615,6 @@ function snapshot() {
 /* ---------------- Host engine ---------------- */
 function applyInput(slot, action, arg) {
   if (!state) return;
-  if (state.phase === "select") {
-    if (action !== "selectOrder") return;
-    const p = state.players[slot];
-    const idxs = Array.isArray(arg) ? [...new Set(arg.map(x => x | 0))].filter(i => i >= 0 && i < p.hand.length) : [];
-    p.queue = idxs.map(i => p.hand[i]).filter(Boolean);
-    const pa = matchPA(p.queue);
-    if (pa) {
-      const rest = p.queue.slice(pa.used);
-      p.queue = [pa.pa, ...rest];
-      p.paPending = pa.pa;
-      emit({ k: "pa", slot, c: p.c, r: p.r, chip: pa.pa });
-    }
-    p.ready = true;
-    if (state.players.every(pl => pl.ready)) {
-      state.phase = "fight"; state.startedAt = now(); state.fightStartWall = Date.now();
-      emit({ k: "go" });
-    }
-    return;
-  }
   if (state.phase !== "fight") return;
   const p = state.players[slot], foe = state.players[1 - slot], t = now();
   if (p.dead) return;
@@ -1641,7 +1622,19 @@ function applyInput(slot, action, arg) {
   const boundary = clamp(3 + state.players[0].areaShift - state.players[1].areaShift, 1, 5);
   const minC = slot === 0 ? 0 : boundary, maxC = slot === 0 ? boundary - 1 : 5;
 
-  if (action === "move") {
+  if (action === "selectOrder") {
+    if (!p.selecting) return;
+    const idxs = Array.isArray(arg) ? [...new Set(arg.map(x => x | 0))].filter(i => i >= 0 && i < p.hand.length) : [];
+    p.queue = idxs.map(i => p.hand[i]).filter(Boolean);
+    const pa = matchPA(p.queue);
+    if (pa) {
+      const rest = p.queue.slice(pa.used);
+      p.queue = [pa.pa, ...rest];
+      emit({ k: "pa", slot, c: p.c, r: p.r, chip: pa.pa });
+    }
+    p.selecting = false; p.ready = true;
+  }
+  else if (action === "move") {
     if (t < p.moveReadyAt || t < p.stunUntil) return;
     const dc = arg === "left" ? -1 : arg === "right" ? 1 : 0;
     const dr = arg === "up" ? -1 : arg === "down" ? 1 : 0;
@@ -1683,9 +1676,10 @@ function applyInput(slot, action, arg) {
     emit({ k: "shield", slot, c: p.c, r: p.r });
   }
   else if (action === "redraw") {
-    if (p.gauge < 1) return;
+    if (p.gauge < 1 || p.selecting) return;
+    p.gauge = 0;
     emit({ k: "redraw", slot, c: p.c, r: p.r });
-    startSelect();
+    beginChipSelect(slot);
   }
   else if (action === "useChip") {
     if (!p.queue || !p.queue.length) return;
@@ -1803,7 +1797,12 @@ function tickEngine(dt) {
   if (!state) return;
   const t = now();
   if (state.phase === "countdown") {
-    if (t - state.phaseAt >= 2400) { startSelect(); return; }
+    if (t - state.phaseAt >= 2400) {
+      state.phase = "fight"; state.startedAt = t; state.fightStartWall = Date.now();
+      beginChipSelect(0); beginChipSelect(1);
+      emit({ k: "go" });
+      return;
+    }
     state.count = clamp(3 - Math.floor((t - state.phaseAt) / 800), 1, 3);
     if (state.count !== lastCountShown) {
       lastCountShown = state.count;
@@ -1861,12 +1860,11 @@ function tickEngine(dt) {
 let cpuNextThink = 0;
 function tickCpu() {
   if (mode !== "practice" || !state) return;
-  if (state.phase === "select") {
-    const me = state.players[1];
-    if (!me.ready) applyInput(1, "selectOrder", me.hand.map((_, i) => i));
-    return;
-  }
   if (state.phase !== "fight") return;
+  if (state.players[1].selecting) {
+    const me = state.players[1];
+    applyInput(1, "selectOrder", me.hand.map((_, i) => i));
+  }
   const t = now(); if (t < cpuNextThink) return;
   cpuNextThink = t + 260 + Math.random() * 320;
   const me = state.players[1], foe = state.players[0];
@@ -2858,7 +2856,7 @@ function buildSculptedNavi(colorIdx, slot, lookIn, targetScene, entry) {
    (normal_head, falcon_torso, gaea_armL_lower, ...), normalised
    height 1.8, feet y=0, facing +Z, shared pose. Full set = all parts
    of one armour as a statue. Mix/full sets = parts skinned to the
-   EXE skeleton (Build 45), EXE body hidden. */
+   EXE skeleton (Build 46), EXE body hidden. */
 const armourParts = { status: "idle", template: null, file: "models/armour-parts.glb" };
 function loadArmourParts() {
   if (armourParts.status !== "idle") return;
@@ -2895,7 +2893,7 @@ function buildArmourFullSet(colorIdx, slot, lookIn, targetScene, armourId) {
   return buildSculptedNavi(colorIdx, slot, lookIn, targetScene,
     { template: group, animations: [], file: "armour-" + armourId });
 }
-/* Build 45: armour IS the body. Each armour part is retargeted from
+/* Build 46: armour IS the body. Each armour part is retargeted from
    its A-pose segmentation space (height 1.8, feet y=0, facing +Z)
    into the EXE skeleton's bind space (T-pose), given per-vertex bone
    weights, and bound as a SkinnedMesh to the cloned EXE skeleton.
@@ -3244,7 +3242,7 @@ function updateChipFx(dt) {
 function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const formLook = sanitizeLook(lookIn);
   if (formLook.form.startsWith("x-") || formLook.form === "armour") loadArmourParts();
-  /* Build 45: armour IS the body — parts skinned to the EXE skeleton,
+  /* Build 46: armour IS the body — parts skinned to the EXE skeleton,
      EXE body meshes hidden. Full sets = all parts of one source,
      exactly like Mix & Match. Statue assembly only if EXE missing. */
   if ((formLook.form.startsWith("x-") || formLook.form === "armour") &&
@@ -4051,7 +4049,7 @@ function buildNavis() {
 function view(p) {
   const t = now();
   if (p.shieldUntil !== undefined) return {
-    name: p.name, operatorName: p.operatorName, naviName: p.naviName, color: p.color, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp, hand: p.hand, queue: p.queue, ready: p.ready, gauge: p.gauge, dead: p.dead, barrier: p.barrier, aura: p.aura,
+    name: p.name, operatorName: p.operatorName, naviName: p.naviName, color: p.color, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp, hand: p.hand, queue: p.queue, ready: p.ready, selecting: p.selecting, gauge: p.gauge, dead: p.dead, barrier: p.barrier, aura: p.aura,
     shield: t < p.shieldUntil || t < p.invulnUntil,
     charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
     hitAgo: t - p.hitAt, attackAgo: t - p.attackAt, moveAgo: t - p.moveAt
@@ -4212,7 +4210,7 @@ function processEvent(ev) {
       floatText(ev.c, ev.r, "✨ PROGRAM ADVANCE!", "#ffe95e");
       burst(w.x, 1.5, w.z, 0xffe95e, 34, 3.4, .8, 3.4);
       burst(w.x, 1.5, w.z, 0x8fe3ff, 22, 2.6, .7, 2.6); break;
-    case "select":  selectedOrder = []; selectConfirmed = false; break;
+    case "select":  if (ev.slot === myIndex) { selectedOrder = []; selectConfirmed = false; chipSignature = ""; } break;
     case "block":   sfx.block(); floatText(ev.c, ev.r, "BLOCK", "#8fe3ff"); burst(w.x, 1.2, w.z, 0x8fe3ff, 10, 2.4, .4, 2); break;
     case "heal":    sfx.heal(); floatText(ev.c, ev.r, "+" + ev.dmg, "#5eff9e"); burst(w.x, 1, w.z, 0x5eff9e, 18, 1.6, .8, 3.2); break;
     case "hit":
@@ -4314,7 +4312,7 @@ function requestRematch() {
 let selectedOrder = [], selectConfirmed = false;
 function renderChips(me) {
   const queue = (me && me.queue) || [];
-  const selecting = state && state.phase === "select" && me && !selectConfirmed && !me.ready;
+  const selecting = state && state.phase === "fight" && me && me.selecting && !selectConfirmed;
   const sig = (state ? state.phase : "") + "|" + (selecting ? me.hand.join(",") + "|" + selectedOrder.join(",") : queue.join(","));
   if (sig === chipSignature) return;
   chipSignature = sig;
@@ -4350,8 +4348,7 @@ function renderChips(me) {
       else mkChip(key, CHIPS[key].name, CHIPS[key].desc, "empty", null, i + 1);
     });
   } else {
-    mkChip(null, state && state.phase === "select" ? "Waiting…" : "No chips",
-      state && state.phase === "select" ? "opponent selecting" : "fill CUSTOM, tap CUSTOM", "empty", null, 0);
+    mkChip(null, "No chips", "fill CUSTOM, tap CUSTOM", "empty", null, 0);
   }
 }
 function updateHUD() {
@@ -4373,8 +4370,6 @@ function updateHUD() {
 
   if (state.phase === "countdown") {
     showBanner(String(state.count), "Get ready…", [], "count" + state.count);
-  } else if (state.phase === "select") {
-    if (bannerKey.startsWith("count") || bannerKey === "connected") hideBanner();
   } else if (state.phase === "fight") {
     if (bannerKey.startsWith("count") || bannerKey === "wait-rematch" || bannerKey === "connected") hideBanner();
   } else if (state.phase === "over" && bannerKey !== "wait-rematch") {
@@ -5605,7 +5600,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 45;
+const CURRENT_BUILD = 46;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
