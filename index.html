@@ -349,6 +349,13 @@
   .custBtns button { flex:1; padding:10px; border-radius:10px; border:0; font-weight:800; cursor:pointer;
     background:linear-gradient(180deg,#2e9be0,#145a9e); color:#fff; }
   #custStats { margin-top:10px; font-size:13px; color:#bfe3ff; line-height:1.5; }
+
+  .lookRow { display:flex; align-items:center; gap:8px; margin:6px 0; }
+  .lookRow .lookName { width:96px; font-weight:800; font-size:13px; letter-spacing:.04em; }
+  .lookRow button { width:42px; height:38px; border-radius:10px; border:0; font-size:17px; font-weight:900;
+    background:linear-gradient(180deg,#2e9be0,#145a9e); color:#fff; cursor:pointer; }
+  .lookRow .lookVal { flex:1; text-align:center; font-weight:800; background:rgba(255,255,255,.07);
+    border:2px solid rgba(255,255,255,.18); border-radius:10px; padding:8px 4px; font-size:14px; }
 </style>
 </head>
 <body>
@@ -497,6 +504,16 @@
       </div>
 
       
+      
+      <div class="panel" id="lookPanel">
+        <label>NAVI LOOKS — CUSTOMISE YOUR NAVI</label>
+        <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
+          Mix and match head, torso, shoulders, arms, legs and feet. Looks are cosmetic only,
+          saved on this phone, and your opponent sees your style in battle.
+        </div>
+        <div id="lookRows"></div>
+      </div>
+
       <div class="panel" id="custPanel">
         <label>NAVI CUSTOMIZER — BUILD YOUR NAVI</label>
         <div style="font-size:13px;color:#bfe3ff;margin-bottom:10px">
@@ -523,7 +540,7 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 22 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 23 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -536,7 +553,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 22
+   Net Navi Battle — Build 23
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -676,6 +693,32 @@ try {
 } catch(e) {}
 function saveCust() {
   try { localStorage.setItem("netNaviCust", JSON.stringify(custPlaced)); } catch(e) {}
+}
+
+/* ---------------- Navi looks (cosmetic parts) ---------------- */
+const LOOK_PARTS = [
+  { key:"head",      label:"Head",      options:["Classic","Horned","Scout","Royal"] },
+  { key:"torso",     label:"Torso",     options:["Classic","Heavy","Sleek","Grand Core"] },
+  { key:"shoulders", label:"Shoulders", options:["Classic","Spiked","Bulwark","Winged"] },
+  { key:"arms",      label:"Arms",      options:["Classic","Gauntlets","Sleek","Blade Fins"] },
+  { key:"legs",      label:"Legs",      options:["Classic","Heavy","Swift"] },
+  { key:"feet",      label:"Feet",      options:["Classic Boots","Heavy Boots","Hover","Claw Toe"] }
+];
+function sanitizeLook(look) {
+  const out = {};
+  for (const part of LOOK_PARTS) {
+    const v = look && typeof look[part.key] === "number" ? look[part.key] | 0 : 0;
+    out[part.key] = ((v % part.options.length) + part.options.length) % part.options.length;
+  }
+  return out;
+}
+let myLook = sanitizeLook(null);
+try {
+  const savedLook = JSON.parse(localStorage.getItem("netNaviLook") || "null");
+  if (savedLook) myLook = sanitizeLook(savedLook);
+} catch(e) {}
+function saveLook() {
+  try { localStorage.setItem("netNaviLook", JSON.stringify(myLook)); } catch(e) {}
 }
 const panelToWorld = (c, r) => ({ x: (c - 2.5) * PANEL, z: (r - 1) * PANEL });
 
@@ -847,12 +890,12 @@ function randomHand() {
   for (let i = 0; i < 3; i++) hand.push(CHIP_KEYS[Math.floor(Math.random() * CHIP_KEYS.length)]);
   return hand;
 }
-function makePlayer(name, colorIdx, slot, cust) {
+function makePlayer(name, colorIdx, slot, cust, look) {
   const placed = sanitizeCust(cust || []);
   const stats = custStats(placed);
   return {
     name: (name || ("Player " + (slot + 1))).slice(0, 14),
-    color: colorIdx, cust: placed, stats, maxHp: MAX_HP + stats.hp,
+    color: colorIdx, cust: placed, look: sanitizeLook(look), stats, maxHp: MAX_HP + stats.hp,
     c: slot === 0 ? 1 : 4, r: 1,
     hp: MAX_HP + stats.hp, hand: randomHand(), gauge: stats.startGauge,
     shieldUntil: 0, invulnUntil: 0, shieldReadyAt: 0,
@@ -875,7 +918,7 @@ function makeState(p0, p1) {
 }
 function resetForRematch() {
   const [a, b] = state.players;
-  state = makeState(makePlayer(a.name, a.color, 0, a.cust), makePlayer(b.name, b.color, 1, b.cust));
+  state = makeState(makePlayer(a.name, a.color, 0, a.cust, a.look), makePlayer(b.name, b.color, 1, b.cust, b.look));
   lastCountShown = -1;
   emit({ k: "rematch" });
 }
@@ -888,7 +931,7 @@ function snapshot() {
     type: "state", phase: state.phase, count: state.count, winner: state.winner,
     matchId: state.matchId,
     players: state.players.map(p => ({
-      name: p.name, color: p.color, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp,
+      name: p.name, color: p.color, look: p.look, c: p.c, r: p.r, hp: p.hp, maxHp: p.maxHp,
       hand: p.hand, gauge: p.gauge, dead: p.dead,
       shield: t < p.shieldUntil || t < p.invulnUntil,
       charge: p.chargeStart ? clamp((t - p.chargeStart) / CHARGE_TIME, 0, 1) : 0,
@@ -1100,7 +1143,7 @@ function setStatus(msg, isErr) {
 }
 function setConnPill(txt) { $("connPill").textContent = txt; }
 function myProfile() {
-  return { name: ($("playerName").value.trim() || "Player"), color: selectedColor, cust: custPlaced };
+  return { name: ($("playerName").value.trim() || "Player"), color: selectedColor, cust: custPlaced, look: myLook };
 }
 function genCode() {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -1170,8 +1213,8 @@ function wireConnection(isHost) {
     if (!msg || !msg.type) return;
     if (isHost && msg.type === "hello") {
       const me = myProfile();
-      state = makeState(makePlayer(me.name, me.color, 0, me.cust),
-                        makePlayer(msg.profile.name, msg.profile.color, 1, msg.profile.cust));
+      state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look),
+                        makePlayer(msg.profile.name, msg.profile.color, 1, msg.profile.cust, msg.profile.look));
       lastCountShown = -1;
       conn.send({ type: "welcome", code: roomCode });
       enterBattle();
@@ -1210,7 +1253,7 @@ function startPractice() {
   mode = "practice"; myIndex = 0;
   const me = myProfile();
   const cpuColor = COLORS.findIndex((c, i) => i !== me.color);
-  state = makeState(makePlayer(me.name, me.color, 0, me.cust), makePlayer("CPU Navi", cpuColor, 1, CUST_CPU));
+  state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look), makePlayer("CPU Navi", cpuColor, 1, CUST_CPU, { head:1, torso:1, shoulders:1, arms:1, legs:1, feet:1 }));
   lastCountShown = -1;
   enterBattle();
 }
@@ -1375,7 +1418,8 @@ applyQuality();   // now renderer + effects objects all exist
 
 /* ---------------- Navi models (primitives only) ---------------- */
 let navis = [null, null];
-function buildNavi(colorIdx, slot) {
+function buildNavi(colorIdx, slot, lookIn) {
+  const look = sanitizeLook(lookIn);
   const col = COLORS[colorIdx] || COLORS[0];
   const mats = [];
   const mat = (color, emissive, ei) => {
@@ -1406,6 +1450,26 @@ function buildNavi(colorIdx, slot) {
     leg.add(box(0.32, 0.16, 0.52, white, 0, -0.7, 0.1));    // boot
     leg.add(box(0.34, 0.06, 0.54, dark, 0, -0.79, 0.1));    // boot sole
     leg.add(box(0.33, 0.07, 0.2, main, 0, -0.66, 0.28));    // boot toe cap
+    if (look.legs === 1) {                                    // Heavy legs
+      leg.add(box(0.38, 0.44, 0.42, main, 0, -0.22, 0));
+      leg.add(box(0.4, 0.08, 0.44, trim, 0, -0.42, 0));
+    } else if (look.legs === 2) {                             // Swift legs: calf fins
+      const fin = box(0.05, 0.42, 0.3, glow, 0, -0.5, -0.24);
+      fin.rotation.x = 0.35; leg.add(fin);
+    }
+    if (look.feet === 1) {                                    // Heavy boots
+      leg.add(box(0.42, 0.24, 0.62, main, 0, -0.68, 0.12));
+      leg.add(box(0.44, 0.07, 0.64, trim, 0, -0.8, 0.12));
+    } else if (look.feet === 2) {                             // Hover feet
+      const disc = cyl(0.3, 0.36, 0.09, dark, 0, -0.82, 0.08, 18); leg.add(disc);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.035, 8, 22), glow);
+      ring.rotation.x = Math.PI / 2; ring.position.set(0, -0.86, 0.08); leg.add(ring);
+    } else if (look.feet === 3) {                             // Claw toe
+      for (let f = -1; f <= 1; f++) {
+        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.26, 8), trim);
+        claw.rotation.x = Math.PI / 2.3; claw.position.set(f * 0.11, -0.74, 0.44); leg.add(claw);
+      }
+    }
     g.add(leg); return leg;
   };
   const legL = mkLeg(-1), legR = mkLeg(1);
@@ -1435,6 +1499,18 @@ function buildNavi(colorIdx, slot) {
   torso.add(box(0.62, 0.18, 0.4, dark, 0, -0.42, 0));        // belt
   torso.add(box(0.2, 0.13, 0.05, trim, 0, -0.42, 0.21));     // belt buckle
   for (const sd of [-1, 1]) torso.add(box(0.14, 0.22, 0.34, main, 0.36 * sd, -0.46, 0)); // hip guards
+  if (look.torso === 1) {                                     // Heavy torso
+    torso.add(box(0.9, 0.6, 0.56, main, 0, 0.05, -0.02));
+    torso.add(box(0.92, 0.1, 0.58, trim, 0, -0.24, -0.02));
+    torso.add(box(0.5, 0.34, 0.08, white, 0, 0.12, 0.28));
+  } else if (look.torso === 2) {                              // Sleek torso stripe
+    torso.add(box(0.16, 0.66, 0.05, glow, 0, 0, 0.27));
+    torso.add(box(0.78, 0.08, 0.5, white, 0, 0.34, 0));
+  } else if (look.torso === 3) {                              // Grand Core
+    const bigRing = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.055, 8, 26), glow);
+    bigRing.position.set(0, 0.1, 0.32); torso.add(bigRing);
+    torso.add(sph(0.19, glow, 0, 0.1, 0.32));
+  }
   // Arms (pivot at shoulder); right arm carries the buster cannon
   const mkArm = side => {
     const arm = new THREE.Group(); arm.position.set(0.5 * side, 1.38, 0);
@@ -1449,6 +1525,30 @@ function buildNavi(colorIdx, slot) {
     arm.add(sph(0.15, white, 0, -0.66, 0));                  // fist
     for (let f = -1; f <= 1; f++)                            // finger ridges
       arm.add(box(0.07, 0.12, 0.07, dark, f * 0.09, -0.74, 0.1));
+    if (look.shoulders === 1) {                               // Spiked shoulders
+      for (let sp = -1; sp <= 1; sp++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.42, 8), trim);
+        spike.position.set(0.14 * side + sp * 0.05, 0.32, sp * 0.13);
+        spike.rotation.z = -0.5 * side; arm.add(spike);
+      }
+    } else if (look.shoulders === 2) {                        // Bulwark shoulders
+      const big = sph(0.34, main, 0.06 * side, 0.06, 0); big.scale.y = 0.85; arm.add(big);
+      arm.add(box(0.1, 0.34, 0.44, white, 0.34 * side, -0.05, 0));
+    } else if (look.shoulders === 3) {                        // Winged shoulders
+      const wing = box(0.06, 0.62, 0.4, main, 0.22 * side, 0.3, -0.12);
+      wing.rotation.z = -0.55 * side; arm.add(wing);
+      const wingGlow = box(0.04, 0.5, 0.3, glow, 0.3 * side, 0.36, -0.12);
+      wingGlow.rotation.z = -0.55 * side; arm.add(wingGlow);
+    }
+    if (look.arms === 1) {                                    // Gauntlets
+      arm.add(box(0.4, 0.46, 0.42, main, 0, -0.52, 0.02));
+      arm.add(box(0.42, 0.08, 0.44, trim, 0, -0.72, 0.02));
+    } else if (look.arms === 2) {                             // Sleek arms
+      arm.add(box(0.1, 0.5, 0.05, glow, 0.14 * side, -0.36, 0.1));
+    } else if (look.arms === 3) {                             // Blade fins
+      const fin = box(0.05, 0.55, 0.26, glow, 0.2 * side, -0.42, -0.08);
+      fin.rotation.z = 0.25 * side; arm.add(fin);
+    }
     g.add(arm); return arm;
   };
   const armL = mkArm(-1), armR = mkArm(1);
@@ -1497,6 +1597,23 @@ function buildNavi(colorIdx, slot) {
     const earCore = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 12), glow);
     earCore.rotation.z = Math.PI / 2; earCore.position.set(0.37 * s, 0, 0); head.add(earCore);
   }
+  if (look.head === 1) {                                      // Horned
+    for (const sd of [-1, 1]) {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.55, 10), trim);
+      horn.position.set(0.3 * sd, 0.42, 0); horn.rotation.z = -0.55 * sd; head.add(horn);
+    }
+  } else if (look.head === 2) {                               // Scout: antenna + wide visor
+    head.add(box(0.62, 0.16, 0.16, visor, 0, 0.08, 0.26));
+    const ant = cyl(0.02, 0.02, 0.6, white, 0.28, 0.55, -0.05);
+    ant.rotation.z = -0.22; head.add(ant);
+    head.add(sph(0.06, glow, 0.35, 0.84, -0.05));
+  } else if (look.head === 3) {                               // Royal crown
+    for (let sp = -2; sp <= 2; sp++) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.34 - Math.abs(sp) * 0.05, 8), trim);
+      spike.position.set(sp * 0.14, 0.44, 0.08 - Math.abs(sp) * 0.04); head.add(spike);
+    }
+    head.add(box(0.62, 0.09, 0.3, trim, 0, 0.3, 0.05));
+  }
   // Shield bubble
   const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.08, 22, 16),
     new THREE.MeshBasicMaterial({ color: col.hex, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
@@ -1513,7 +1630,7 @@ function buildNavis() {
   if (!state) return;
   for (let i = 0; i < 2; i++) {
     if (navis[i]) scene.remove(navis[i].group);
-    navis[i] = buildNavi(state.players[i].color, i);
+    navis[i] = buildNavi(state.players[i].color, i, state.players[i].look);
   }
 }
 
@@ -2219,6 +2336,30 @@ $("loadoutBtn").addEventListener("click", () => {
   $("custPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 renderCust();
+/* Navi Looks UI */
+function renderLooks() {
+  const box = $("lookRows"); box.innerHTML = "";
+  for (const part of LOOK_PARTS) {
+    const row = document.createElement("div"); row.className = "lookRow";
+    const name = document.createElement("div"); name.className = "lookName"; name.textContent = part.label;
+    const prev = document.createElement("button"); prev.textContent = "◀";
+    prev.setAttribute("aria-label", "Previous " + part.label);
+    const val = document.createElement("div"); val.className = "lookVal";
+    val.textContent = part.options[myLook[part.key]];
+    const next = document.createElement("button"); next.textContent = "▶";
+    next.setAttribute("aria-label", "Next " + part.label);
+    const cycle = d => {
+      ensureAudio(); sfx.click(); buzz(12);
+      myLook[part.key] = ((myLook[part.key] + d) % part.options.length + part.options.length) % part.options.length;
+      saveLook(); renderLooks();
+    };
+    prev.addEventListener("click", () => cycle(-1));
+    next.addEventListener("click", () => cycle(1));
+    row.append(name, prev, val, next);
+    box.appendChild(row);
+  }
+}
+renderLooks();
 $("joinCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
 $("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") { saveProfile(); joinRoom(); } });
 window.addEventListener("beforeunload", teardownPeer);
@@ -2236,7 +2377,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 22;
+const CURRENT_BUILD = 23;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
