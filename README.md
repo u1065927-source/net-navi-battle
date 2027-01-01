@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 43
+# Net Navi Battle — Build 45
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -316,3 +316,16 @@ text-overflow fixes). Card thumbnails in `assets/cards/` already live.
 
 ## Build 44 — chip select in original chip row
 Peter asked for no select window: the 4 drawn chips appear in the original bottom chip row, tap to set order, green OK chip confirms; queued chips stay in the same row with first chip tap-to-use.
+
+## Build 45 — armour is the body (skinned, no overlay)
+Anthony's screenshot showed the Build 43/44 approach for what it was: two
+models overlaid, EXE legs/arms sticking through the armour. Fixed properly:
+each armour part is retargeted from its A-pose segmentation space into the
+EXE skeleton's bind space (segment-frame mapping per limb, piecewise Y remap
+for torso/shoulders/head), given per-vertex bone weights (blend across
+elbow/knee/shoulder/waist joints), and bound as a SkinnedMesh to the cloned
+EXE skeleton. The EXE body meshes are hidden entirely. Full sets and
+Mix & Match both work this way; idle/attack/heavy/hit/win/logout clips
+deform the armour itself. Sources with no usable arm geometry
+(Proto/Colonel/ZX) borrow Normal's arms so no limb is missing. Peter's
+Build 44 chip-row select is preserved underneath.

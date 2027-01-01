@@ -754,7 +754,7 @@
         <label>NAVI LOOKS — CUSTOMISE YOUR NAVI</label>
         <div class="lookCopy">
           <b>Presets:</b> swipe the hero/villain cards, tap to choose — armour sets
-          sit on the animated EXE base body. <b>Mix &amp; Match:</b> swipe each slot
+          are the body, animated by the EXE skeleton. <b>Mix &amp; Match:</b> swipe each slot
           left/right to swap that piece through 13 sources. Cosmetic only, saved on
           this phone; your opponent sees your style in battle. Drag the preview to spin it.
         </div>
@@ -769,7 +769,7 @@
           <button class="presetCard villain formBtn" type="button" data-form="falzar"><span class="presetTag">VILLAIN</span><img src="assets/cards/falzar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">FALZAR</span><small>Beast · wings</small></button>
           <button class="presetCard villain formBtn" type="button" data-form="gregar"><span class="presetTag">VILLAIN</span><img src="assets/cards/gregar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">GREGAR</span><small>Beast · wolf</small></button>
           <button class="presetCard villain formBtn" type="button" data-form="shadowman"><span class="presetTag">VILLAIN</span><img src="assets/cards/shadowman.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">SHADOWMAN</span><small>Ninja · Muramasa</small></button>
-          <button class="presetCard hero formBtn" type="button" data-form="armour"><span class="presetTag">CUSTOM</span><img src="assets/cards/armour.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">MIX &amp; MATCH</span><small>Armour on EXE base</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="armour"><span class="presetTag">CUSTOM</span><img src="assets/cards/armour.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">MIX &amp; MATCH</span><small>Armour is the body</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-normal"><span class="presetTag">HERO</span><img src="assets/cards/x-normal.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">NORMAL</span><small>X1 · base</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-light"><span class="presetTag">HERO</span><img src="assets/cards/x-light.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">LIGHT</span><small>X1</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-giga"><span class="presetTag">HERO</span><img src="assets/cards/x-giga.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">GIGA</span><small>X2</small></button>
@@ -845,7 +845,7 @@
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order (D-pad stays usable). Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 44 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 45 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -1249,9 +1249,9 @@ function saveCust() {
 }
 
 /* ---------------- Navi looks (cosmetic parts) ---------------- */
-/* Build 40: armour mix-and-match. Each slot picks one of seven X
-   armours; parts sit on top of the rigged EXE base body and follow
-   its bones. Full sets remain selectable as complete models. */
+/* Build 40/45: armour mix-and-match. Each slot picks one of 13
+   sources; parts are skinned to the EXE skeleton and ARE the body
+   (EXE meshes hidden). Full sets selectable as complete models. */
 const ARMOURS = [
   { id:"normal", label:"Normal", short:"Normal" }, { id:"light", label:"Light", short:"Light" },
   { id:"giga", label:"Giga", short:"Giga" }, { id:"max", label:"Max", short:"Max" },
@@ -2857,8 +2857,8 @@ function buildSculptedNavi(colorIdx, slot, lookIn, targetScene, entry) {
    models/armour-parts.glb: 7 X armours segmented into named parts
    (normal_head, falcon_torso, gaea_armL_lower, ...), normalised
    height 1.8, feet y=0, facing +Z, shared pose. Full set = all parts
-   of one armour as a statue. Mix = parts overlaid on the rigged EXE
-   base, bone.attach()ed at idle so they follow skeletal animation. */
+   of one armour as a statue. Mix/full sets = parts skinned to the
+   EXE skeleton (Build 45), EXE body hidden. */
 const armourParts = { status: "idle", template: null, file: "models/armour-parts.glb" };
 function loadArmourParts() {
   if (armourParts.status !== "idle") return;
@@ -2895,50 +2895,246 @@ function buildArmourFullSet(colorIdx, slot, lookIn, targetScene, armourId) {
   return buildSculptedNavi(colorIdx, slot, lookIn, targetScene,
     { template: group, animations: [], file: "armour-" + armourId });
 }
-/* Overlay selected parts on animated EXE base. Parts are placed in
-   group space aligned to the fitted EXE (height SCULPTED_TARGET_H),
-   per-slot scale multipliers compensate EXE's chibi proportions,
-   then bone.attach() preserves world transform so idle/attack/win
-   clips carry the armour. */
-function attachArmourParts(navi, look) {
-  const S = SCULPTED_TARGET_H / 1.8;
-  const MULT = { head: 1.30, torso: 1.18, shoulders: 1.14, arms: 1.08, legs: 1.00, feet: 0.94 };
-  const BONES = {
-    head: [/bip head/], torso: [/spine1/], shoulders: [/spine1/],
-    armL_upper: [/l upperarm/], armL_lower: [/l forearm/],
-    armR_upper: [/r upperarm/], armR_lower: [/r forearm/],
-    legL_upper: [/l thigh/], legL_lower: [/l calf/],
-    legR_upper: [/r thigh/], legR_lower: [/r calf/],
-    feetL: [/l foot/], feetR: [/r foot/]
+/* Build 45: armour IS the body. Each armour part is retargeted from
+   its A-pose segmentation space (height 1.8, feet y=0, facing +Z)
+   into the EXE skeleton's bind space (T-pose), given per-vertex bone
+   weights, and bound as a SkinnedMesh to the cloned EXE skeleton.
+   The EXE body meshes are hidden entirely — no second model showing
+   through, no double limbs. Idle/attack/heavy/hit/win/logout clips
+   deform the armour itself; elbows/knees bend at the real joints.
+   Armour "L" parts sit at -X (screen left, facing +Z) which is the
+   character's right, so they bind to EXE R bones and vice versa. */
+const armourSkinCache = new Map();
+function armourBoneMap(skeleton) {
+  const map = {};
+  skeleton.bones.forEach((bone, i) => {
+    const n = (bone.name || "").toLowerCase().replace(/_/g, " ");  // Bip_L_Thigh_05 -> "bip l thigh 05"
+    const key =
+      /pelvis/.test(n) ? "pelvis" :
+      /spine1/.test(n) ? "spine1" :
+      /spine/.test(n) ? "spine" :
+      /neck/.test(n) ? "neck" :
+      /head/.test(n) && !/nub/.test(n) ? "head" :
+      /l clavicle/.test(n) ? "clavL" : /r clavicle/.test(n) ? "clavR" :
+      /l upperarm/.test(n) ? "upperL" : /r upperarm/.test(n) ? "upperR" :
+      /l forearm/.test(n) ? "foreL" : /r forearm/.test(n) ? "foreR" :
+      /l hand/.test(n) ? "handL" : /r hand/.test(n) ? "handR" :
+      /l thigh/.test(n) ? "thighL" : /r thigh/.test(n) ? "thighR" :
+      /l calf/.test(n) ? "calfL" : /r calf/.test(n) ? "calfR" :
+      /l foot/.test(n) ? "footL" : /r foot/.test(n) ? "footR" : null;
+    if (key && !(key in map)) {   // first match wins; _0 helpers ignored
+      const inv = skeleton.boneInverses[i];
+      const bind = new THREE.Matrix4().copy(inv).invert();
+      map[key] = { index: i, pos: new THREE.Vector3().setFromMatrixPosition(bind) };
+    }
+  });
+  return map;
+}
+const armourSmooth = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+/* Piecewise-linear Y remap (armour proportions -> EXE proportions). */
+function armourYMap(y, src, dst) {
+  if (y <= src[0]) return dst[0] + (y - src[0]) * (dst[1] - dst[0]) / (src[1] - src[0]);
+  for (let i = 1; i < src.length; i++)
+    if (y <= src[i]) return dst[i - 1] +
+      (y - src[i - 1]) * (dst[i] - dst[i - 1]) / (src[i] - src[i - 1]);
+  const n = src.length;
+  return dst[n - 1] + (y - src[n - 1]) *
+    (dst[n - 1] - dst[n - 2]) / (src[n - 1] - src[n - 2]);
+}
+/* Segment-frame retarget: map source joint segment A->B onto target
+   bone segment, preserving facing (+Z front), thickness scaled by
+   perp, length stretched to the bone (clamped so chunky parts do
+   not smear). Returns {matrix, tOf} where tOf(p) is the 0..1
+   position along the source segment for weight blending. */
+function armourSegment(srcA, srcB, dstA, dstB, perp) {
+  const sAxis = srcB.clone().sub(srcA), sLen = sAxis.length();
+  const dAxis = dstB.clone().sub(dstA), dLen = dAxis.length();
+  const frame = axis => {
+    const u = axis.clone().normalize();
+    let v = new THREE.Vector3().crossVectors(u, new THREE.Vector3(0, 0, 1));
+    if (v.lengthSq() < 1e-6) v.set(1, 0, 0); else v.normalize();
+    const w = new THREE.Vector3().crossVectors(v, u).normalize();
+    return { v, u, w };
   };
-  const placed = [];
+  const S = frame(sAxis), D = frame(dAxis);
+  const lenScale = Math.min(1.5, Math.max(0.55, dLen / sLen));
+  const m = new THREE.Matrix4();
+  const basis = new THREE.Matrix4().makeBasis(
+    D.v.clone().multiplyScalar(perp),
+    D.u.clone().multiplyScalar(lenScale),
+    D.w.clone().multiplyScalar(perp));
+  const invS = new THREE.Matrix4().makeBasis(S.v, S.u, S.w).transpose();
+  m.multiplyMatrices(basis, invS);
+  m.setPosition(dstA.clone().sub(srcA.clone().applyMatrix4(
+    new THREE.Matrix4().copy(m).setPosition(0, 0, 0))));
+  const u = S.u;
+  return { matrix: m, tOf: p => p.clone().sub(srcA).dot(u) / sLen };
+}
+/* Build (and cache) the retargeted, weighted geometry for one part.
+   bones: armourBoneMap output. Weight pairs are [boneKey, weight]. */
+function armourSkinnedGeometry(armourId, sub, bones) {
+  const cacheKey = armourId + "_" + sub;
+  if (armourSkinCache.has(cacheKey)) return armourSkinCache.get(cacheKey);
+  let src = armourPartMesh(armourId, sub);
+  const vertCount = o => { let c = 0;
+    if (o) o.traverse(m => { if (m.isMesh) c += m.geometry.attributes.position.count; });
+    return c; };
+  /* Some sources have no usable arm geometry (Proto/Colonel/ZX arms
+     were weapons or hair in segmentation). Borrow Normal's arm so
+     the body is never missing a limb. */
+  if (vertCount(src) < 40 && armourId !== "normal") {
+    const fb = armourPartMesh("normal", sub);
+    if (vertCount(fb) > vertCount(src)) src = fb;
+  }
+  if (!src) { armourSkinCache.set(cacheKey, null); return null; }
+  const side = /L(_|$)/.test(sub) ? -1 : 1;      // armour-space X sign
+  const exe = side < 0 ? "R" : "L";              // EXE bone side
+  const V = (x, y, z) => new THREE.Vector3(x, y, z || 0);
+  const B = k => bones[k] && bones[k].pos;
+  let transform = null, weightOf = null;
+  const limb = (srcA, srcB, boneA, boneB, perp) => {
+    const seg = armourSegment(srcA, srcB, B(boneA), B(boneB), perp);
+    transform = p => p.clone().applyMatrix4(seg.matrix);
+    weightOf = p => {
+      const w = armourSmooth(0.45, 1.0, seg.tOf(p));
+      return [[boneA, 1 - w], [boneB, w]];
+    };
+  };
+  if (sub === "head") {
+    transform = p => V(p.x * 0.88, 1.155 + (p.y - 1.42) * 0.88, p.z * 0.88);
+    weightOf = p => { const w = armourSmooth(1.38, 1.5, p.y);
+      return [["neck", 1 - w], ["head", w]]; };
+  } else if (sub === "torso") {
+    const ys = [0.75, 0.95, 1.15, 1.32, 1.5], yd = [0.64, 0.82, 0.97, 1.08, 1.16];
+    transform = p => V(p.x * 0.95, armourYMap(p.y, ys, yd), p.z * 0.95);
+    weightOf = p => {
+      const y = armourYMap(p.y, ys, yd);
+      const bands = [["pelvis", 0.78], ["spine", 0.9], ["spine1", 1.02], ["neck", 1.13]];
+      if (y <= bands[0][1]) return [[bands[0][0], 1]];
+      for (let i = 1; i < bands.length; i++)
+        if (y <= bands[i][1]) {
+          const w = armourSmooth(bands[i - 1][1], bands[i][1], y);
+          return [[bands[i - 1][0], 1 - w], [bands[i][0], w]];
+        }
+      return [[bands[bands.length - 1][0], 1]];
+    };
+  } else if (sub === "shoulders") {
+    const ys = [0.85, 1.15, 1.32, 1.55], yd = [0.86, 1.03, 1.1, 1.2];
+    transform = p => V(p.x * 0.95, armourYMap(p.y, ys, yd), p.z * 0.95);
+    weightOf = p => {
+      const ax = Math.abs(p.x);
+      const clav = p.x < 0 ? "clavR" : "clavL";
+      const upper = p.x < 0 ? "upperR" : "upperL";
+      if (ax < 0.16) return [["spine1", 1]];
+      if (ax < 0.3) { const w = armourSmooth(0.16, 0.3, ax);
+        return [["spine1", 1 - w], [clav, w]]; }
+      const w = armourSmooth(0.3, 0.48, ax);
+      return [[clav, 1 - w], [upper, w]];
+    };
+  } else if (sub.startsWith("arm") && sub.endsWith("upper")) {
+    limb(V(side * 0.19, 1.3), V(side * 0.3, 1.03), "upper" + exe, "fore" + exe, 0.92);
+  } else if (sub.startsWith("arm")) {
+    limb(V(side * 0.3, 1.03), V(side * 0.37, 0.83), "fore" + exe, "hand" + exe, 0.92);
+  } else if (sub.startsWith("leg") && sub.endsWith("upper")) {
+    limb(V(side * 0.11, 0.84), V(side * 0.2, 0.56), "thigh" + exe, "calf" + exe, 0.92);
+  } else if (sub.startsWith("leg")) {
+    limb(V(side * 0.2, 0.56), V(side * 0.25, 0.24), "calf" + exe, "foot" + exe, 0.8);
+  } else if (sub.startsWith("feet")) {
+    const dst = B("foot" + exe), srcA = V(side * 0.25, 0.24, 0.02);
+    transform = p => V(dst.x + (p.x - srcA.x) * 0.88,
+                       dst.y + (p.y - srcA.y) * 0.68,
+                       dst.z + (p.z - srcA.z) * 0.88 - 0.02);
+    weightOf = () => [["foot" + exe, 1]];
+  }
+  if (!transform) { armourSkinCache.set(cacheKey, null); return null; }
+  /* Merge every mesh in the part node into one weighted geometry.
+     Part nodes carry no transform (segmentation baked world coords),
+     but apply node matrices anyway for safety. */
+  src.updateMatrixWorld(true);
+  const geos = [];
+  src.traverse(o => {
+    if (!o.isMesh) return;
+    const g = o.geometry.clone();
+    g.applyMatrix4(o.matrixWorld);
+    const pos = g.attributes.position, nor = g.attributes.normal;
+    const skinIndex = new Uint16Array(pos.count * 4);
+    const skinWeight = new Float32Array(pos.count * 4);
+    const p = new THREE.Vector3(), q = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i);
+      const pairs = weightOf(p).filter(([, w]) => w > 0.001);
+      let total = 0; for (const [, w] of pairs) total += w;
+      pairs.slice(0, 4).forEach(([key, w], k) => {
+        skinIndex[i * 4 + k] = bones[key] ? bones[key].index : 0;
+        skinWeight[i * 4 + k] = total > 0 ? w / total : (k === 0 ? 1 : 0);
+      });
+      q.copy(transform(p));
+      pos.setXYZ(i, q.x, q.y, q.z);
+      if (nor) {  // approximate normal via local Jacobian probe
+        const e = 0.01;
+        const tx = transform(p.clone().add(V(e, 0, 0))).sub(q);
+        const ty = transform(p.clone().add(V(0, e, 0))).sub(q);
+        const tz = transform(p.clone().add(V(0, 0, e))).sub(q);
+        const n = V(nor.getX(i), nor.getY(i), nor.getZ(i));
+        const nn = tx.multiplyScalar(n.x).add(ty.multiplyScalar(n.y))
+                     .add(tz.multiplyScalar(n.z)).normalize();
+        nor.setXYZ(i, nn.x, nn.y, nn.z);
+      }
+    }
+    g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndex, 4));
+    g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeight, 4));
+    g.computeBoundingSphere();
+    geos.push({ geometry: g, material: o.material });
+  });
+  armourSkinCache.set(cacheKey, geos.length ? geos : null);
+  return armourSkinCache.get(cacheKey);
+}
+function attachArmourParts(navi, look) {
+  /* Find the cloned EXE skeleton + a reference skinned mesh. */
+  let refMesh = null;
+  navi.group.traverse(o => { if (!refMesh && o.isSkinnedMesh && o.skeleton) refMesh = o; });
+  if (!refMesh) return navi;   // no skeleton: leave EXE alone, never overlay
+  const skeleton = refMesh.skeleton;
+  const bones = armourBoneMap(skeleton);
+  const needed = ["pelvis", "spine", "spine1", "neck", "head",
+    "upperL", "upperR", "foreL", "foreR", "handL", "handR",
+    "thighL", "thighR", "calfL", "calfR", "footL", "footR"];
+  if (needed.some(k => !bones[k])) return navi;
+  const parent = refMesh.parent || navi.group;
+  let added = 0;
   for (const part of LOOK_PARTS) {
     const armourId = ARMOURS[look[part.key] % ARMOURS.length].id;
     for (const sub of ARMOUR_SUBPARTS[part.key]) {
-      const mesh = armourPartMesh(armourId, sub);
-      if (!mesh) continue;
-      mesh.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true;
-        const fix = m => { if (m && m.map && THREE.SRGBColorSpace !== undefined)
-          m.map.colorSpace = THREE.SRGBColorSpace; return m; };
-        o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material); } });
-      const box = new THREE.Box3().setFromObject(mesh);
-      const c = box.getCenter(new THREE.Vector3());
-      const m = MULT[part.key] || 1;
-      mesh.scale.setScalar(S * m);
-      mesh.position.copy(c).multiplyScalar(S * (1 - m));
-      mesh.position.y += part.key === "feet" ? -0.035 : 0.02;  // feet sit on the disc, not floating
-      if (part.key === "legs" || part.key === "feet")   // pull wide armour legs onto EXE stance
-        mesh.position.x += /L(_|$)/.test(sub) ? 0.05 : -0.05;
-      navi.group.add(mesh);
-      placed.push({ mesh, sub });
+      const geos = armourSkinnedGeometry(armourId, sub, bones);
+      if (!geos) continue;
+      for (const { geometry, material } of geos) {
+        const fix = m => { if (!m) return m;
+          if (m.map && THREE.SRGBColorSpace !== undefined)
+            m.map.colorSpace = THREE.SRGBColorSpace;
+          m.side = THREE.DoubleSide;   // segmentation cuts are open shells
+          return m; };
+        const mat = Array.isArray(material) ? material.map(fix) : fix(material);
+        const mesh = new THREE.SkinnedMesh(geometry, mat);
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        mesh.frustumCulled = false;
+        mesh.userData.armourSkin = true;
+        parent.add(mesh);
+        mesh.bind(skeleton, refMesh.bindMatrix.clone());
+        added++;
+      }
     }
   }
-  navi.group.updateMatrixWorld(true);
-  for (const { mesh, sub } of placed) {
-    const bone = sculptedFindBone(navi.group, BONES[sub] || [/spine1/]);
-    if (bone && bone !== mesh) bone.attach(mesh);
-  }
+  if (!added) return navi;
+  /* Armour is the body now: hide every original EXE mesh. Bones,
+     effect anchors and clips keep running underneath. */
+  navi.group.traverse(o => {
+    if (o.isSkinnedMesh && !o.userData.armourSkin) o.visible = false;
+  });
   navi.armourMix = true;
+  navi.armourSkinned = true;
   return navi;
 }
 
@@ -3048,10 +3244,9 @@ function updateChipFx(dt) {
 function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const formLook = sanitizeLook(lookIn);
   if (formLook.form.startsWith("x-") || formLook.form === "armour") loadArmourParts();
-  /* Build 43: armour ALWAYS sits on the standard EXE base body —
-     full sets are all parts of one source bone-attached over the
-     rigged base (animated, base visible in the gaps), exactly like
-     Mix & Match. Statue assembly only if the EXE model is missing. */
+  /* Build 45: armour IS the body — parts skinned to the EXE skeleton,
+     EXE body meshes hidden. Full sets = all parts of one source,
+     exactly like Mix & Match. Statue assembly only if EXE missing. */
   if ((formLook.form.startsWith("x-") || formLook.form === "armour") &&
       armourParts.status === "ready" &&
       sculptedForms.exe.status === "ready" && sculptedForms.exe.template) {
@@ -5140,9 +5335,9 @@ function renderLooks() {
       falzar: "FORM: FALZAR — beast form (statue pose, effects still fire).",
       gregar: "FORM: GREGAR — beast form. The CPU fights as Gregar too.",
       shadowman: "FORM: SHADOWMAN — ninja Navi with Muramasa, full skeletal animation (idle, slash, heavy, win, hit, logout).",
-      armour: "FORM: MIX & MATCH — armour parts on the animated EXE base. Swipe each slot below." }[myLook.form || "exe"] ||
+      armour: "FORM: MIX & MATCH — armour is the body, skinned to the EXE skeleton. Swipe each slot below." }[myLook.form || "exe"] ||
     ("FORM: " + (myLook.form || "").replace("x-", "").toUpperCase() +
-     " — full set on the animated EXE base.");
+     " — full set, armour is the body.");
   if (rookieState) rookieState.textContent =
     "MIX: " + LOOK_PARTS.map(p => p.label + " " + ARMOURS[myLook[p.key]].label).join(" · ");
   /* Centre the active preset card in the deck (no page scroll). */
@@ -5410,7 +5605,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 44;
+const CURRENT_BUILD = 45;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
