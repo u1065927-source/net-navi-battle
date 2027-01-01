@@ -268,7 +268,9 @@
     box-shadow: 0 0 9px rgba(92,255,150,.85); }
   #petXpFill { width: 0%; background: linear-gradient(90deg,#2ec5ff,#c05eff); transition: width .3s ease;
     box-shadow: 0 0 9px rgba(120,190,255,.85); }
-  .petMenu { padding: calc(6px*var(--ps)) calc(8px*var(--ps)) calc(2px*var(--ps)); display: grid; gap: calc(5px*var(--ps)); }
+  .petMenu { padding: calc(6px*var(--ps)) calc(8px*var(--ps)) calc(2px*var(--ps)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(5px*var(--ps)); }
+  .petMenu .create, .petMenu .practice { grid-column: span 2; }
+  .lobbyBtn.bag { background: linear-gradient(160deg, rgba(140,77,224,.94), rgba(61,20,112,.95)); }
   .petMenu .lobbyBtn { margin-top: 0; min-height: calc(48px*var(--ps)); padding: calc(9px*var(--ps)) calc(11px*var(--ps)); font-size: calc(14px*var(--ps));
     letter-spacing: .05em; border: 1.5px solid rgba(174,233,255,.9);
     border-radius: 4px 14px 4px 14px; text-align: left; position: relative; overflow: hidden;
@@ -341,6 +343,12 @@
   .swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
   .swatch { width: 48px; height: 48px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); cursor: pointer; padding: 0; }
   .swatch.sel { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35), 0 0 18px currentColor; transform: scale(1.12); }
+  .bagGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+  .bagChip { border: 1.5px solid rgba(174,233,255,.7); border-radius: 4px 12px 4px 12px; color: #fff;
+    padding: 7px 8px; text-align: left; font-weight: 800; font-size: 12.5px; cursor: pointer;
+    text-shadow: 0 1px 3px rgba(0,0,0,.65); }
+  .bagChip small { display: block; font-weight: 700; opacity: .92; font-size: 10.5px; margin-top: 2px; }
+  .bagChip:disabled { opacity: .38; cursor: default; }
   .howto { font-size: 13.5px; line-height: 1.55; color: #c6d7fa; }
   .howto b { color: #fff; }
   .qRow { display: flex; gap: 8px; margin-top: 4px; }
@@ -622,6 +630,7 @@
               <button class="bigBtn lobbyBtn create" id="createBtn">▶ CREATE ROOM</button>
               <button class="bigBtn lobbyBtn practice" id="practiceBtn">🤖 PRACTICE VS CPU</button>
               <button class="bigBtn lobbyBtn loadout" id="loadoutBtn">⚙ CUSTOMIZER</button>
+              <button class="bigBtn lobbyBtn bag" id="bagBtn">🃏 CHIP BAG</button>
             </div>
             <div class="petCodeArea">
             <div id="roomCodeBox">
@@ -701,6 +710,33 @@
         <div id="lookRows"></div>
       </div>
 
+
+      <div class="panel" id="bagPanel">
+        <label>🃏 CHIP BAG — YOUR FOLDER</label>
+        <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
+          Build your battle folder like the games: <b>exactly 30 chips</b>, max
+          <b>4 copies</b> of any chip, max <b>5 Mega</b> chips, max <b>1 Giga</b> chip.
+          ★ is the chip's rarity. Your hand is drawn from this folder in battle.
+          Tap a chip in your folder to remove it; tap a library chip to add it.
+          Each added chip takes its next letter code in turn.
+        </div>
+        <div id="folderStatus" style="font-weight:900;margin-bottom:8px"></div>
+        <div id="folderGrid" class="bagGrid"></div>
+        <div class="custBtns" style="margin:10px 0">
+          <button id="folderDefault">↻ Starter folder</button>
+          <button id="folderClear">Clear</button>
+        </div>
+        <label>CHIP LIBRARY — TAP TO ADD</label>
+        <input type="text" id="bagSearch" placeholder="Search chips…" autocomplete="off" style="margin-bottom:8px">
+        <div class="qRow" id="bagFilter">
+          <button class="qbtn sel" data-cls="all">All</button>
+          <button class="qbtn" data-cls="standard">Standard</button>
+          <button class="qbtn" data-cls="mega">Mega</button>
+          <button class="qbtn" data-cls="giga">Giga</button>
+        </div>
+        <div id="libraryGrid" class="bagGrid" style="margin-top:10px"></div>
+      </div>
+
       <div class="panel" id="custPanel">
         <label>NAVI CUSTOMIZER — BUILD YOUR NAVI</label>
         <div style="font-size:13px;color:#bfe3ff;margin-bottom:10px">
@@ -723,11 +759,11 @@
 
       <div class="panel howto">
         <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row. Elemental swords slash a column for 80 — double if they beat your opponent's element (your colour is your element: Cyan=Aqua, Red=Fire, Green=Wood, Gold=Elec). <b>Cust Sword</b> hits harder the fuller your CUSTOM gauge is. <b>Step Sword</b> jumps you two panels forward, then slashes the column in front. Hold <b>Sword + Wide Sword + Long Sword</b> together and use one for the <b>Life Sword</b> combo: 200 damage across the 2×3 area in front!
-        Your hand is drawn from the <b>full chip library</b> — hundreds of working chips: cannons, bombs, waves, recovery, barriers, auras, area grabs, poison, Navi summons, Mega/Giga chips and Program Advances (rarer chips appear less often). Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
+        Your hand is drawn from <b>your folder</b> — build it in the <b>🃏 CHIP BAG</b>: 30 chips from the full library (hundreds of working chips with their ★ rarity, letter codes, and Standard/Mega/Giga class), max 4 copies, 5 Mega, 1 Giga, like the games. Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 39 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 40 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -747,7 +783,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 39
+   Net Navi Battle — Build 40
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -831,7 +867,83 @@ for (const def of CHIP_LIBRARY) {
     lib: def };
 }
 CHIP_KEYS.length = 0; CHIP_KEYS.push(...Object.keys(CHIPS));
-function chipWeight(key) { const c = CHIPS[key]; return c && c.lib ? c.lib[4] : 3; }
+
+/* ---------------- Chip rarity, classes, codes + Folder ----------------
+   Rarity stars, Standard/Mega/Giga class and letter codes follow the
+   classic chip library. Folder limits follow the games: exactly 30
+   chips, max 4 copies of any one chip, max 5 Mega chips, max 1 Giga.
+   Program Advances are formed in battle, so they are not folder chips. */
+const CHIP_META = {"cannon": {"stars": 1, "cls": "standard", "codes": ["A", "B", "C", "D", "E", "*"]}, "hicannon": {"stars": 2, "cls": "standard", "codes": ["H", "I", "J", "K", "L", "*"]}, "mcannon": {"stars": 3, "cls": "standard", "codes": ["O", "P", "Q", "R", "S"]}, "airshot1": {"stars": 1, "cls": "standard", "codes": ["*"]}, "airshot2": {"stars": 2, "cls": "standard", "codes": ["*"]}, "airshot3": {"stars": 2, "cls": "standard", "codes": ["*"]}, "lavacan1": {"stars": 1, "cls": "standard", "codes": ["A", "G", "S", "T", "V"]}, "lavacan2": {"stars": 2, "cls": "standard", "codes": ["B", "D", "F", "M", "O"]}, "lavacan3": {"stars": 3, "cls": "standard", "codes": ["E", "H", "J", "R", "W"]}, "shotgun": {"stars": 1, "cls": "standard", "codes": ["B", "F", "J", "N", "T", "*"]}, "vgun": {"stars": 1, "cls": "standard", "codes": ["D", "G", "L", "P", "V", "*"]}, "sidegun": {"stars": 1, "cls": "standard", "codes": ["C", "H", "M", "S", "Y", "*"]}, "spreader": {"stars": 2, "cls": "standard", "codes": ["M", "N", "O", "P", "Q", "*"]}, "bubbler": {"stars": 1, "cls": "standard", "codes": ["A", "C", "D", "E", "P", "*"]}, "bubv": {"stars": 2, "cls": "standard", "codes": ["D", "E", "F", "S", "V", "*"]}, "bublside": {"stars": 3, "cls": "standard", "codes": ["B", "E", "F", "G", "R", "*"]}, "heatshot": {"stars": 1, "cls": "standard", "codes": ["B", "H", "I", "J", "P", "*"]}, "heatv": {"stars": 2, "cls": "standard", "codes": ["F", "I", "J", "K", "V", "*"]}, "heatside": {"stars": 3, "cls": "standard", "codes": ["C", "J", "K", "L", "T", "*"]}, "minibomb": {"stars": 1, "cls": "standard", "codes": ["B", "G", "L", "O", "S", "*"]}, "snglbomb": {"stars": 1, "cls": "standard", "codes": ["D", "F", "H", "J", "T", "*"]}, "dublbomb": {"stars": 2, "cls": "standard", "codes": ["A", "C", "H", "K", "Q", "*"]}, "trplbomb": {"stars": 3, "cls": "standard", "codes": ["E", "I", "N", "P", "W"]}, "cannball": {"stars": 3, "cls": "standard", "codes": ["A", "D", "F", "L", "P", "*"]}, "iceball": {"stars": 3, "cls": "standard", "codes": ["F", "I", "M", "Q", "S", "*"]}, "lavaball": {"stars": 3, "cls": "standard", "codes": ["B", "C", "H", "N", "W", "*"]}, "blkbomb1": {"stars": 2, "cls": "standard", "codes": ["F", "L", "N", "P", "Z"]}, "blkbomb2": {"stars": 3, "cls": "standard", "codes": ["D", "I", "K", "Q", "S"]}, "blkbomb3": {"stars": 4, "cls": "standard", "codes": ["C", "G", "L", "U", "Y"]}, "sword": {"stars": 1, "cls": "standard", "codes": ["E", "H", "L", "S", "Y"]}, "wideswrd": {"stars": 2, "cls": "standard", "codes": ["C", "E", "L", "Q", "Y"]}, "longswrd": {"stars": 3, "cls": "standard", "codes": ["E", "I", "L", "R", "Y"]}, "fireswrd": {"stars": 3, "cls": "standard", "codes": ["F", "N", "P", "R", "U"]}, "aquaswrd": {"stars": 3, "cls": "standard", "codes": ["A", "H", "N", "P", "T"]}, "elecswrd": {"stars": 3, "cls": "standard", "codes": ["E", "K", "N", "P", "V"]}, "bambswrd": {"stars": 3, "cls": "standard", "codes": ["B", "L", "N", "P", "W"]}, "custswrd": {"stars": 3, "cls": "standard", "codes": ["B", "F", "R", "V", "Z"]}, "varswrd": {"stars": 4, "cls": "standard", "codes": ["B", "C", "D", "E", "F"]}, "stepswrd": {"stars": 4, "cls": "standard", "codes": ["L", "M", "N", "O", "P"]}, "stepcros": {"stars": 4, "cls": "standard", "codes": ["P", "Q", "R", "S", "T"]}, "panic": {"stars": 3, "cls": "standard", "codes": ["A", "C", "L", "R", "Z", "*"]}, "airswrd": {"stars": 3, "cls": "standard", "codes": ["C", "E", "H", "J", "R", "*"]}, "slasher": {"stars": 3, "cls": "standard", "codes": ["B", "D", "G", "R", "S"]}, "shockwav": {"stars": 1, "cls": "standard", "codes": ["D", "H", "J", "L", "R"]}, "sonicwav": {"stars": 2, "cls": "standard", "codes": ["G", "I", "M", "S", "W"]}, "dynawave": {"stars": 3, "cls": "standard", "codes": ["E", "N", "Q", "T", "V"]}, "gutpunch": {"stars": 1, "cls": "standard", "codes": ["B", "C", "D", "E", "F"]}, "gutstrgt": {"stars": 2, "cls": "standard", "codes": ["O", "P", "Q", "R", "S"]}, "gutimpct": {"stars": 3, "cls": "standard", "codes": ["G", "H", "I", "J", "K"]}, "airstrm1": {"stars": 1, "cls": "standard", "codes": ["A", "F", "H", "O", "S"]}, "airstrm2": {"stars": 2, "cls": "standard", "codes": ["C", "G", "H", "M", "W"]}, "airstrm3": {"stars": 3, "cls": "standard", "codes": ["A", "G", "I", "N", "V"]}, "dashatk": {"stars": 1, "cls": "standard", "codes": ["C", "D", "G", "J", "Z", "*"]}, "burner": {"stars": 3, "cls": "standard", "codes": ["B", "F", "Q", "S", "W"]}, "totem1": {"stars": 1, "cls": "standard", "codes": ["G", "H", "M", "O", "V"]}, "totem2": {"stars": 2, "cls": "standard", "codes": ["A", "C", "E", "T", "Z"]}, "totem3": {"stars": 3, "cls": "standard", "codes": ["D", "I", "K", "N", "Q"]}, "ratton1": {"stars": 1, "cls": "standard", "codes": ["A", "C", "F", "H", "J"]}, "ratton2": {"stars": 2, "cls": "standard", "codes": ["A", "C", "F", "N", "O"]}, "ratton3": {"stars": 3, "cls": "standard", "codes": ["A", "C", "F", "R", "S"]}, "wave": {"stars": 3, "cls": "standard", "codes": ["E", "I", "L", "S", "T"]}, "redwave": {"stars": 3, "cls": "standard", "codes": ["B", "F", "J", "R", "U"]}, "mudwave": {"stars": 3, "cls": "standard", "codes": ["D", "G", "M", "V", "Z"]}, "hammer": {"stars": 2, "cls": "standard", "codes": ["B", "G", "L", "P", "T", "*"]}, "tornado": {"stars": 2, "cls": "standard", "codes": ["C", "L", "R", "T", "U"]}, "zapring1": {"stars": 1, "cls": "standard", "codes": ["A", "M", "P", "Q", "S", "*"]}, "zapring2": {"stars": 2, "cls": "standard", "codes": ["B", "G", "N", "R", "W"]}, "zapring3": {"stars": 3, "cls": "standard", "codes": ["C", "E", "O", "T", "Z"]}, "yoyo1": {"stars": 1, "cls": "standard", "codes": ["C", "D", "E", "F", "G", "*"]}, "yoyo2": {"stars": 2, "cls": "standard", "codes": ["H", "I", "J", "K", "L"]}, "yoyo3": {"stars": 3, "cls": "standard", "codes": ["M", "N", "O", "P", "Q"]}, "spice1": {"stars": 1, "cls": "standard", "codes": ["B", "D", "I", "S", "Z", "*"]}, "spice2": {"stars": 2, "cls": "standard", "codes": ["C", "F", "I", "K", "R"]}, "spice3": {"stars": 3, "cls": "standard", "codes": ["D", "F", "J", "O", "Q"]}, "lance": {"stars": 3, "cls": "standard", "codes": ["D", "E", "H", "R", "Z"]}, "scuttlst": {"stars": 5, "cls": "standard", "codes": ["A", "D", "E", "M", "R"]}, "momogra": {"stars": 5, "cls": "standard", "codes": ["G", "M", "O", "R", "U"]}, "rope1": {"stars": 1, "cls": "standard", "codes": ["D", "G", "J", "M", "O", "*"]}, "rope2": {"stars": 2, "cls": "standard", "codes": ["E", "G", "O", "T", "U"]}, "rope3": {"stars": 3, "cls": "standard", "codes": ["H", "I", "T", "U", "V"]}, "magnum1": {"stars": 1, "cls": "standard", "codes": ["A", "C", "H", "T", "V"]}, "magnum2": {"stars": 2, "cls": "standard", "codes": ["B", "G", "N", "O", "Z"]}, "magnum3": {"stars": 3, "cls": "standard", "codes": ["D", "F", "I", "S", "W"]}, "boomer1": {"stars": 1, "cls": "standard", "codes": ["F", "H", "J", "M", "T", "*"]}, "boomer2": {"stars": 2, "cls": "standard", "codes": ["E", "I", "K", "N", "V", "*"]}, "boomer3": {"stars": 3, "cls": "standard", "codes": ["L", "O", "P", "U", "Z"]}, "rndmmetr": {"stars": 3, "cls": "standard", "codes": ["E", "I", "S", "V", "Z"]}, "holemetr": {"stars": 3, "cls": "standard", "codes": ["C", "H", "J", "N", "Q"]}, "shotmetr": {"stars": 3, "cls": "standard", "codes": ["A", "D", "F", "S", "Y"]}, "icewave1": {"stars": 1, "cls": "standard", "codes": ["A", "K", "M", "Q", "W", "*"]}, "icewave2": {"stars": 2, "cls": "standard", "codes": ["D", "H", "L", "P", "R", "*"]}, "icewave3": {"stars": 3, "cls": "standard", "codes": ["C", "D", "J", "R", "V"]}, "plasma1": {"stars": 1, "cls": "standard", "codes": ["B", "D", "J", "R", "T"]}, "plasma2": {"stars": 2, "cls": "standard", "codes": ["A", "G", "K", "M", "Q"]}, "plasma3": {"stars": 3, "cls": "standard", "codes": ["F", "I", "N", "P", "S"]}, "arrow1": {"stars": 1, "cls": "standard", "codes": ["B", "E", "M", "Q", "T"]}, "arrow2": {"stars": 2, "cls": "standard", "codes": ["F", "R", "S", "U", "Z"]}, "arrow3": {"stars": 3, "cls": "standard", "codes": ["A", "H", "J", "N", "P"]}, "timebomb": {"stars": 3, "cls": "standard", "codes": ["J", "K", "L", "M", "N"]}, "mine": {"stars": 3, "cls": "standard", "codes": ["A", "D", "L", "R", "S", "*"]}, "sensor1": {"stars": 3, "cls": "standard", "codes": ["C", "K", "L", "O", "P"]}, "sensor2": {"stars": 3, "cls": "standard", "codes": ["A", "G", "H", "N", "S"]}, "sensor3": {"stars": 3, "cls": "standard", "codes": ["B", "E", "J", "O", "P"]}, "crsshld1": {"stars": 1, "cls": "standard", "codes": ["A", "C", "H", "L", "P", "*"]}, "crsshld2": {"stars": 2, "cls": "standard", "codes": ["B", "C", "L", "S", "T"]}, "crsshld3": {"stars": 3, "cls": "standard", "codes": ["C", "E", "L", "N", "R"]}, "geyser": {"stars": 4, "cls": "standard", "codes": ["B", "C", "L", "S", "W"]}, "poismask": {"stars": 1, "cls": "standard", "codes": ["A", "F", "N", "Q", "V", "*"]}, "poisface": {"stars": 2, "cls": "standard", "codes": ["A", "N", "Q", "V", "W", "*"]}, "shake1": {"stars": 1, "cls": "standard", "codes": ["E", "G", "R", "S", "U"]}, "shake2": {"stars": 2, "cls": "standard", "codes": ["B", "F", "I", "L", "Q"]}, "shake3": {"stars": 3, "cls": "standard", "codes": ["D", "M", "R", "T", "Z"]}, "bigwave": {"stars": 4, "cls": "standard", "codes": ["E", "J", "M", "P", "Y"]}, "volcano": {"stars": 4, "cls": "standard", "codes": ["A", "G", "J", "Y", "Z"]}, "condor": {"stars": 4, "cls": "standard", "codes": ["B", "I", "L", "S", "Z"]}, "burning": {"stars": 4, "cls": "standard", "codes": ["A", "F", "L", "R", "S"]}, "fireratn": {"stars": 3, "cls": "standard", "codes": ["B", "F", "H", "M", "Y"]}, "guard": {"stars": 1, "cls": "standard", "codes": ["*"]}, "panlout1": {"stars": 1, "cls": "standard", "codes": ["A", "B", "D", "L", "S", "*"]}, "panlout3": {"stars": 1, "cls": "standard", "codes": ["C", "E", "N", "R", "Y", "*"]}, "recov10": {"stars": 1, "cls": "standard", "codes": ["A", "C", "E", "G", "L", "*"]}, "recov30": {"stars": 1, "cls": "standard", "codes": ["B", "D", "F", "H", "M", "*"]}, "recov50": {"stars": 2, "cls": "standard", "codes": ["C", "E", "G", "I", "N", "*"]}, "recov80": {"stars": 2, "cls": "standard", "codes": ["D", "F", "H", "J", "O", "*"]}, "recov120": {"stars": 3, "cls": "standard", "codes": ["O", "Q", "S", "U", "W", "*"]}, "recov150": {"stars": 3, "cls": "standard", "codes": ["N", "P", "R", "T", "V", "*"]}, "recov200": {"stars": 4, "cls": "standard", "codes": ["M", "N", "U", "V", "W"]}, "recov300": {"stars": 4, "cls": "standard", "codes": ["O", "R", "V", "W", "Z"]}, "panlgrab": {"stars": 1, "cls": "standard", "codes": ["A", "H", "L", "S", "Y", "*"]}, "areagrab": {"stars": 2, "cls": "standard", "codes": ["E", "L", "R", "S", "Y", "*"]}, "snake": {"stars": 3, "cls": "standard", "codes": ["D", "E", "I", "R", "Y"]}, "team1": {"stars": 2, "cls": "standard", "codes": ["A", "C", "E", "T", "Z", "*"]}, "metagel1": {"stars": 1, "cls": "standard", "codes": ["B", "C", "D", "K", "Y", "*"]}, "metagel2": {"stars": 2, "cls": "standard", "codes": ["E", "F", "G", "P", "S"]}, "metagel3": {"stars": 3, "cls": "standard", "codes": ["G", "H", "S", "T", "U"]}, "grabback": {"stars": 3, "cls": "standard", "codes": ["A", "E", "I", "K", "N"]}, "grabrvng": {"stars": 4, "cls": "standard", "codes": ["C", "G", "P", "R", "Y"]}, "geddon1": {"stars": 3, "cls": "standard", "codes": ["D", "J", "M", "O", "S", "*"]}, "geddon2": {"stars": 4, "cls": "standard", "codes": ["F", "H", "N", "O", "W"]}, "geddon3": {"stars": 4, "cls": "standard", "codes": ["C", "M", "U", "W", "Y"]}, "rockcube": {"stars": 1, "cls": "standard", "codes": ["A", "C", "E", "H", "R", "*"]}, "prism": {"stars": 3, "cls": "standard", "codes": ["H", "J", "K", "Q", "W"]}, "wind": {"stars": 1, "cls": "standard", "codes": ["A", "E", "H", "O", "S", "*"]}, "fan": {"stars": 1, "cls": "standard", "codes": ["A", "G", "L", "R", "T", "*"]}, "rockarm1": {"stars": 1, "cls": "standard", "codes": ["D", "H", "J", "O", "P", "*"]}, "rockarm2": {"stars": 2, "cls": "standard", "codes": ["G", "M", "P", "S", "V", "*"]}, "rockarm3": {"stars": 3, "cls": "standard", "codes": ["C", "I", "L", "T", "Z"]}, "nobeam1": {"stars": 2, "cls": "standard", "codes": ["C", "F", "G", "K", "W"]}, "nobeam2": {"stars": 3, "cls": "standard", "codes": ["E", "I", "S", "U", "Y"]}, "nobeam3": {"stars": 4, "cls": "standard", "codes": ["H", "M", "V", "W", "Z"]}, "pawn": {"stars": 3, "cls": "standard", "codes": ["B", "E", "N", "R", "Y"]}, "knight": {"stars": 3, "cls": "standard", "codes": ["C", "H", "M", "U", "V"]}, "rook": {"stars": 3, "cls": "standard", "codes": ["D", "F", "N", "Q", "U", "*"]}, "needler1": {"stars": 1, "cls": "standard", "codes": ["I", "J", "M", "R", "S"]}, "needler2": {"stars": 2, "cls": "standard", "codes": ["F", "H", "M", "T", "V"]}, "needler3": {"stars": 3, "cls": "standard", "codes": ["D", "L", "O", "U", "Z"]}, "slogauge": {"stars": 3, "cls": "standard", "codes": ["A", "C", "R", "S", "Z", "*"]}, "fstgauge": {"stars": 3, "cls": "standard", "codes": ["B", "E", "J", "R", "Y", "*"]}, "repair": {"stars": 1, "cls": "standard", "codes": ["A", "C", "D", "F", "S", "*"]}, "invis": {"stars": 3, "cls": "standard", "codes": ["B", "E", "F", "R", "S", "*"]}, "hole": {"stars": 4, "cls": "standard", "codes": ["A", "B", "S", "T", "Z", "*"]}, "mole1": {"stars": 1, "cls": "standard", "codes": ["A", "D", "H", "J", "O", "*"]}, "mole2": {"stars": 2, "cls": "standard", "codes": ["B", "G", "I", "K", "R", "*"]}, "mole3": {"stars": 3, "cls": "standard", "codes": ["C", "E", "L", "M", "Q"]}, "shadow": {"stars": 3, "cls": "standard", "codes": ["H", "J", "N", "Q", "U", "*"]}, "mettaur": {"stars": 5, "cls": "standard", "codes": ["E", "L", "M", "O", "T"]}, "bunny": {"stars": 5, "cls": "standard", "codes": ["A", "B", "I", "R", "L"]}, "airshoes": {"stars": 3, "cls": "standard", "codes": ["H", "I", "N", "U", "Y", "*"]}, "team2": {"stars": 2, "cls": "standard", "codes": ["D", "L", "P", "S", "Z", "*"]}, "fanfare": {"stars": 3, "cls": "standard", "codes": ["C", "E", "G", "L", "Y", "*"]}, "discord": {"stars": 3, "cls": "standard", "codes": ["D", "F", "N", "T", "Z", "*"]}, "timpani": {"stars": 3, "cls": "standard", "codes": ["A", "N", "Q", "U", "W", "*"]}, "barrier": {"stars": 1, "cls": "standard", "codes": ["C", "E", "L", "R", "S", "*"]}, "barr100": {"stars": 2, "cls": "standard", "codes": ["E", "J", "M", "R", "T", "*"]}, "barr200": {"stars": 3, "cls": "standard", "codes": ["E", "F", "H", "R", "U"]}, "aura": {"stars": 3, "cls": "standard", "codes": ["F", "I", "S", "U", "Y"]}, "nrthwind": {"stars": 4, "cls": "standard", "codes": ["A", "C", "N", "S", "Z"]}, "holypanl": {"stars": 2, "cls": "standard", "codes": ["E", "J", "L", "R", "U", "*"]}, "lavastge": {"stars": 3, "cls": "standard", "codes": ["A", "E", "R", "T", "Y", "*"]}, "icestage": {"stars": 3, "cls": "standard", "codes": ["C", "G", "M", "Q", "T", "*"]}, "grassstg": {"stars": 3, "cls": "standard", "codes": ["E", "J", "R", "W", "Z", "*"]}, "sandstge": {"stars": 3, "cls": "standard", "codes": ["B", "C", "Q", "U", "W", "*"]}, "metlstge": {"stars": 3, "cls": "standard", "codes": ["D", "G", "M", "O", "S", "*"]}, "snctuary": {"stars": 4, "cls": "standard", "codes": ["A", "C", "E", "L", "S"]}, "swordy": {"stars": 5, "cls": "standard", "codes": ["D", "I", "O", "S", "W"]}, "spikey": {"stars": 5, "cls": "standard", "codes": ["A", "E", "G", "R", "U"]}, "mushy": {"stars": 5, "cls": "standard", "codes": ["C", "H", "M", "S", "Y"]}, "jelly": {"stars": 5, "cls": "standard", "codes": ["E", "J", "L", "R", "Y"]}, "killreye": {"stars": 5, "cls": "standard", "codes": ["E", "I", "K", "L", "R"]}, "antinavi": {"stars": 4, "cls": "standard", "codes": ["A", "M", "N", "V", "W"]}, "antidmg": {"stars": 3, "cls": "standard", "codes": ["C", "F", "H", "M", "S"]}, "antiswrd": {"stars": 3, "cls": "standard", "codes": ["B", "K", "R", "U", "Y"]}, "antirecv": {"stars": 3, "cls": "standard", "codes": ["B", "D", "E", "O", "S"]}, "copydmg": {"stars": 3, "cls": "standard", "codes": ["A", "F", "H", "L", "Y", "*"]}, "atk10": {"stars": 1, "cls": "standard", "codes": ["*"]}, "fire30": {"stars": 2, "cls": "standard", "codes": ["*"]}, "aqua30": {"stars": 2, "cls": "standard", "codes": ["*"]}, "elec30": {"stars": 2, "cls": "standard", "codes": ["*"]}, "wood30": {"stars": 2, "cls": "standard", "codes": ["*"]}, "navi20": {"stars": 2, "cls": "standard", "codes": ["*"]}, "lifeaura": {"stars": 4, "cls": "mega", "codes": ["D"]}, "muramasa": {"stars": 5, "cls": "mega", "codes": ["M"]}, "guardian": {"stars": 5, "cls": "mega", "codes": ["O"]}, "anubis": {"stars": 5, "cls": "mega", "codes": ["A"]}, "atk30": {"stars": 3, "cls": "mega", "codes": ["*"]}, "navi40": {"stars": 3, "cls": "mega", "codes": ["*"]}, "heroswrd": {"stars": 4, "cls": "mega", "codes": ["P"]}, "zeushamr": {"stars": 5, "cls": "mega", "codes": ["Z"]}, "godstone": {"stars": 4, "cls": "mega", "codes": ["S"]}, "oldwood": {"stars": 4, "cls": "mega", "codes": ["W"]}, "fullcust": {"stars": 3, "cls": "mega", "codes": ["*"]}, "meteors": {"stars": 4, "cls": "mega", "codes": ["R"]}, "poltrgst": {"stars": 5, "cls": "mega", "codes": ["G"]}, "jealousy": {"stars": 3, "cls": "mega", "codes": ["J"]}, "standout": {"stars": 3, "cls": "mega", "codes": ["P", "*"]}, "watrline": {"stars": 3, "cls": "mega", "codes": ["C", "*"]}, "ligtning": {"stars": 3, "cls": "mega", "codes": ["L", "*"]}, "gaiaswrd": {"stars": 3, "cls": "mega", "codes": ["G", "*"]}, "roll": {"stars": 3, "cls": "mega", "codes": ["R"]}, "rollv2": {"stars": 4, "cls": "mega", "codes": ["R"]}, "rollv3": {"stars": 5, "cls": "mega", "codes": ["R"]}, "gutsman": {"stars": 3, "cls": "mega", "codes": ["G"]}, "gutsmanv2": {"stars": 4, "cls": "mega", "codes": ["G"]}, "gutsmanv3": {"stars": 5, "cls": "mega", "codes": ["G"]}, "gutsmanv4": {"stars": 5, "cls": "mega", "codes": ["G"]}, "gutsmanv5": {"stars": 5, "cls": "mega", "codes": ["G"]}, "protoman": {"stars": 3, "cls": "mega", "codes": ["B"]}, "protomnv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "protomnv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "protomnv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "protomnv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "flashman": {"stars": 3, "cls": "mega", "codes": ["F"]}, "flashmnv2": {"stars": 4, "cls": "mega", "codes": ["F"]}, "flashmnv3": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flashmnv4": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flashmnv5": {"stars": 5, "cls": "mega", "codes": ["F"]}, "beastman": {"stars": 3, "cls": "mega", "codes": ["B"]}, "beastmnv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "beastmnv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "beastmnv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "beastmnv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "bubblman": {"stars": 3, "cls": "mega", "codes": ["B"]}, "bubblmnv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "bubblmnv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "bubblmnv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "bubblmnv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "desrtman": {"stars": 3, "cls": "mega", "codes": ["D"]}, "desrtmnv2": {"stars": 4, "cls": "mega", "codes": ["D"]}, "desrtmnv3": {"stars": 5, "cls": "mega", "codes": ["D"]}, "desrtmnv4": {"stars": 5, "cls": "mega", "codes": ["D"]}, "desrtmnv5": {"stars": 5, "cls": "mega", "codes": ["D"]}, "plantman": {"stars": 3, "cls": "mega", "codes": ["P"]}, "plantmnv2": {"stars": 4, "cls": "mega", "codes": ["P"]}, "plantmnv3": {"stars": 5, "cls": "mega", "codes": ["P"]}, "plantmnv4": {"stars": 5, "cls": "mega", "codes": ["P"]}, "flamman": {"stars": 3, "cls": "mega", "codes": ["F"]}, "flammanv2": {"stars": 4, "cls": "mega", "codes": ["F"]}, "flammanv3": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flammanv4": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flammanv5": {"stars": 5, "cls": "mega", "codes": ["F"]}, "drillman": {"stars": 3, "cls": "mega", "codes": ["D"]}, "drillmnv2": {"stars": 4, "cls": "mega", "codes": ["D"]}, "drillmnv3": {"stars": 5, "cls": "mega", "codes": ["D"]}, "drillmnv4": {"stars": 5, "cls": "mega", "codes": ["D"]}, "drillmnv5": {"stars": 5, "cls": "mega", "codes": ["D"]}, "metalman": {"stars": 3, "cls": "mega", "codes": ["M"]}, "metalmnv2": {"stars": 4, "cls": "mega", "codes": ["M"]}, "metalmnv3": {"stars": 5, "cls": "mega", "codes": ["M"]}, "metalmnv4": {"stars": 5, "cls": "mega", "codes": ["M"]}, "metalmnv5": {"stars": 5, "cls": "mega", "codes": ["M"]}, "punk": {"stars": 5, "cls": "mega", "codes": ["P"]}, "salamndr": {"stars": 4, "cls": "mega", "codes": ["S", "*"]}, "fountain": {"stars": 3, "cls": "mega", "codes": ["D", "*"]}, "bolt": {"stars": 3, "cls": "mega", "codes": ["T", "*"]}, "gaiablad": {"stars": 4, "cls": "mega", "codes": ["G", "*"]}, "kingman": {"stars": 3, "cls": "mega", "codes": ["K"]}, "kingmanv2": {"stars": 4, "cls": "mega", "codes": ["K"]}, "kingmanv3": {"stars": 5, "cls": "mega", "codes": ["K"]}, "kingmanv4": {"stars": 5, "cls": "mega", "codes": ["K"]}, "kingmanv5": {"stars": 5, "cls": "mega", "codes": ["K"]}, "mistman": {"stars": 3, "cls": "mega", "codes": ["M"]}, "mistmanv2": {"stars": 4, "cls": "mega", "codes": ["M"]}, "mistmanv3": {"stars": 5, "cls": "mega", "codes": ["M"]}, "mistmanv4": {"stars": 5, "cls": "mega", "codes": ["M"]}, "mistmanv5": {"stars": 5, "cls": "mega", "codes": ["M"]}, "bowlman": {"stars": 3, "cls": "mega", "codes": ["B"]}, "bowlmanv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "bowlmanv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "bowlmanv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "bowlmanv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "darkman": {"stars": 3, "cls": "mega", "codes": ["D"]}, "darkmanv2": {"stars": 4, "cls": "mega", "codes": ["D"]}, "darkmanv3": {"stars": 5, "cls": "mega", "codes": ["D"]}, "darkmanv4": {"stars": 5, "cls": "mega", "codes": ["D"]}, "darkmanv5": {"stars": 5, "cls": "mega", "codes": ["D"]}, "japanman": {"stars": 3, "cls": "mega", "codes": ["Y"]}, "japanmnv2": {"stars": 4, "cls": "mega", "codes": ["Y"]}, "japanmnv3": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "japanmnv4": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "japanmnv5": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "deltaray": {"stars": 5, "cls": "giga", "codes": ["Z"]}, "foldrbak": {"stars": 5, "cls": "giga", "codes": ["*"]}, "navrcycl": {"stars": 5, "cls": "giga", "codes": ["*"]}, "alpharmsigma": {"stars": 5, "cls": "giga", "codes": ["V"]}, "bass": {"stars": 5, "cls": "giga", "codes": ["X"]}, "serenade": {"stars": 5, "cls": "giga", "codes": ["S"]}, "balance": {"stars": 5, "cls": "giga", "codes": ["Y"]}, "darkaura": {"stars": 5, "cls": "giga", "codes": ["A"]}, "alpharmomega": {"stars": 5, "cls": "giga", "codes": ["V"]}, "bassgs": {"stars": 5, "cls": "giga", "codes": ["X"]}, "protomanv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "protomanv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "protomanv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "protomanv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "flashmanv2": {"stars": 4, "cls": "mega", "codes": ["F"]}, "flashmanv3": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flashmanv4": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flashmanv5": {"stars": 5, "cls": "mega", "codes": ["F"]}, "beastmanv2": {"stars": 4, "cls": "mega", "codes": ["B"]}, "beastmanv3": {"stars": 5, "cls": "mega", "codes": ["B"]}, "beastmanv4": {"stars": 5, "cls": "mega", "codes": ["B"]}, "beastmanv5": {"stars": 5, "cls": "mega", "codes": ["B"]}, "plantmanv2": {"stars": 4, "cls": "mega", "codes": ["P"]}, "plantmanv3": {"stars": 5, "cls": "mega", "codes": ["P"]}, "plantmanv4": {"stars": 5, "cls": "mega", "codes": ["P"]}, "flamemanv2": {"stars": 4, "cls": "mega", "codes": ["F"]}, "flamemanv3": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flamemanv4": {"stars": 5, "cls": "mega", "codes": ["F"]}, "flamemanv5": {"stars": 5, "cls": "mega", "codes": ["F"]}, "drillmanv2": {"stars": 4, "cls": "mega", "codes": ["D"]}, "drillmanv3": {"stars": 5, "cls": "mega", "codes": ["D"]}, "drillmanv4": {"stars": 5, "cls": "mega", "codes": ["D"]}, "drillmanv5": {"stars": 5, "cls": "mega", "codes": ["D"]}, "metalmanv2": {"stars": 4, "cls": "mega", "codes": ["M"]}, "metalmanv3": {"stars": 5, "cls": "mega", "codes": ["M"]}, "metalmanv4": {"stars": 5, "cls": "mega", "codes": ["M"]}, "metalmanv5": {"stars": 5, "cls": "mega", "codes": ["M"]}, "japanmanv2": {"stars": 4, "cls": "mega", "codes": ["Y"]}, "japanmanv3": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "japanmanv4": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "japanmanv5": {"stars": 5, "cls": "mega", "codes": ["Y"]}, "recovery10": {"stars": 1, "cls": "standard", "codes": ["A", "C", "E", "G", "L", "*"]}, "recovery30": {"stars": 1, "cls": "standard", "codes": ["B", "D", "F", "H", "M", "*"]}, "recovery50": {"stars": 2, "cls": "standard", "codes": ["C", "E", "G", "I", "N", "*"]}, "recovery80": {"stars": 2, "cls": "standard", "codes": ["D", "F", "H", "J", "O", "*"]}, "recovery120": {"stars": 3, "cls": "standard", "codes": ["O", "Q", "S", "U", "W", "*"]}, "recovery150": {"stars": 3, "cls": "standard", "codes": ["N", "P", "R", "T", "V", "*"]}, "recovery200": {"stars": 4, "cls": "standard", "codes": ["M", "N", "U", "V", "W"]}, "recovery300": {"stars": 4, "cls": "standard", "codes": ["O", "R", "V", "W", "Z"]}, "variablesword": {"stars": 4, "cls": "standard", "codes": ["B", "C", "D", "E", "F"]}, "stepcross": {"stars": 4, "cls": "standard", "codes": ["P", "Q", "R", "S", "T"]}, "airsword": {"stars": 3, "cls": "standard", "codes": ["C", "E", "H", "J", "R", "*"]}, "herosword": {"stars": 4, "cls": "mega", "codes": ["P"]}, "gaiablade": {"stars": 4, "cls": "mega", "codes": ["G", "*"]}, "gaiasword": {"stars": 3, "cls": "mega", "codes": ["G", "*"]}, "shockwave": {"stars": 1, "cls": "standard", "codes": ["D", "H", "J", "L", "R"]}, "sonicwave": {"stars": 2, "cls": "standard", "codes": ["G", "I", "M", "S", "W"]}, "gutstraight": {"stars": 2, "cls": "standard", "codes": ["O", "P", "Q", "R", "S"]}, "gutimpact": {"stars": 3, "cls": "standard", "codes": ["G", "H", "I", "J", "K"]}, "bubblev": {"stars": 2, "cls": "standard", "codes": ["D", "E", "F", "S", "V", "*"]}, "bubbleside": {"stars": 3, "cls": "standard", "codes": ["B", "E", "F", "G", "R", "*"]}, "singlebomb": {"stars": 1, "cls": "standard", "codes": ["D", "F", "H", "J", "T", "*"]}, "doublebomb": {"stars": 2, "cls": "standard", "codes": ["A", "C", "H", "K", "Q", "*"]}, "triplebomb": {"stars": 3, "cls": "standard", "codes": ["E", "I", "N", "P", "W"]}, "cannonball": {"stars": 3, "cls": "standard", "codes": ["A", "D", "F", "L", "P", "*"]}, "blackbomb1": {"stars": 2, "cls": "standard", "codes": ["F", "L", "N", "P", "Z"]}, "blackbomb2": {"stars": 3, "cls": "standard", "codes": ["D", "I", "K", "Q", "S"]}, "blackbomb3": {"stars": 4, "cls": "standard", "codes": ["C", "G", "L", "U", "Y"]}, "lavacannon1": {"stars": 1, "cls": "standard", "codes": ["A", "G", "S", "T", "V"]}, "lavacannon2": {"stars": 2, "cls": "standard", "codes": ["B", "D", "F", "M", "O"]}, "lavacannon3": {"stars": 3, "cls": "standard", "codes": ["E", "H", "J", "R", "W"]}, "airstorm1": {"stars": 1, "cls": "standard", "codes": ["A", "F", "H", "O", "S"]}, "airstorm2": {"stars": 2, "cls": "standard", "codes": ["C", "G", "H", "M", "W"]}, "airstorm3": {"stars": 3, "cls": "standard", "codes": ["A", "G", "I", "N", "V"]}, "dashattack": {"stars": 1, "cls": "standard", "codes": ["C", "D", "G", "J", "Z", "*"]}, "randommeteor": {"stars": 3, "cls": "standard", "codes": ["E", "I", "S", "V", "Z"]}, "holemeteor": {"stars": 3, "cls": "standard", "codes": ["C", "H", "J", "N", "Q"]}, "shotmeteor": {"stars": 3, "cls": "standard", "codes": ["A", "D", "F", "S", "Y"]}, "crossshield1": {"stars": 1, "cls": "standard", "codes": ["A", "C", "H", "L", "P", "*"]}, "crossshield2": {"stars": 2, "cls": "standard", "codes": ["B", "C", "L", "S", "T"]}, "crossshield3": {"stars": 3, "cls": "standard", "codes": ["C", "E", "L", "N", "R"]}, "poisonmask": {"stars": 1, "cls": "standard", "codes": ["A", "F", "N", "Q", "V", "*"]}, "poisonface": {"stars": 2, "cls": "standard", "codes": ["A", "N", "Q", "V", "W", "*"]}, "fireratton": {"stars": 3, "cls": "standard", "codes": ["B", "F", "H", "M", "Y"]}, "panelout1": {"stars": 1, "cls": "standard", "codes": ["A", "B", "D", "L", "S", "*"]}, "panelout3": {"stars": 1, "cls": "standard", "codes": ["C", "E", "N", "R", "Y", "*"]}, "panelgrab": {"stars": 1, "cls": "standard", "codes": ["A", "H", "L", "S", "Y", "*"]}, "grabrevenge": {"stars": 4, "cls": "standard", "codes": ["C", "G", "P", "R", "Y"]}, "fastgauge": {"stars": 3, "cls": "standard", "codes": ["B", "E", "J", "R", "Y", "*"]}, "killereye": {"stars": 5, "cls": "standard", "codes": ["E", "I", "K", "L", "R"]}, "antidamage": {"stars": 3, "cls": "standard", "codes": ["C", "F", "H", "M", "S"]}, "antisword": {"stars": 3, "cls": "standard", "codes": ["B", "K", "R", "U", "Y"]}, "antirecovery": {"stars": 3, "cls": "standard", "codes": ["B", "D", "E", "O", "S"]}, "copydamage": {"stars": 3, "cls": "standard", "codes": ["A", "F", "H", "L", "Y", "*"]}, "fullcustom": {"stars": 3, "cls": "mega", "codes": ["*"]}, "waterline": {"stars": 3, "cls": "mega", "codes": ["C", "*"]}, "lightning": {"stars": 3, "cls": "mega", "codes": ["L", "*"]}, "folderback": {"stars": 5, "cls": "giga", "codes": ["*"]}, "navirecycle": {"stars": 5, "cls": "giga", "codes": ["*"]}, "alphaarmsigma": {"stars": 5, "cls": "giga", "codes": ["V"]}, "alphaarmomega": {"stars": 5, "cls": "giga", "codes": ["V"]}, "lavastage": {"stars": 3, "cls": "standard", "codes": ["A", "E", "R", "T", "Y", "*"]}, "grassstage": {"stars": 3, "cls": "standard", "codes": ["E", "J", "R", "W", "Z", "*"]}, "sandstage": {"stars": 3, "cls": "standard", "codes": ["B", "C", "Q", "U", "W", "*"]}, "metalstage": {"stars": 3, "cls": "standard", "codes": ["D", "G", "M", "O", "S", "*"]}, "holypanel": {"stars": 2, "cls": "standard", "codes": ["E", "J", "L", "R", "U", "*"]}, "northwind": {"stars": 4, "cls": "standard", "codes": ["A", "C", "N", "S", "Z"]}, "barrier100": {"stars": 2, "cls": "standard", "codes": ["E", "J", "M", "R", "T", "*"]}, "barrier200": {"stars": 3, "cls": "standard", "codes": ["E", "F", "H", "R", "U"]}, "salamander": {"stars": 4, "cls": "mega", "codes": ["S", "*"]}};
+const META_ALIAS = { bomb:"minibomb", heal:"recovery80", aegis:"invis", firesword:"fireswrd",
+  aquasword:"aquaswrd", elecsword:"elecswrd", woodsword:"bambswrd", custsword:"custswrd",
+  stepsword:"stepswrd", widesword:"wideswrd", longsword:"longswrd" };
+for (const key of Object.keys(CHIPS)) {
+  const meta = CHIP_META[META_ALIAS[key] || key] || { stars: 3, cls: "standard", codes: ["*"] };
+  CHIPS[key].stars = meta.stars; CHIPS[key].cls = meta.cls; CHIPS[key].codes = meta.codes;
+  if (CHIPS[key].lib && CHIPS[key].lib[5] && CHIPS[key].lib[5].pa) { CHIPS[key].cls = "pa"; CHIPS[key].stars = 5; }
+  if (!CHIPS[key].desc.includes("★")) CHIPS[key].desc += " " + "★".repeat(meta.stars);
+}
+function chipWeight(key) { const c = CHIPS[key]; return [0, 5, 4, 2.5, 1.2, 0.5][c.stars || 3]; }
+
+const FOLDER_SIZE = 30, FOLDER_MAX_COPIES = 4, FOLDER_MAX_MEGA = 5, FOLDER_MAX_GIGA = 1;
+const DEFAULT_FOLDER = [
+  "cannon","cannon","hicannon","airshot1","airshot1","shotgun","shotgun","vgun","spreader",
+  "sword","sword","widesword","longsword","firesword","aquasword","minibomb","minibomb",
+  "shockwave","dashattack","zapring1","yoyo1","recovery50","recovery80","barrier","invis",
+  "areagrab","attack10","guard","roll","protoman"
+].map(k => ({ k, code: (CHIPS[k].codes || ["*"])[0] }));
+const CPU_FOLDER = [
+  "cannon","hicannon","mcannon","lavacannon1","heatshot","bubbler","sword","widesword",
+  "elecsword","woodsword","stepsword","custsword","bomb","cannonball","sonicwave","burner",
+  "totem1","ratton1","tornado","zapring2","boomer1","recovery80","recovery120","barrier100",
+  "shadow","areagrab","attack30","gutsman","flashman","beastman"
+].map(k => ({ k, code: (CHIPS[k].codes || ["*"])[0] }));
+
+function folderCounts(folder) {
+  const counts = {}; let mega = 0, giga = 0;
+  for (const e of folder) { counts[e.k] = (counts[e.k] || 0) + 1;
+    if (CHIPS[e.k].cls === "mega") mega++; if (CHIPS[e.k].cls === "giga") giga++; }
+  return { counts, mega, giga };
+}
+function folderProblem(folder) {
+  if (!Array.isArray(folder)) return "No folder";
+  if (folder.length !== FOLDER_SIZE) return "Folder needs exactly " + FOLDER_SIZE + " chips (" + folder.length + "/" + FOLDER_SIZE + ")";
+  const { counts, mega, giga } = folderCounts(folder);
+  for (const k in counts) if (counts[k] > FOLDER_MAX_COPIES)
+    return "Max " + FOLDER_MAX_COPIES + " copies of " + CHIPS[k].name;
+  if (mega > FOLDER_MAX_MEGA) return "Max " + FOLDER_MAX_MEGA + " Mega chips (" + mega + ")";
+  if (giga > FOLDER_MAX_GIGA) return "Max " + FOLDER_MAX_GIGA + " Giga chip (" + giga + ")";
+  return "";
+}
+function sanitizeFolder(list) {
+  if (!Array.isArray(list)) return DEFAULT_FOLDER.slice();
+  const out = [], counts = {}; let mega = 0, giga = 0;
+  for (const e of list) {
+    const k = e && e.k; if (!k || !CHIPS[k] || CHIPS[k].cls === "pa") continue;
+    if ((counts[k] || 0) >= FOLDER_MAX_COPIES) continue;
+    if (CHIPS[k].cls === "mega" && mega >= FOLDER_MAX_MEGA) continue;
+    if (CHIPS[k].cls === "giga" && giga >= FOLDER_MAX_GIGA) continue;
+    counts[k] = (counts[k] || 0) + 1;
+    if (CHIPS[k].cls === "mega") mega++; if (CHIPS[k].cls === "giga") giga++;
+    const codes = CHIPS[k].codes || ["*"];
+    out.push({ k, code: codes.includes(e.code) ? e.code : codes[0] });
+    if (out.length >= FOLDER_SIZE) break;
+  }
+  for (const e of DEFAULT_FOLDER) { if (out.length >= FOLDER_SIZE) break;
+    if ((counts[e.k] || 0) < FOLDER_MAX_COPIES) { out.push(e); counts[e.k] = (counts[e.k] || 0) + 1; } }
+  return out;
+}
+let myFolder = sanitizeFolder(null);
+try { const saved = JSON.parse(localStorage.getItem("netNaviFolder") || "null");
+  if (saved) myFolder = sanitizeFolder(saved); } catch(e) {}
+function saveFolder() { try { localStorage.setItem("netNaviFolder", JSON.stringify(myFolder)); } catch(e) {} }
+function shuffledDeck(folder) {
+  const deck = sanitizeFolder(folder).map(e => e.k);
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  return deck;
+}
+
 
 function elemDamage(dmg, el, foe) {
   const foeEl = (COLORS[foe.color] || {}).element;
@@ -915,7 +1027,7 @@ function useLibraryChip(slot, def) {
     case "gaugeFast": p.gaugeRate = 2; p.gaugeRateUntil = t + 15000; fx("⏩ GAUGE"); break;
     case "gaugeSlow": foe.gaugeRate = 0.5; foe.gaugeRateUntil = t + 15000; fx("⏪ SLOW GAUGE"); break;
     case "fullCust": p.gauge = 1; fx("⭐ FULL CUSTOM"); break;
-    case "folderBack": p.hand = randomHand(); p.hp = Math.min(p.maxHp, p.hp + 100); p.gauge = 1; fx("↻ FOLDER BACK"); break;
+    case "folderBack": p.deck = shuffledDeck(p.folder); drawHand(p); p.hp = Math.min(p.maxHp, p.hp + 100); p.gauge = 1; fx("↻ FOLDER BACK"); break;
     case "balance": { const avg = Math.round((p.hp + foe.hp) / 2); p.hp = avg; foe.hp = avg; fx("⚖ BALANCE"); break; }
     case "areaGrab": p.areaShift = Math.min(2, p.areaShift + 1);
       foe.c = slot === 0 ? Math.max(foe.c, 3 + p.areaShift - foe.areaShift) : Math.min(foe.c, 2 - p.areaShift + foe.areaShift);
@@ -1299,16 +1411,16 @@ function randomHand() {
   }
   return hand;
 }
-function makePlayer(name, colorIdx, slot, cust, look, naviName) {
+function makePlayer(name, colorIdx, slot, cust, look, naviName, folder) {
   const placed = sanitizeCust(cust || []);
   const stats = custStats(placed);
-  return {
+  const player = {
     name: ((naviName || "").trim() || name || ("Player " + (slot + 1))).slice(0, 14),
     operatorName: (name || ("Player " + (slot + 1))).slice(0, 14),
     naviName: ((naviName || "").trim()).slice(0, 14),
     color: colorIdx, cust: placed, look: sanitizeLook(look), stats, maxHp: MAX_HP + stats.hp,
     c: slot === 0 ? 1 : 4, r: 1,
-    hp: MAX_HP + stats.hp, hand: randomHand(), gauge: stats.startGauge,
+    hp: MAX_HP + stats.hp, folder: sanitizeFolder(folder), deck: [], hand: [], gauge: stats.startGauge,
     shieldUntil: 0, invulnUntil: 0, shieldReadyAt: 0,
     barrier: 0, aura: 0, atkBoost: 0, elemBoost: {}, stunUntil: 0, slowUntil: 0,
     poisonUntil: 0, poisonDps: 0, gaugeRate: 1, gaugeRateUntil: 0, areaShift: 0,
@@ -1317,6 +1429,14 @@ function makePlayer(name, colorIdx, slot, cust, look, naviName) {
     moveReadyAt: 0, busterReadyAt: 0, chargeStart: 0,
     hitAt: 0, attackAt: 0, moveAt: 0, dead: false
   };
+  player.deck = shuffledDeck(player.folder);
+  drawHand(player);
+  return player;
+}
+function drawHand(p) {
+  if (p.deck.length < 3) p.deck = shuffledDeck(p.folder);
+  p.hand = p.deck.splice(0, 3);
+  return p.hand;
 }
 function genMatchId() {
   return (roomCode || "practice").toLowerCase() + "-" + Date.now().toString(36) +
@@ -1333,7 +1453,7 @@ function makeState(p0, p1) {
 }
 function resetForRematch() {
   const [a, b] = state.players;
-  state = makeState(makePlayer(a.operatorName, a.color, 0, a.cust, a.look, a.naviName), makePlayer(b.operatorName, b.color, 1, b.cust, b.look, b.naviName));
+  state = makeState(makePlayer(a.operatorName, a.color, 0, a.cust, a.look, a.naviName, a.folder), makePlayer(b.operatorName, b.color, 1, b.cust, b.look, b.naviName, b.folder));
   lastCountShown = -1;
   emit({ k: "rematch" });
 }
@@ -1410,7 +1530,7 @@ function applyInput(slot, action, arg) {
   }
   else if (action === "redraw") {
     if (p.gauge < 1) return;
-    p.gauge = 0; p.hand = randomHand();
+    p.gauge = 0; drawHand(p);
     emit({ k: "redraw", slot, c: p.c, r: p.r });
   }
   else if (action === "chip") {
@@ -1603,7 +1723,7 @@ function setStatus(msg, isErr) {
 }
 function setConnPill(txt) { $("connPill").textContent = txt; }
 function myProfile() {
-  return { name: ($("playerName").value.trim() || "Player"), naviName: $("naviName").value.trim(), color: selectedColor, cust: custPlaced, look: myLook };
+  return { name: ($("playerName").value.trim() || "Player"), naviName: $("naviName").value.trim(), color: selectedColor, cust: custPlaced, look: myLook, folder: myFolder };
 }
 function genCode() {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -1673,8 +1793,8 @@ function wireConnection(isHost) {
     if (!msg || !msg.type) return;
     if (isHost && msg.type === "hello") {
       const me = myProfile();
-      state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look, me.naviName),
-                        makePlayer(msg.profile.name, msg.profile.color, 1, msg.profile.cust, msg.profile.look, msg.profile.naviName));
+      state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look, me.naviName, me.folder),
+                        makePlayer(msg.profile.name, msg.profile.color, 1, msg.profile.cust, msg.profile.look, msg.profile.naviName, msg.profile.folder));
       lastCountShown = -1;
       conn.send({ type: "welcome", code: roomCode });
       enterBattle();
@@ -1713,7 +1833,7 @@ function startPractice() {
   mode = "practice"; myIndex = 0;
   const me = myProfile();
   const cpuColor = COLORS.findIndex((c, i) => i !== me.color);
-  state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look, me.naviName), makePlayer("CPU", cpuColor, 1, CUST_CPU, { head:1, torso:1, shoulders:1, arms:1, legs:1, feet:1, form:"gregar" }, "CPU Navi"));
+  state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look, me.naviName, me.folder), makePlayer("CPU", cpuColor, 1, CUST_CPU, { head:1, torso:1, shoulders:1, arms:1, legs:1, feet:1, form:"gregar" }, "CPU Navi", CPU_FOLDER));
   lastCountShown = -1;
   enterBattle();
 }
@@ -4563,6 +4683,64 @@ $("loadoutBtn").addEventListener("click", () => {
   $("custPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 renderCust();
+
+/* Chip Bag / folder UI */
+let bagClass = "all";
+function bagChipBtn(key, sub, disabled, onClick) {
+  const ch = CHIPS[key], b = document.createElement("button");
+  b.className = "bagChip"; b.style.background = ch.css; b.disabled = !!disabled;
+  b.innerHTML = ch.icon + " " + ch.name + "<small>" + sub + "</small>";
+  if (onClick) b.addEventListener("click", onClick);
+  return b;
+}
+function renderBag() {
+  const status = $("folderStatus"), problem = folderProblem(myFolder);
+  const { mega, giga } = folderCounts(myFolder);
+  status.textContent = (problem ? "⚠ " + problem : "✅ Folder ready — " + myFolder.length + "/30 chips")
+    + " · Mega " + mega + "/5 · Giga " + giga + "/1";
+  status.style.color = problem ? "#ffd23e" : "#5eff9e";
+  const fg = $("folderGrid"); fg.innerHTML = "";
+  myFolder.forEach((e, i) => {
+    const ch = CHIPS[e.k];
+    fg.appendChild(bagChipBtn(e.k,
+      e.code + " · " + "★".repeat(ch.stars) + " · " + ch.cls.toUpperCase() + " · tap to remove", false,
+      () => { ensureAudio(); sfx.click(); myFolder.splice(i, 1); saveFolder(); renderBag(); }));
+  });
+  const q = ($("bagSearch").value || "").toLowerCase();
+  const { counts } = folderCounts(myFolder);
+  const lg = $("libraryGrid"); lg.innerHTML = "";
+  const keys = Object.keys(CHIPS).filter(k => CHIPS[k].cls !== "pa")
+    .filter(k => bagClass === "all" || CHIPS[k].cls === bagClass)
+    .filter(k => !q || CHIPS[k].name.toLowerCase().includes(q))
+    .sort((a, b) => CHIPS[a].stars - CHIPS[b].stars || CHIPS[a].name.localeCompare(CHIPS[b].name));
+  for (const k of keys.slice(0, 240)) {
+    const ch = CHIPS[k];
+    const full = myFolder.length >= FOLDER_SIZE || (counts[k] || 0) >= FOLDER_MAX_COPIES
+      || (ch.cls === "mega" && mega >= FOLDER_MAX_MEGA) || (ch.cls === "giga" && giga >= FOLDER_MAX_GIGA);
+    lg.appendChild(bagChipBtn(k,
+      ch.desc + " · " + ch.cls.toUpperCase() + " · codes " + ch.codes.join("/") + ((counts[k]) ? " · in folder ×" + counts[k] : ""),
+      full, () => { ensureAudio(); sfx.click();
+        const codes = ch.codes || ["*"];
+        myFolder.push({ k, code: codes[(counts[k] || 0) % codes.length] });
+        saveFolder(); renderBag(); }));
+  }
+  if (!keys.length) lg.innerHTML = "<div style='color:#bfe3ff'>No chips match.</div>";
+}
+$("bagBtn").addEventListener("click", () => {
+  ensureAudio(); sfx.click(); renderBag();
+  $("bagPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("bagSearch").addEventListener("input", renderBag);
+$("bagFilter").querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () => {
+  bagClass = b.dataset.cls;
+  $("bagFilter").querySelectorAll(".qbtn").forEach(x => x.classList.toggle("sel", x === b));
+  renderBag();
+}));
+$("folderDefault").addEventListener("click", () => {
+  myFolder = sanitizeFolder(DEFAULT_FOLDER); saveFolder(); renderBag();
+});
+$("folderClear").addEventListener("click", () => { myFolder = []; saveFolder(); renderBag(); });
+renderBag();
 /* Navi Looks UI */
 function renderLooks() {
   const rookieState = $("rookieState");
@@ -4793,7 +4971,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 39;
+const CURRENT_BUILD = 40;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
