@@ -300,6 +300,17 @@
     box-shadow: 0 0 9px rgba(92,255,150,.85); }
   #petXpFill { width: 0%; background: linear-gradient(90deg,#2ec5ff,#c05eff); transition: width .3s ease;
     box-shadow: 0 0 9px rgba(120,190,255,.85); }
+  .petApRow { display: flex; align-items: center; gap: calc(6px*var(--ps)); }
+  .apCoin { flex: none; width: calc(22px*var(--ps)); height: calc(22px*var(--ps)); border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd23e 45%, #e8a812 75%, #b97e06);
+    border: calc(2px*var(--ps)) solid #ffe95e; color: #7a5200; font-weight: 900;
+    font-size: calc(9px*var(--ps)); letter-spacing: 0; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 10px rgba(255,210,62,.8), inset 0 0 0 2px rgba(185,126,6,.55);
+    animation: apCoinSpin 3.2s ease-in-out infinite; transform-style: preserve-3d; }
+  @keyframes apCoinSpin { 0% { transform: rotateY(0deg); } 50% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+  .petApRow .apTimes { width: auto; color: #ffe95e; font-size: calc(13px*var(--ps)); }
+  #petApCount { color: #ffe95e; font-size: calc(14px*var(--ps)); letter-spacing: .04em;
+    text-shadow: 0 0 8px rgba(255,210,62,.7); }
   .petMenu { padding: calc(6px*var(--ps)) calc(8px*var(--ps)) calc(2px*var(--ps)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(5px*var(--ps)); }
   .petMenu .create { grid-column: span 2; }
   .lobbyBtn.bag { background: linear-gradient(160deg, rgba(140,77,224,.94), rgba(61,20,112,.95)); }
@@ -945,6 +956,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
                 <div class="petBars">
                   <div class="petBarRow"><span>HP</span><div class="petBar"><i class="hpFill"></i></div></div>
                   <div class="petBarRow"><span>XP</span><div class="petBar"><i id="petXpFill"></i></div></div>
+                  <div class="petApRow"><span class="apCoin">AP</span><span class="apTimes">×</span><span id="petApCount">0</span></div>
                 </div>
               </div>
             </div>
@@ -1115,7 +1127,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 55 · Net Navi Battle</footer>
+      <footer>Build 56 · Net Navi Battle</footer>
     </div>
   </div>
 </div>
@@ -2318,6 +2330,7 @@ function claimVirusReward(ev) {
   renderVirusPanel();
 }
 function renderVirusPanel() {
+  const apEl = $("petApCount"); if (apEl) apEl.textContent = getAP();
   const el = $("virusBalance"); if (!el) return;
   const col = getCollection();
   const total = Object.values(col).reduce((a, b) => a + b, 0);
@@ -6410,7 +6423,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 55;
+const CURRENT_BUILD = 56;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
