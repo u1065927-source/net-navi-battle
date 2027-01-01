@@ -1,7 +1,7 @@
-/* Net Navi Battle service worker — Build 20
+/* Net Navi Battle service worker — Build 21
    App shell only. Battles (PeerJS/WebRTC), Firebase saves and CDN
    libraries are never cached: they always go to the network. */
-const CACHE = "net-navi-battle-v20";
+const CACHE = "net-navi-battle-v21";
 const SHELL = [
   "./",
   "./index.html",
