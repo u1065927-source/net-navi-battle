@@ -1130,7 +1130,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 57 · Net Navi Battle</footer>
+      <footer>Build 58 · Net Navi Battle</footer>
     </div>
   </div>
 </div>
@@ -1922,6 +1922,7 @@ function makeState(p0, p1) {
   };
 }
 function resetForRematch() {
+  if (state.virus) { startVirus(state.virus.difficulty); return; }
   const [a, b] = state.players;
   state = makeState(makePlayer(a.operatorName, a.color, 0, a.cust, a.look, a.naviName, a.folder), makePlayer(b.operatorName, b.color, 1, b.cust, b.look, b.naviName, b.folder));
   lastCountShown = -1;
@@ -5056,11 +5057,18 @@ function updateHUD() {
     if (bannerKey.startsWith("count") || bannerKey === "wait-rematch" || bannerKey === "connected") hideBanner();
   } else if (state.phase === "over" && bannerKey !== "wait-rematch") {
     const iWon = state.winner === myIndex;
-    showBanner(iWon ? "🏆 YOU WIN!" : "💥 YOU LOSE",
-      vs[state.winner].name + " wins the battle!",
+    let sub = vs[state.winner].name + " wins the battle!";
+    if (state.virus && iWon && state.virus.reward) {
+      const rw = state.virus.reward;
+      const dropNames = (rw.drops || []).map(k => (CHIPS[k] ? CHIPS[k].name : k)).join(", ");
+      sub = "🦠 Viruses deleted! You won 🪙 +" + rw.ap + " AP" +
+        (dropNames ? " and chip drop" + (rw.drops.length > 1 ? "s" : "") + ": " + dropNames : "") +
+        " · Balance: " + getAP() + " AP";
+    }
+    showBanner(iWon ? "🏆 YOU WIN!" : "💥 YOU LOSE", sub,
       [{ label: "↻ Rematch", fn: requestRematch },
        { label: "Back to lobby", alt: true, fn: leaveToLobby }],
-      "over" + state.winner);
+      "over" + state.winner + (state.virus && state.virus.reward ? "-virus" + state.virus.reward.ap : ""));
   }
 }
 
@@ -6426,7 +6434,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 57;
+const CURRENT_BUILD = 58;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
