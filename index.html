@@ -9,6 +9,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NetNavi">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="navi.webp" fetchpriority="high">
+<link rel="preload" as="fetch" href="models/pet.glb" crossorigin fetchpriority="high">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>Net Navi Battle</title>
@@ -21,6 +27,27 @@
     touch-action: none; user-select: none; -webkit-user-select: none;
   }
   #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* Build 51 boot screen: painted with the HTML, before any CDN script
+     runs, so cold start is one continuous JACKING IN — no CSS-PET
+     flash, no blank device, no pop-in. Fades out (opacity only) once
+     the PET intro is actually ready to play. */
+  #bootScreen { position: fixed; inset: 0; z-index: 60; display: flex;
+    flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(ellipse at 50% -10%, #24368f 0%, #0b1240 45%, #05081f 100%);
+    opacity: 1; transition: opacity .45s ease; }
+  #bootScreen.done { opacity: 0; pointer-events: none; }
+  #bootLogo { color:#fff; font-style: italic; font-weight: 1000; letter-spacing: .16em;
+    font-size: 44px; line-height: 1; text-shadow: 3px 3px 0 rgba(4,39,95,.85), 0 0 26px rgba(46,197,255,.55); }
+  #bootSub { color:#bffbff; font-weight: 900; font-size: 12px; letter-spacing: .34em;
+    text-shadow: 0 0 10px rgba(94,231,255,.8); }
+  #bootBarOuter { width: min(260px, 70vw); height: 12px; border-radius: 999px;
+    border: 2px solid rgba(125,249,255,.65); background: rgba(2,10,34,.7);
+    box-shadow: 0 0 16px rgba(46,197,255,.4), inset 0 1px 3px #000; overflow: hidden; }
+  #bootBar { height: 100%; width: 8%; border-radius: 999px;
+    background: linear-gradient(90deg,#2ec5ff,#7df9ff,#c05eff);
+    transition: width .5s cubic-bezier(.22,.61,.21,1); }
+  #bootHint { color: rgba(191,251,255,.65); font-weight: 700; font-size: 11px; letter-spacing: .18em; }
+  @media (prefers-reduced-motion: reduce) { #bootScreen { transition: opacity .15s ease; } }
 
   /* ---------- HUD ---------- */
   #hud {
@@ -655,6 +682,55 @@
 </style>
 </head>
 <body>
+<div id="bootScreen" aria-hidden="true">
+  <div id="bootLogo">PET</div>
+  <div id="bootSub">JACKING IN…</div>
+  <div id="bootBarOuter"><div id="bootBar"></div></div>
+  <div id="bootHint">NET NAVI BATTLE</div>
+</div>
+<script>
+/* Build 51 early boot: progress stages + update check BEFORE the intro.
+   If a newer build exists we reload now, under the boot screen, so the
+   user sees one continuous load — never an intro that flashes/restarts.
+   Session guard prevents reload loops; 1.2s cap so a slow version
+   check never holds the game hostage. */
+window.__bootT0 = performance.now();
+window.__bootStage = function(pct) {
+  var b = document.getElementById("bootBar");
+  if (b) b.style.width = Math.max(parseFloat(b.style.width) || 0, pct) + "%";
+};
+window.__bootUpdate = (function() {
+  try {
+    var last = JSON.parse(sessionStorage.getItem("nnbUpdateReload") || "null");
+    if (last && Date.now() - last.at < 120000) return Promise.resolve(false);
+  } catch (e) {}
+  return Promise.race([
+    fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(v) {
+        if (v && v.build > 51) {
+          try { sessionStorage.setItem("nnbUpdateReload",
+            JSON.stringify({ at: Date.now() })); } catch (e) {}
+          location.reload();
+          return true;
+        }
+        return false;
+      }).catch(function() { return false; }),
+    new Promise(function(res) { setTimeout(function() { res(false); }, 1200); })
+  ]);
+})();
+window.__bootStage(18);
+window.__bootCreep = setInterval(function() {
+  var b = document.getElementById("bootBar");
+  if (!b) { clearInterval(window.__bootCreep); return; }
+  var w = parseFloat(b.style.width) || 0;
+  if (w < 40) b.style.width = (w + 2) + "%";
+}, 700);
+setTimeout(function() { // absolute failsafe: never trap on boot screen
+  var el = document.getElementById("bootScreen");
+  if (el) { el.classList.add("done"); setTimeout(function(){ el.remove(); }, 550); }
+}, 10500);
+</script>
 <canvas id="gameCanvas"></canvas>
 
 <!-- HUD -->
@@ -747,7 +823,7 @@
           <div class="petBezel"><div class="petScreen">
             <div class="petStatus"><span id="saveStatus">☁ Connecting…</span><span id="petPerf">⚙ Auto · -- FPS · 🔋--%</span></div>
             <div class="petHero">
-              <img class="petNavi" src="navi.webp" alt="Your Navi">
+              <img class="petNavi" src="navi.webp" alt="Your Navi" width="560" height="560" decoding="async" fetchpriority="high">
               <div class="petHeroMain">
                 <label for="playerName">OPERATOR NAME</label>
                 <input type="text" id="playerName" maxlength="14" placeholder="Operator name" autocomplete="off">
@@ -904,7 +980,7 @@
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 50 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 51 · Net Navi Battle</footer>
     </div>
   </div>
 </div>
@@ -930,6 +1006,31 @@
    Original characters/assets only, built from Three.js primitives.
    ===================================================================== */
 const $ = id => document.getElementById(id);
+/* Build 51 boot gate: intro waits for this; resolves after the boot
+   screen fades (min display so it never strobes on warm starts,
+   hard cap so it can never stick). */
+let bootResolve = null, bootDoneFlag = false;
+const bootGate = new Promise(res => { bootResolve = res; });
+let cloudReadyResolve = null;
+const cloudReady = new Promise(res => { cloudReadyResolve = res; });
+setTimeout(() => cloudReadyResolve(), 2600); // cap: slow cloud never holds boot
+async function bootFinish() {
+  if (bootDoneFlag) return; bootDoneFlag = true;
+  await Promise.race([cloudReady,
+    new Promise(res => setTimeout(res, 1800))]); // names/status settled first
+  const el = $("bootScreen");
+  const wait = Math.max(0, 650 - (performance.now() - (window.__bootT0 || 0)));
+  setTimeout(() => {
+    if (window.__bootStage) window.__bootStage(100);
+    setTimeout(() => {
+      if (el) { el.classList.add("done");
+        setTimeout(() => el.remove(), 550); }
+      bootResolve();
+    }, 180);
+  }, wait);
+}
+setTimeout(bootFinish, 8000); // never stick on the boot screen
+if (window.__bootStage) window.__bootStage(42);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const now = () => performance.now();
 
@@ -1488,10 +1589,10 @@ function saveCloud() {
     .catch(() => { cloudState = "local"; updateSaveUI(); });
 }
 function initFirebase() {
-  if (typeof firebase === "undefined") { cloudState = "local"; updateSaveUI(); return; }
+  if (typeof firebase === "undefined") { cloudState = "local"; updateSaveUI(); cloudReadyResolve(); return; }
   const giveUp = setTimeout(() => {
     if (cloudState === "connecting") { cloudState = "local"; updateSaveUI(); }
-  }, 9000);
+  }, 10500);
   try {
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     cloudDb = firebase.database();
@@ -1510,10 +1611,11 @@ function initFirebase() {
           applyProfileToLobby();
         }
         cloudState = "cloud";
+        cloudReadyResolve();
         saveCloud();               // creates/refreshes own profile node
       })
-      .catch(() => { clearTimeout(giveUp); cloudState = "local"; updateSaveUI(); });
-  } catch(e) { clearTimeout(giveUp); cloudState = "local"; updateSaveUI(); }
+      .catch(() => { clearTimeout(giveUp); cloudState = "local"; updateSaveUI(); cloudReadyResolve(); });
+  } catch(e) { clearTimeout(giveUp); cloudState = "local"; updateSaveUI(); cloudReadyResolve(); }
 }
 /* Once per online matchId: own stats only. Practice does not count. */
 function recordMatchResult(matchId, iWon) {
@@ -2140,11 +2242,11 @@ let petBatteryTxt = "";
 function updatePerfUI() {
   const tier = QUALITY_TIERS[qualityTier];
   const modeName = qualityMode[0].toUpperCase() + qualityMode.slice(1);
-  const fpsTxt = measuredFps ? " · " + Math.round(measuredFps) + " FPS" : "";
+  const fpsStable = measuredFps ? Math.max(5, Math.round(measuredFps / 5) * 5) : 0;
+  const fpsTxt = fpsStable ? " · " + fpsStable + " FPS" : "";
   const line = modeName + " · " + tier.name + " · " + tier.pr.toFixed(2).replace(/0$/, "") + "× pixels" + fpsTxt;
-  const pl = $("perfLine"), pf = $("perfFoot");
+  const pl = $("perfLine");
   if (pl) pl.textContent = "⚙ " + line + " (" + hwCores + " cores" + (batterySaver ? ", battery saver" : "") + (dataSaver ? ", data saver" : "") + ")";
-  if (pf) pf.textContent = line;
   const pp = $("petPerf");
   if (pp) pp.textContent = "⚙ " + modeName + fpsTxt + (petBatteryTxt ? " · " + petBatteryTxt : "");
   document.querySelectorAll(".qbtn").forEach(b => b.classList.toggle("sel", b.dataset.q === qualityMode));
@@ -4802,7 +4904,8 @@ function animate() {
   if (rawDtMs > 0 && rawDtMs < 250) frameMsEma = frameMsEma * 0.92 + rawDtMs * 0.08;
   fpsFrames++;
   if (tMs - fpsWindowStart >= 2000) {
-    measuredFps = fpsFrames * 1000 / (tMs - fpsWindowStart);
+    const rawFps = fpsFrames * 1000 / (tMs - fpsWindowStart);
+    measuredFps = measuredFps ? measuredFps * 0.65 + rawFps * 0.35 : rawFps;
     refreshHz = frameMsEma < 10 ? 120 : frameMsEma < 13 ? 90 : 60;
     fpsFrames = 0; fpsWindowStart = tMs;
     if (qualityMode === "auto" && state && state.phase === "fight") {
@@ -5113,9 +5216,11 @@ function petFlip(from, duration, done) {
     petDeviceEl.classList.remove("petAnimating");
     petDeviceEl.style.transformOrigin = "";
     done();
+    if (typeof window.petMenuReveal === "function") window.petMenuReveal();
   };
   petAnim.onfinish = finishFlip;
   setTimeout(finishFlip, duration + 250);   // safety: never stick in "zooming"
+
 }
 function petZoomIn(animate) {
   if (petState === "zoomed") return;
@@ -5140,6 +5245,7 @@ function petZoomIn(animate) {
   petApplyZoomLayout(scale, petDesiredTop());
   if (!animate || petReducedMotion) {
     petState = "zoomed"; petIntroDone = true; petSetZoomBtn();
+    if (typeof window.petMenuReveal === "function") window.petMenuReveal();
     return;
   }
   petState = "zooming"; petSetZoomBtn();
@@ -5195,15 +5301,17 @@ const petModelEligible = !petReducedMotion && typeof THREE !== "undefined" &&
   typeof THREE.GLTFLoader === "function" &&
   (() => { try { return new URLSearchParams(location.search).get("model") !== "off"; }
           catch (e) { return true; } })();
-if (petReducedMotion || petIntroDone) petZoomIn(false);
+if (petReducedMotion || petIntroDone) { petZoomIn(false); bootFinish(); }
 else {
   petState = "intro"; petSetZoomBtn();
   petDeviceEl.classList.add("petIn");
   // 3D PET path: the model module owns intro timing (load wait ->
   // full chip-door motion -> menu on screen -> zoom). No timer race
   // cutting the animation. CSS path keeps the classic timing.
-  if (!petModelEligible)
+  if (!petModelEligible) {
+    bootFinish();
     petTimers.push(setTimeout(() => petZoomIn(true), 1050)); // .7s in + .35s hold
+  }
 }
 
 $("coreBtn").addEventListener("click", () => {
@@ -5233,18 +5341,26 @@ $("coreBtn").addEventListener("click", () => {
   const CLIP_START = 1.2, CLIP_END = 4.92; // full motion, holds trimmed
 
   function fallback() {
+    bootFinish();
     if (settled) return; settled = true; playing = false;
     wrap.classList.remove("on", "loading", "playing");
     petDeviceEl.classList.remove("pet3d", "menuOn");
     petPsFactor = 1; petSetHeroScale();
     if (petState === "intro" || petState === "presenting") petZoomIn(true);
   }
+  let menuRevealPending = false;
+  window.petMenuReveal = () => {
+    if (!menuRevealPending) return; menuRevealPending = false;
+    petDeviceEl.classList.add("menuOn"); // fade in aligned, zoom settled
+  };
   function activateMenu(zoomAfter) {
     if (settled && !ready) return;
     settled = true; playing = false;
     wrap.classList.remove("loading", "playing");
     wrap.classList.add("on");
-    petDeviceEl.classList.add("pet3d", "menuOn");
+    petDeviceEl.classList.add("pet3d");
+    if (!zoomAfter) petDeviceEl.classList.add("menuOn");
+    else menuRevealPending = true;
     petPsFactor = 0.76; petSetHeroScale();
     fitTarget = fitBody;
     if (petState === "intro" || petState === "presenting") {
@@ -5261,7 +5377,8 @@ $("coreBtn").addEventListener("click", () => {
     else if (petState === "hero") activateMenu(false);
   };
   window.petModelSkip = () => {
-    if (ready) { activateMenu(false); petZoomIn(false); }
+    bootFinish();
+    if (ready) { menuRevealPending = false; activateMenu(false); petZoomIn(false); }
     else fallback();
   };
   wrap.addEventListener("click", () => {
@@ -5274,9 +5391,9 @@ $("coreBtn").addEventListener("click", () => {
     petDeviceEl.classList.add("pet3d"); // no CSS shell behind loading
     petPsFactor = 0.76; petSetHeroScale();
     wrap.classList.add("loading");
-    petTimers.push(setTimeout(() => { if (!ready) fallback(); }, 4000));
+    petTimers.push(setTimeout(() => { if (!ready) fallback(); }, 7000));
   }
-  new THREE.GLTFLoader().load("models/pet.glb", gltf => {
+  new THREE.GLTFLoader().load("models/pet.glb", async gltf => {
     if (settled) return; // late load after fallback: stay CSS this load
     try {
       renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true,
@@ -5293,6 +5410,10 @@ $("coreBtn").addEventListener("click", () => {
     const rim = new THREE.DirectionalLight(0x7df9ff, 0.8);
     rim.position.set(-4, 2, -3); scene3.add(rim);
     const model = gltf.scene;
+    // Build 51: loose battle chip beside the PET read as detached
+    // debris floating right, then jumping as framing eased. Hide it;
+    // front-facing body framing from the first frame.
+    model.traverse(o => { if (o.isMesh && /ChipShape/i.test(o.name)) o.visible = false; });
     const whole = new THREE.Box3().setFromObject(model);
     // Body bounds exclude the loose battle chip beside the PET.
     const body = new THREE.Box3();
@@ -5310,7 +5431,7 @@ $("coreBtn").addEventListener("click", () => {
     // Framing targets computed per canvas aspect in frame().
     fitWhole = { c: wholeC, s: wholeS, pad: 0.94 };
     fitBody = { c: bodyC, s: bodyS, pad: 0.995 };
-    fitTarget = (petState === "intro") ? fitWhole : fitBody;
+    fitTarget = fitBody; // front face, stable framing, no jump
     fitCur = null; // snapped on first frame, then eased
     let action = null;
     if (gltf.animations && gltf.animations.length) {
@@ -5320,6 +5441,10 @@ $("coreBtn").addEventListener("click", () => {
       action.clampWhenFinished = true;
     }
     ready = true;
+    if (window.__bootStage) window.__bootStage(88);
+    // Warm shaders/textures off-screen so first visible frame is smooth.
+    try { renderer.setSize(Math.max(2, wrap.clientWidth), Math.max(2, wrap.clientHeight), false);
+      renderer.compile(scene3, cam); renderer.render(scene3, cam); } catch (e) {}
     let last = performance.now();
     const frame = t => {
       raf = requestAnimationFrame(frame);
@@ -5356,6 +5481,9 @@ $("coreBtn").addEventListener("click", () => {
     raf = requestAnimationFrame(frame);
 
     if (petState === "intro" && !petIntroDone) {
+      bootFinish();
+      await bootGate; // boot screen fades first, then intro plays clean
+      if (settled) return;
       petClearTimers();
       petState = "presenting"; petSetZoomBtn();
       wrap.classList.remove("loading");
@@ -5369,10 +5497,12 @@ $("coreBtn").addEventListener("click", () => {
           (CLIP_END - CLIP_START) * 1000));
       } else activateMenu(true);
     } else if (petState === "hero") {
-      activateMenu(false);
-    }
+      bootFinish(); activateMenu(false);
+    } else bootFinish();
     // zoomed already: leave layout untouched; zoom-out activates 3D hero
-  }, undefined, () => fallback());
+  }, ev => { if (ev && ev.total && window.__bootStage)
+      window.__bootStage(45 + Math.round(ev.loaded / ev.total * 40)); },
+  () => fallback());
 })();
 /* Navi Customizer UI */
 let custSel = "power", custRot = 0;
@@ -5795,11 +5925,15 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 50;
+const CURRENT_BUILD = 51;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
   if (!updatePending || battleInProgress()) return;
+  // Build 51: never reload mid-boot/intro (flash + double intro);
+  // the 5s interval retries once we're settled in the lobby.
+  if (!bootDoneFlag || petState === "intro" || petState === "presenting" ||
+      petState === "zooming") return;
   try {
     const last = JSON.parse(sessionStorage.getItem("nnbUpdateReload") || "null");
     if (last && Date.now() - last.at < 120000) {

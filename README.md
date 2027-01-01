@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 50
+# Net Navi Battle — Build 51
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -330,6 +330,20 @@ deform the armour itself. Sources with no usable arm geometry
 (Proto/Colonel/ZX) borrow Normal's arms so no limb is missing. Peter's
 Build 44 chip-row select is preserved underneath.
 
+
+## Build 51 — smooth cold-start load-in
+Branded JACKING IN boot screen painted with the HTML (before CDN scripts),
+smooth progress bar, fades out only when the PET intro is ready — no
+CSS-PET flash, blank device or model pop-in. Early update check reloads
+under the boot screen instead of mid-intro; update reloads deferred until
+settled in lobby. navi.webp + pet.glb preloaded, PET shaders/textures
+warmed before reveal, models cache-first with background revalidate
+(pet.glb precached), min boot display + hard cap so it never strobes
+or sticks. Loose battle chip hidden, front-facing body framing from
+first frame (no back/green-screen or framing jump), menu overlay fades
+only after zoom settles aligned, single perf readout with stabilised
+FPS, boot waits (capped) for cloud/local profile so names/status never
+flash empty or "Local only" first.
 
 ## Build 50 — audit P1+P2 fixes
 OK chip always on-screen in portrait (chip row flex-fits 320–412px); portrait

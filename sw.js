@@ -1,8 +1,8 @@
-/* Net Navi Battle service worker — Build 42
+/* Net Navi Battle service worker — Build 51
    App shell only. Battles (PeerJS/WebRTC), Firebase saves and CDN
    libraries are never cached: they always go to the network.
    models/ (optional sculpted Navi) is network-first, cache fallback. */
-const CACHE = "net-navi-battle-v50";
+const CACHE = "net-navi-battle-v51";
 const SHELL = [
   "./",
   "./index.html",
@@ -11,7 +11,8 @@ const SHELL = [
   "./icon-512.png",
   "./icon-maskable-512.png",
   "./apple-touch-icon.png",
-  "./navi.webp"
+  "./navi.webp",
+  "./models/pet.glb"
 ];
 
 self.addEventListener("install", event => {
@@ -37,16 +38,21 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.includes("/models/")) {
-    // Sculpted Navi model: network-first so a replaced model file
-    // lands straight away; cached copy is the offline fallback.
+    // Build 51: cache-first + background revalidate. Cold start after
+    // a while no longer waits on the network for the PET/Navi models
+    // (that wait was the glitchy load-in); a replaced model still
+    // lands on the next open.
     event.respondWith(
-      fetch(req).then(res => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() => caches.match(req))
+      caches.match(req).then(cached => {
+        const network = fetch(req).then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(cache => cache.put(req, copy));
+          }
+          return res;
+        }).catch(() => cached);
+        return cached || network;
+      })
     );
     return;
   }
