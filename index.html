@@ -462,18 +462,35 @@
       inset 0 2px 3px rgba(255,255,255,.65), inset 0 -6px 10px rgba(0,0,0,.5); }
   .lookDisc:after { content:""; position:absolute; inset:7px 16px; border-radius:50%;
     border:2px solid rgba(220,250,255,.55); }
-  #lookSprite { position:absolute; z-index:2; left:50%; bottom:24px; height:272px; width:auto;
-    transform:translateX(-50%); pointer-events:none; user-select:none; -webkit-user-drag:none;
+  #lookFigure { position:absolute; z-index:2; left:50%; bottom:24px; height:272px;
+    aspect-ratio:480/953; transform:translateX(-50%); pointer-events:none;
+    transition:margin-bottom .35s ease; animation:lookBob 3.2s ease-in-out infinite; }
+  #lookPreview.hovering #lookFigure { margin-bottom:10px; }
+  #lookSprite { position:absolute; inset:0; width:100%; height:100%; user-select:none; -webkit-user-drag:none;
     filter:drop-shadow(0 0 14px color-mix(in srgb, var(--lookTint) 45%, transparent)) drop-shadow(0 12px 12px rgba(0,0,0,.55));
     -webkit-mask-image:radial-gradient(ellipse 88% 96% at 50% 46%, #000 72%, transparent 99%);
-            mask-image:radial-gradient(ellipse 88% 96% at 50% 46%, #000 72%, transparent 99%);
-    animation:lookBob 3.2s ease-in-out infinite; }
+            mask-image:radial-gradient(ellipse 88% 96% at 50% 46%, #000 72%, transparent 99%); }
+  /* Drawn accessory overlays: swapping parts visibly changes the sprite.
+     Cel style — dark ink outline, tint = chosen colour, gold accents. */
+  #lookOverlays { position:absolute; inset:0; width:100%; height:100%; overflow:visible;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+  #lookOverlays [data-ov] { display:none; }
+  #lookOverlays .ovMain { fill:var(--lookTint); }
+  #lookOverlays .ovDark { fill:#101830; }
+  #lookOverlays .ovWhite { fill:#f2f6ff; }
+  #lookOverlays .ovGold { fill:url(#ovGoldG); }
+  #lookOverlays .ovGlow { fill:#7df9ff; }
+  #lookOverlays .ovRed { fill:#e81b3e; }
+  #lookOverlays .ovInk { stroke:#06122e; stroke-width:7; stroke-linejoin:round; stroke-linecap:round; }
+  #lookOverlays .ovLine { fill:none; stroke:#7df9ff; stroke-width:9; stroke-linecap:round;
+    filter:drop-shadow(0 0 7px rgba(80,230,255,.95)); }
+  #lookOverlays .ovVisor { fill:rgba(70,220,255,.42); stroke:#bffbff; stroke-width:5; }
   @keyframes lookBob { 0%,100% { transform:translateX(-50%) translateY(0); }
     50% { transform:translateX(-50%) translateY(-7px); } }
   #lookPreviewTag { position:absolute; z-index:3; left:10px; right:10px; bottom:8px; text-align:center;
     font-size:10.5px; font-weight:900; letter-spacing:.14em; color:#dff6ff;
     text-shadow:0 1px 5px #000, 0 0 12px color-mix(in srgb, var(--lookTint) 70%, transparent); }
-  @media (prefers-reduced-motion: reduce) { #lookSprite { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { #lookFigure { animation:none; transition:none; } }
 </style>
 </head>
 <body>
@@ -631,11 +648,141 @@
         <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
           Mix and match head, torso, shoulders, arms, legs and feet. Looks are cosmetic only,
           saved on this phone, and your opponent sees your style in battle.
-          The artwork below is your Navi; the part choices below apply to the 3D Navi in battle.
+          The artwork below is your Navi — swap parts and watch him change; the same choices apply to the 3D Navi in battle.
         </div>
         <div id="lookPreviewWrap"><div id="lookPreview" role="img" aria-label="Anime artwork of your Navi standing on a glowing disc">
           <div class="lookDisc" aria-hidden="true"></div>
+          <div id="lookFigure">
           <img id="lookSprite" src="navi-full.webp" alt="" aria-hidden="true" draggable="false">
+          <svg id="lookOverlays" viewBox="0 0 480 953" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="ovGoldG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffe9a0"/><stop offset=".55" stop-color="#f2b91e"/><stop offset="1" stop-color="#b97e08"/>
+              </linearGradient>
+            </defs>
+            <!-- Winged shoulders: curved wing fins sweeping out behind -->
+            <g data-ov="shoulders:3">
+              <path class="ovGold ovInk" d="M150 300 Q40 210 8 60 Q86 150 168 238 Q150 272 150 300Z"/>
+              <path class="ovMain ovInk" d="M330 300 Q440 210 472 60 Q394 150 312 238 Q330 272 330 300Z"/>
+              <path class="ovGlow" d="M140 268 Q70 196 42 104 Q98 178 152 228Z"/>
+              <path class="ovGlow" d="M340 268 Q410 196 438 104 Q382 178 328 228Z"/>
+            </g>
+            <!-- Heavy legs: bold thigh plates -->
+            <g data-ov="legs:1">
+              <path class="ovMain ovInk" d="M150 500 L222 492 L228 600 L196 652 L152 606Z"/>
+              <path class="ovMain ovInk" d="M330 500 L258 492 L252 600 L284 652 L328 606Z"/>
+              <path class="ovWhite" d="M162 516 L214 510 L218 578 L196 614 L166 580Z"/>
+              <path class="ovWhite" d="M318 516 L266 510 L262 578 L284 614 L314 580Z"/>
+            </g>
+            <!-- Swift legs: glowing speed stripes -->
+            <g data-ov="legs:2">
+              <path class="ovLine" d="M158 500 Q150 640 138 800"/>
+              <path class="ovLine" d="M322 500 Q330 640 342 800"/>
+              <path class="ovLine" d="M196 520 Q192 650 186 780"/>
+              <path class="ovLine" d="M284 520 Q288 650 294 780"/>
+            </g>
+            <!-- Heavy boots: oversized armoured boots over his own -->
+            <g data-ov="feet:1">
+              <path class="ovMain ovInk" d="M104 812 L196 800 L206 892 L232 918 L226 946 L66 946 L58 910 L96 884Z"/>
+              <path class="ovMain ovInk" d="M376 812 L284 800 L274 892 L248 918 L254 946 L414 946 L422 910 L384 884Z"/>
+              <path class="ovGold" d="M62 928 L228 928 L226 946 L66 946Z"/>
+              <path class="ovGold" d="M418 928 L252 928 L254 946 L414 946Z"/>
+              <path class="ovWhite" d="M108 824 L188 814 L192 848 L112 856Z"/>
+              <path class="ovWhite" d="M372 824 L292 814 L288 848 L368 856Z"/>
+            </g>
+            <!-- Hover feet: glow discs under the boots -->
+            <g data-ov="feet:2">
+              <ellipse class="ovGlow" cx="140" cy="946" rx="92" ry="17" opacity=".85"/>
+              <ellipse class="ovGlow" cx="340" cy="946" rx="92" ry="17" opacity=".85"/>
+              <ellipse cx="140" cy="946" rx="58" ry="10" fill="#eaffff"/>
+              <ellipse cx="340" cy="946" rx="58" ry="10" fill="#eaffff"/>
+            </g>
+            <!-- Claw toe: gold claws on each boot -->
+            <g data-ov="feet:3">
+              <path class="ovGold ovInk" d="M70 902 L14 934 L76 940Z"/>
+              <path class="ovGold ovInk" d="M96 918 L44 954 L104 950Z"/>
+              <path class="ovGold ovInk" d="M128 926 L92 958 L138 950Z"/>
+              <path class="ovGold ovInk" d="M410 902 L466 934 L404 940Z"/>
+              <path class="ovGold ovInk" d="M384 918 L436 954 L376 950Z"/>
+              <path class="ovGold ovInk" d="M352 926 L388 958 L342 950Z"/>
+            </g>
+            <!-- Heavy torso: bulky chest + ab plates -->
+            <g data-ov="torso:1">
+              <path class="ovMain ovInk" d="M132 282 L348 282 L366 392 L314 452 L166 452 L114 392Z"/>
+              <path class="ovWhite" d="M150 300 L330 300 L342 368 L138 368Z"/>
+              <path class="ovGold" d="M138 384 L342 384 L330 416 L150 416Z"/>
+              <circle class="ovGold ovInk" cx="240" cy="340" r="52"/>
+              <circle class="ovRed" cx="240" cy="340" r="38"/>
+            </g>
+            <!-- Sleek torso: slim glow lines -->
+            <g data-ov="torso:2">
+              <path class="ovLine" d="M176 292 Q168 390 188 470"/>
+              <path class="ovLine" d="M304 292 Q312 390 292 470"/>
+              <path class="ovLine" d="M240 396 L240 478"/>
+            </g>
+            <!-- Grand Core: huge glowing emblem ring -->
+            <g data-ov="torso:3">
+              <circle cx="240" cy="340" r="76" fill="none" stroke="#7df9ff" stroke-width="10" opacity=".8"/>
+              <circle class="ovGold ovInk" cx="240" cy="340" r="62"/>
+              <circle class="ovRed" cx="240" cy="340" r="47"/>
+              <circle cx="222" cy="322" r="13" fill="#ffb3c0"/>
+            </g>
+            <!-- Gauntlets: chunky armoured fists -->
+            <g data-ov="arms:1">
+              <path class="ovMain ovInk" d="M52 512 L132 500 L142 592 L116 640 L58 626 L40 562Z"/>
+              <path class="ovGold" d="M50 540 L138 530 L140 556 L52 564Z"/>
+              <path class="ovMain ovInk" d="M348 420 L462 448 L452 596 L386 640 L330 560 L332 462Z"/>
+              <path class="ovGold" d="M344 500 L456 524 L452 552 L342 532Z"/>
+              <circle class="ovGlow" cx="396" cy="578" r="30"/>
+            </g>
+            <!-- Sleek arms: glow stripes -->
+            <g data-ov="arms:2">
+              <path class="ovLine" d="M104 430 Q92 520 88 590"/>
+              <path class="ovLine" d="M356 400 Q392 480 388 570"/>
+            </g>
+            <!-- Blade Fins: elegant curved gold forearm blades -->
+            <g data-ov="arms:3">
+              <path class="ovGold ovInk" d="M96 520 Q18 620 6 790 Q74 700 124 596 Q116 548 96 520Z"/>
+              <path class="ovGold ovInk" d="M404 540 Q472 640 476 800 Q414 716 376 610 Q384 564 404 540Z"/>
+              <path class="ovGlow" d="M92 560 Q44 648 34 748 Q80 668 110 596Z"/>
+              <path class="ovGlow" d="M406 580 Q448 664 454 758 Q412 686 390 616Z"/>
+            </g>
+            <!-- Spiked shoulders: gold spikes -->
+            <g data-ov="shoulders:1">
+              <path class="ovGold ovInk" d="M118 316 L84 196 L158 272Z"/>
+              <path class="ovGold ovInk" d="M158 292 L150 168 L206 262Z"/>
+              <path class="ovGold ovInk" d="M362 316 L396 196 L322 272Z"/>
+              <path class="ovGold ovInk" d="M322 292 L330 168 L274 262Z"/>
+            </g>
+            <!-- Bulwark shoulders: huge pauldrons -->
+            <g data-ov="shoulders:2">
+              <path class="ovMain ovInk" d="M62 356 Q52 252 150 240 Q222 248 216 330 Q150 384 62 356Z"/>
+              <path class="ovMain ovInk" d="M418 356 Q428 252 330 240 Q258 248 264 330 Q330 384 418 356Z"/>
+              <path class="ovWhite" d="M84 330 Q92 272 150 266 Q196 272 194 322 Q140 352 84 330Z"/>
+              <path class="ovWhite" d="M396 330 Q388 272 330 266 Q284 272 286 322 Q340 352 396 330Z"/>
+              <circle class="ovGold" cx="140" cy="306" r="17"/>
+              <circle class="ovGold" cx="340" cy="306" r="17"/>
+            </g>
+            <!-- Horned head: sweeping gold horns -->
+            <g data-ov="head:1">
+              <path class="ovGold ovInk" d="M150 128 Q66 92 34 6 Q116 52 176 92 Q168 116 150 128Z"/>
+              <path class="ovGold ovInk" d="M330 128 Q414 92 446 6 Q364 52 304 92 Q312 116 330 128Z"/>
+            </g>
+            <!-- Scout head: visor + antenna -->
+            <g data-ov="head:2">
+              <path class="ovVisor" d="M162 158 Q240 138 318 158 L306 206 Q240 224 174 206Z"/>
+              <path d="M330 108 L392 22" stroke="#f2f6ff" stroke-width="9" stroke-linecap="round"/>
+              <circle class="ovGlow" cx="398" cy="16" r="16"/>
+            </g>
+            <!-- Royal head: gold crown -->
+            <g data-ov="head:3">
+              <path class="ovGold ovInk" d="M142 108 L150 30 L196 82 L240 14 L284 82 L330 30 L338 108 Q240 132 142 108Z"/>
+              <circle class="ovRed" cx="240" cy="92" r="14"/>
+              <circle class="ovGlow" cx="182" cy="96" r="10"/>
+              <circle class="ovGlow" cx="298" cy="96" r="10"/>
+            </g>
+          </svg>
+        </div>
           <div id="lookPreviewTag">LOOKS APPLY IN BATTLE</div>
         </div></div>
         <div id="lookRows"></div>
@@ -667,7 +814,7 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 28 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 29 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -680,7 +827,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 28
+   Net Navi Battle — Build 29
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1554,7 +1701,7 @@ function naviGeo(key, make) {
   if (!geo) { geo = make(); naviGeoCache.set(key, geo); }
   return geo;
 }
-/* Painted canvas textures (Build 28): anime face + armour panel lines,
+/* Painted canvas textures (Build 28 face; Build 29 clean cel colour-blocking):
    generated in code, cached per colour — no external assets. */
 const naviTexCache = new Map();
 function naviCanvasTex(key, w, h, draw) {
@@ -1605,30 +1752,31 @@ function faceTexture() {
   });
 }
 function armourTexture(colorIdx, kind) {
+  // Build 29 style pass: clean cel colour-blocking. Bold flat armour over a
+  // near-black navy suit; only a whisper of seam/shading so the silhouette
+  // reads at battle distance (Build 28 panel-lines/vents/stripes removed).
   const col = COLORS[colorIdx] || COLORS[0];
-  return naviCanvasTex("arm" + kind + colorIdx, 256, 256, (x) => {
-    const base = kind === "main" ? col.css : kind === "white" ? "#eef4ff" : kind === "suit" ? "#182c66" : "#232a42";
-    const g = x.createLinearGradient(0, 0, 90, 256);
-    g.addColorStop(0, "#ffffff"); g.addColorStop(.28, base); g.addColorStop(1, "#0a1024");
+  return naviCanvasTex("arm29" + kind + colorIdx, 256, 256, (x) => {
+    const base = kind === "main" ? col.css : kind === "white" ? "#f2f6ff" : kind === "suit" ? "#101830" : "#1b2138";
     x.fillStyle = base; x.fillRect(0, 0, 256, 256);
-    x.globalAlpha = kind === "main" ? .34 : .22; x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-    x.globalAlpha = 1;
-    x.strokeStyle = "rgba(4,10,28,.55)"; x.lineWidth = 3;   // panel seams
-    for (const y of [42, 104, 168, 222]) { x.beginPath(); x.moveTo(0, y); x.lineTo(256, y); x.stroke(); }
-    for (const px of [58, 128, 198]) { x.beginPath(); x.moveTo(px, 0); x.lineTo(px, 256); x.stroke(); }
-    x.strokeStyle = "rgba(255,255,255,.4)"; x.lineWidth = 1.6;
-    for (const y of [46, 108, 172]) { x.beginPath(); x.moveTo(0, y); x.lineTo(256, y); x.stroke(); }
-    x.fillStyle = "rgba(4,10,28,.65)";                      // vents
-    for (let i = 0; i < 4; i++) x.fillRect(168, 56 + i * 13, 58, 6);
-    for (let i = 0; i < 3; i++) x.fillRect(24, 182 + i * 13, 44, 6);
-    x.fillStyle = kind === "dark" ? "#ffd23e" : "rgba(255,255,255,.85)";  // warning stripes
-    for (let i = 0; i < 5; i++) { x.save(); x.translate(16 + i * 22, 238); x.rotate(-.6); x.fillRect(0, 0, 11, 26); x.restore(); }
-    x.fillStyle = "rgba(160,240,255,.9)";                   // circuit traces
-    x.fillRect(120, 110, 64, 4); x.fillRect(180, 110, 4, 46); x.fillRect(150, 152, 34, 4);
-    x.beginPath(); x.arc(120, 112, 5, 0, 7); x.arc(184, 158, 5, 0, 7); x.fill();
-    x.fillStyle = "rgba(4,10,28,.8)";                       // rivets
-    for (const [rx, ry] of [[14,14],[242,14],[14,242],[242,242],[128,14],[128,242]]) {
-      x.beginPath(); x.arc(rx, ry, 4, 0, 7); x.fill();
+    // Two-tone cel shading: soft light from top-left, deep shade bottom-right.
+    const g = x.createLinearGradient(0, 0, 200, 256);
+    g.addColorStop(0, "rgba(255,255,255,.38)");
+    g.addColorStop(.42, "rgba(255,255,255,0)");
+    g.addColorStop(.78, "rgba(0,0,0,0)");
+    g.addColorStop(1, "rgba(2,6,20,.42)");
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    // One subtle seam + its highlight edge; nothing busier.
+    x.strokeStyle = "rgba(4,10,28,.28)"; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(0, 176); x.lineTo(256, 176); x.stroke();
+    x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 1.6;
+    x.beginPath(); x.moveTo(0, 180); x.lineTo(256, 180); x.stroke();
+    if (kind === "suit") {  // faint centre sheen so the dark suit isn't a void
+      const sg = x.createLinearGradient(70, 0, 186, 0);
+      sg.addColorStop(0, "rgba(90,140,255,0)");
+      sg.addColorStop(.5, "rgba(90,140,255,.16)");
+      sg.addColorStop(1, "rgba(90,140,255,0)");
+      x.fillStyle = sg; x.fillRect(70, 0, 116, 256);
     }
   });
 }
@@ -1643,16 +1791,16 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const mats = [];
   const mat = (color, emissive, ei, rough) => {
     const m = new THREE.MeshStandardMaterial({ color, emissive: emissive || 0x000000,
-      emissiveIntensity: ei || 0, roughness: rough === undefined ? 0.34 : rough, metalness: 0.18 });
+      emissiveIntensity: ei || 0, roughness: rough === undefined ? 0.42 : rough, metalness: 0.05 });
     mats.push(m); return m;
   };
-  const main  = mat(0xffffff, col.hex, 0.16);          // coloured armour (painted texture)
+  const main  = mat(0xffffff, col.hex, 0.07, 0.42);    // bold coloured armour (chosen colour)
   main.map = armourTexture(colorIdx, "main");
-  const suit  = mat(0xffffff, 0x0a1c4d, 0.2, 0.5);   // deep navy bodysuit
+  const suit  = mat(0xffffff, 0x050a1e, 0.12, 0.62);  // slim near-black navy bodysuit
   suit.map = armourTexture(colorIdx, "suit");
-  const dark  = mat(0xffffff, 0x000000, 0, 0.45);
+  const dark  = mat(0xffffff, 0x000000, 0, 0.5);
   dark.map = armourTexture(colorIdx, "dark");
-  const white = mat(0xffffff, 0xbfd9ff, 0.06, 0.28);  // white armour trim
+  const white = mat(0xffffff, 0xbfd9ff, 0.04, 0.36);  // white accent trim
   white.map = armourTexture(colorIdx, "white");
   const skin  = mat(0xffffff, 0x442200, 0.12, 0.6);   // painted anime face
   skin.map = faceTexture(); skin.emissiveMap = skin.map;
@@ -1717,36 +1865,36 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
          chunky rounded boots like the artwork ---- */
   const mkLeg = side => {
     const leg = new THREE.Group(); leg.position.set(0.19 * side, 0.94, 0); leg.scale.set(1, 1.14, 1); // longer legs
-    leg.add(cap(0.145, 0.3, suit, 0, -0.26, 0));                       // thigh
-    leg.add(sph(0.17, main, 0, -0.16, 0.03, 1, 1.25, 1));              // thigh armour
-    leg.add(tor(0.155, 0.028, trim, 0, -0.02, 0.01, Math.PI / 2));     // thigh trim ring
-    leg.add(sph(0.125, white, 0, -0.44, 0.1, 1, 1.1, 0.75));           // knee guard
-    leg.add(cap(0.115, 0.24, suit, 0, -0.58, 0));                      // shin
-    leg.add(sph(0.145, main, 0, -0.58, 0.07, 0.95, 1.45, 0.8));        // shin guard
-    leg.add(cap(0.032, 0.2, glow, 0, -0.58, 0.17));                    // shin light strip
-    leg.add(sph(0.17, white, 0, -0.78, 0.1, 1, 0.62, 1.65));           // boot body
-    leg.add(sph(0.155, main, 0, -0.72, 0.2, 1, 0.7, 1.15));            // boot toe cap
-    leg.add(cap(0.09, 0.3, dark, 0, -0.87, 0.1, Math.PI / 2));          // rounded sole
-    leg.add(cap(0.03, 0.12, glow, 0, -0.7, 0.34, Math.PI / 2));         // toe light
-    leg.add(sph(0.155, white, 0, -0.34, 0.09, 0.95, 0.55, 0.7));        // layered thigh plate
-    leg.add(sph(0.13, white, 0, -0.7, 0.12, 0.9, 0.5, 0.65));           // layered shin plate
-    leg.add(cap(0.085, 0.34, white, 0, -0.9, 0.12, Math.PI / 2));       // boot sole stripe
+    leg.add(cap(0.115, 0.34, suit, 0, -0.27, 0));                       // slim dark thigh
+    leg.add(sph(0.135, main, 0, -0.08, 0.02, 1, 1.05, 0.95));           // hip armour cap
+    leg.add(cap(0.026, 0.52, glow, 0.115 * side, -0.34, 0.02));         // light stripe down leg side
+    leg.add(sph(0.105, main, 0, -0.46, 0.08, 1, 1, 0.72));              // knee disc
+    leg.add(cap(0.092, 0.18, suit, 0, -0.55, 0));                       // slim shin above boot
+    /* Chunky oversized boot: tall wide cuff, big toe (reference style) */
+    leg.add(cyl(0.205, 0.175, 0.4, main, 0, -0.66, 0.02));              // tall boot cuff/shaft
+    leg.add(tor(0.205, 0.038, white, 0, -0.47, 0.02, Math.PI / 2));     // cuff rim
+    leg.add(sph(0.205, main, 0, -0.84, 0.14, 1, 0.68, 1.55));           // big boot body/toe
+    leg.add(sph(0.16, white, 0, -0.78, 0.3, 0.95, 0.55, 0.9));          // toe cap highlight
+    leg.add(cap(0.095, 0.42, dark, 0, -0.95, 0.14, Math.PI / 2));       // thick sole
+    leg.add(cap(0.03, 0.14, glow, 0, -0.76, 0.42, Math.PI / 2));        // toe light
     if (look.legs === 1) {                                              // Heavy legs
-      leg.add(sph(0.21, main, 0, -0.24, 0, 1, 1.35, 1.05));
-      leg.add(tor(0.19, 0.035, trim, 0, -0.46, 0, Math.PI / 2));
-      leg.add(sph(0.18, white, 0, -0.6, 0.06, 1, 1.3, 0.9));
-    } else if (look.legs === 2) {                                       // Swift: calf fins
-      leg.add(cone(0.13, 0.46, glow, 0, -0.52, -0.24, -2.75, 0, 0, 0.32, 1));
+      leg.add(sph(0.19, main, 0, -0.26, 0, 1, 1.3, 1.02));              // thigh armour shell
+      leg.add(tor(0.2, 0.035, trim, 0, -0.52, 0.02, Math.PI / 2));      // gold cuff band
+      leg.add(sph(0.17, white, 0, -0.62, 0.14, 0.95, 1.05, 0.7));       // shin plate
+    } else if (look.legs === 2) {                                       // Swift: elegant calf blade
+      leg.add(fin(0.3, 0.62, 0.035, trim, 0, -0.34, -0.2, 2.65, 0, 0));
+      leg.add(fin(0.2, 0.46, 0.025, glow, 0, -0.36, -0.22, 2.65, 0, 0));
     }
-    if (look.feet === 1) {                                              // Heavy boots
-      leg.add(sph(0.21, main, 0, -0.76, 0.12, 1.05, 0.72, 1.7));
-      leg.add(cap(0.1, 0.4, trim, 0, -0.88, 0.12, Math.PI / 2));
+    if (look.feet === 1) {                                              // Heavy boots: even chunkier
+      leg.add(cyl(0.24, 0.21, 0.44, main, 0, -0.66, 0.03));
+      leg.add(sph(0.24, main, 0, -0.85, 0.16, 1.05, 0.7, 1.65));
+      leg.add(cap(0.11, 0.5, trim, 0, -0.96, 0.16, Math.PI / 2));
     } else if (look.feet === 2) {                                       // Hover feet
-      leg.add(cyl(0.27, 0.34, 0.1, dark, 0, -0.84, 0.08));
-      leg.add(tor(0.31, 0.04, glow, 0, -0.89, 0.08, Math.PI / 2));
+      leg.add(cyl(0.28, 0.35, 0.1, dark, 0, -0.9, 0.1));
+      leg.add(tor(0.32, 0.042, glow, 0, -0.95, 0.1, Math.PI / 2));
     } else if (look.feet === 3) {                                       // Claw toe
       for (let f = -1; f <= 1; f++)
-        leg.add(cone(0.055, 0.28, trim, f * 0.11, -0.8, 0.46, Math.PI / 2.25));
+        leg.add(cone(0.06, 0.3, trim, f * 0.12, -0.86, 0.5, Math.PI / 2.25));
     }
     g.add(leg); return leg;
   };
@@ -1760,20 +1908,21 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       .map(p => new THREE.Vector2(p[0], p[1]));
     return new THREE.LatheGeometry(pts, SEG + 4);
   });
-  const torsoMesh = new THREE.Mesh(torsoGeo, main);
+  const torsoMesh = new THREE.Mesh(torsoGeo, suit);   // dark bodysuit under armour
   torsoMesh.scale.set(1, 1, 0.74); torso.add(torsoMesh);
   torso.add(sph(0.3, suit, 0, -0.3, 0, 1, 0.85, 0.72));                // waist/abs suit
+  torso.add(sph(0.42, main, 0, 0.22, 0.05, 1, 0.82, 0.72));            // bold chest armour block
   for (const sd of [-1, 1]) {                                           // pec plates
-    const pec = sph(0.2, white, 0.18 * sd, 0.2, 0.2, 1.05, 0.95, 0.5);
+    const pec = sph(0.2, trim, 0.18 * sd, 0.24, 0.22, 1.05, 0.9, 0.45);  // gold shoulder/chest accents
     pec.rotation.z = -0.22 * sd; pec.rotation.y = 0.3 * sd; torso.add(pec);
     torso.add(cap(0.028, 0.14, glow, 0.21 * sd, 0.33, 0.26, 0, 0, Math.PI / 2.3 * sd)); // chest light
     torso.add(cap(0.035, 0.3, glow, 0.3 * sd, -0.08, 0.17, 0.25, 0, 0.35 * sd));       // side light stripe
   }
-  torso.add(tor(0.165, 0.042, trim, 0, 0.14, 0.28));                    // gold core ring
+  torso.add(tor(0.185, 0.045, trim, 0, 0.14, 0.3));                     // gold emblem disc ring
   const core = new THREE.Group(); core.position.set(0, 0.14, 0.29); torso.add(core);
-  core.add(sph(0.135, coreM, 0, 0, 0, 1, 1, 0.62));                     // red core (group: pulse scales it)
+  core.add(sph(0.155, coreM, 0, 0, 0, 1, 1, 0.62));                     // red emblem disc (group: pulse scales it)
   core.add(sph(0.05, white, -0.045, 0.05, 0.07, 1, 1, 0.5));            // core highlight
-  torso.add(tor(0.19, 0.055, white, 0, 0.47, 0, Math.PI / 2));          // collar
+  torso.add(tor(0.19, 0.055, trim, 0, 0.47, 0, Math.PI / 2));           // gold collar
   torso.add(sph(0.3, dark, 0, 0.04, -0.3, 1, 1.25, 0.62));              // backpack
   torso.add(cap(0.04, 0.2, glow, 0, 0.22, -0.46, 0, 0, Math.PI / 2));   // backpack light
   for (const sd of [-1, 1]) {
@@ -1787,8 +1936,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   torso.add(sph(0.11, glow, 0, -0.42, 0.24, 0.85, 1.1, 0.45));         // belt gem
   for (const sd of [-1, 1])
     torso.add(sph(0.15, main, 0.33 * sd, -0.46, 0, 0.75, 1.25, 1.05));  // hip guards
-  for (let ap = 0; ap < 3; ap++)                                        // layered ab plates
-    torso.add(sph(0.19 - ap * 0.02, ap % 2 ? main : white, 0, -0.16 - ap * 0.13, 0.2, 1.05, 0.42, 0.55));
+  torso.add(cap(0.03, 0.34, glow, 0, -0.2, 0.24));                     // clean centre suit stripe
   for (const sd of [-1, 1])
     torso.add(sph(0.16, main, 0.34 * sd, 0.3, 0.1, 0.55, 0.9, 0.9));     // chest side plates
   if (look.torso === 1) {                                               // Heavy torso
@@ -1810,38 +1958,39 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
          right arm carries the chunky buster cannon ---- */
   const mkArm = side => {
     const arm = new THREE.Group(); arm.position.set(0.5 * side, 1.6, 0);
-    arm.add(sph(0.26, main, 0.02 * side, 0.04, 0, 1, 0.95, 1));         // shoulder pad
-    arm.add(sph(0.2, white, 0.05 * side, 0.17, 0, 1, 0.6, 1));          // pad cap
-    arm.add(tor(0.24, 0.032, trim, 0.02 * side, -0.1, 0, Math.PI / 2.15));
-    arm.add(sph(0.065, glow, 0.24 * side, 0.06, 0.12));                 // shoulder light
-    arm.add(cap(0.115, 0.3, suit, 0.03 * side, -0.32, 0, 0, 0, 0.1 * side));   // upper arm
-    arm.add(cap(0.14, 0.28, main, 0.05 * side, -0.52, 0.01, 0, 0, 0.06 * side)); // forearm armour
-    arm.add(tor(0.145, 0.03, trim, 0.05 * side, -0.4, 0.01, Math.PI / 2));
-    arm.add(cap(0.03, 0.18, glow, 0.17 * side, -0.52, 0.08));           // forearm light
-    arm.add(sph(0.145, white, 0.06 * side, -0.74, 0, 0.95, 1.05, 0.95)); // fist
-    arm.add(sph(0.2, main, 0.03 * side, 0.12, 0.02, 1, 0.72, 1));        // layered shoulder plate
+    arm.add(sph(0.27, main, 0.02 * side, 0.05, 0, 1, 0.95, 1));         // bold shoulder pad
+    arm.add(sph(0.2, trim, 0.05 * side, 0.18, 0, 1, 0.58, 1));          // gold pad cap
+    arm.add(sph(0.065, glow, 0.25 * side, 0.06, 0.12));                 // shoulder light
+    arm.add(cap(0.09, 0.3, suit, 0.03 * side, -0.3, 0, 0, 0, 0.1 * side));    // slim dark upper arm
+    arm.add(cyl(0.185, 0.155, 0.42, main, 0.05 * side, -0.55, 0.01));   // chunky forearm guard
+    arm.add(tor(0.185, 0.035, white, 0.05 * side, -0.36, 0.01, Math.PI / 2)); // guard cuff rim
+    arm.add(tor(0.16, 0.03, trim, 0.05 * side, -0.74, 0.01, Math.PI / 2));    // gold wrist band
+    arm.add(cap(0.028, 0.2, glow, 0.21 * side, -0.55, 0.07));           // forearm light
+    arm.add(sph(0.165, main, 0.06 * side, -0.84, 0, 0.95, 1.05, 0.95)); // chunky glove fist
     if (side < 0) {                                                     // glove fingers (free hand)
       for (let fg = 0; fg < 4; fg++)
-        arm.add(cap(0.032, 0.09, white, 0.06 * side + (fg - 1.5) * 0.055, -0.88, 0.05, 0.5, 0, (fg - 1.5) * 0.14));
-      arm.add(cap(0.034, 0.08, white, 0.06 * side + 0.13, -0.78, 0.08, 0.3, 0, -0.8)); // thumb
+        arm.add(cap(0.036, 0.1, main, 0.06 * side + (fg - 1.5) * 0.062, -0.99, 0.05, 0.5, 0, (fg - 1.5) * 0.14));
+      arm.add(cap(0.038, 0.09, main, 0.06 * side + 0.145, -0.88, 0.08, 0.3, 0, -0.8)); // thumb
     }
     if (look.shoulders === 1) {                                         // Spiked shoulders
       for (let sp = -1; sp <= 1; sp++)
-        arm.add(cone(0.085, 0.46, trim, 0.16 * side + sp * 0.05, 0.36, sp * 0.14, 0, 0, -0.5 * side));
+        arm.add(cone(0.085, 0.46, trim, 0.16 * side + sp * 0.05, 0.38, sp * 0.14, 0, 0, -0.5 * side));
     } else if (look.shoulders === 2) {                                  // Bulwark shoulders
-      arm.add(sph(0.36, main, 0.08 * side, 0.08, 0, 1, 0.9, 1));
-      arm.add(sph(0.3, white, 0.36 * side, -0.08, 0, 0.35, 1.05, 1.1));
-    } else if (look.shoulders === 3) {                                  // Winged shoulders
-      arm.add(cone(0.24, 0.78, main, 0.26 * side, 0.34, -0.14, 0, 0, -0.6 * side, 0.3, 1));
-      arm.add(cone(0.17, 0.62, glow, 0.34 * side, 0.4, -0.14, 0, 0, -0.6 * side, 0.28, 1));
+      arm.add(sph(0.37, main, 0.08 * side, 0.08, 0, 1, 0.9, 1));
+      arm.add(sph(0.3, white, 0.37 * side, -0.08, 0, 0.35, 1.05, 1.1));
+    } else if (look.shoulders === 3) {                                  // Winged: elegant curved gold blades
+      arm.add(fin(0.42, 0.95, 0.04, trim, 0.18 * side, 0.16, -0.16, -0.2, 0.35 * side, -0.55 * side));
+      arm.add(fin(0.3, 0.72, 0.03, main, 0.26 * side, 0.2, -0.18, -0.2, 0.35 * side, -0.62 * side));
     }
-    if (look.arms === 1) {                                              // Gauntlets
-      arm.add(cap(0.2, 0.3, main, 0.05 * side, -0.56, 0.02));
-      arm.add(tor(0.2, 0.04, trim, 0.05 * side, -0.78, 0.02, Math.PI / 2));
+    if (look.arms === 1) {                                              // Gauntlets: extra chunky
+      arm.add(cyl(0.23, 0.19, 0.46, main, 0.05 * side, -0.58, 0.02));
+      arm.add(tor(0.23, 0.042, trim, 0.05 * side, -0.38, 0.02, Math.PI / 2));
+      arm.add(sph(0.19, main, 0.06 * side, -0.88, 0.02, 1, 1.05, 1));
     } else if (look.arms === 2) {                                       // Sleek arms
-      arm.add(cap(0.04, 0.42, glow, 0.18 * side, -0.42, 0.1));
-    } else if (look.arms === 3) {                                       // Blade fins
-      arm.add(cone(0.16, 0.62, glow, 0.24 * side, -0.46, -0.1, Math.PI, 0, 0.3 * side, 0.3, 1));
+      arm.add(cap(0.04, 0.44, glow, 0.22 * side, -0.44, 0.1));
+    } else if (look.arms === 3) {                                       // Blade fins: curved gold arm blades
+      arm.add(fin(0.34, 0.92, 0.035, trim, 0.22 * side, -0.88, -0.12, 0.15, 0.3 * side, 2.85 * side));
+      arm.add(fin(0.22, 0.66, 0.025, glow, 0.26 * side, -0.86, -0.14, 0.15, 0.3 * side, 2.85 * side));
     }
     g.add(arm); return arm;
   };
@@ -1849,7 +1998,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
 
   /* Buster cannon: rounded housing + tapered barrel + glowing rings.
      Group origin at the fist so the sword transform can shrink it. */
-  const cannon = new THREE.Group(); cannon.position.set(0.06, -0.74, 0.3); armR.add(cannon);
+  const cannon = new THREE.Group(); cannon.position.set(0.06, -0.84, 0.3); armR.add(cannon);
   cannon.add(sph(0.24, main, 0, 0, -0.08, 1, 1, 1.25));                 // housing
   cannon.add(cyl(0.155, 0.2, 0.55, dark, 0, 0, 0.24, Math.PI / 2));     // tapered barrel
   cannon.add(sph(0.19, white, 0, 0.14, 0.02, 1, 0.55, 1.3));            // top shell
@@ -1861,17 +2010,17 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   for (const sd of [-1, 1])                                             // cannon side vents
     for (let vt = 0; vt < 3; vt++)
       cannon.add(box(0.03, 0.045, 0.16, dark, 0.21 * sd, 0.07 - vt * 0.07, 0.02));
-  const muzzle = tor(0.155, 0.048, glow, 0.06, -0.74, 0.84); armR.add(muzzle);
+  const muzzle = tor(0.155, 0.048, glow, 0.06, -0.84, 0.84); armR.add(muzzle);
   const chargeOrb = new THREE.Mesh(
     naviGeo("orb" + SEG, () => new THREE.SphereGeometry(0.2, SEG, Math.max(8, SEG - 4))),
     new THREE.MeshBasicMaterial({ color: 0xffd23e, transparent: true, opacity: 0.9 }));
-  chargeOrb.position.set(0.06, -0.74, 0.96); chargeOrb.visible = false; armR.add(chargeOrb);
+  chargeOrb.position.set(0.06, -0.84, 0.96); chargeOrb.visible = false; armR.add(chargeOrb);
 
   /* Sword blade the buster arm transforms into for the Sword chip.
      Group origin at the fist, blade extends forward (+z local), so
      scaling the group on z grows/shrinks the blade out of the buster. */
   const swordBlade = new THREE.Group();
-  swordBlade.position.set(0.06, -0.74, 0.3); swordBlade.visible = false; armR.add(swordBlade);
+  swordBlade.position.set(0.06, -0.84, 0.3); swordBlade.visible = false; armR.add(swordBlade);
   const bladeMat = mat(0xeaf7ff, 0x53c8ff, 1.25, 0.2);
   swordBlade.add(cap(0.055, 0.3, glow, 0, 0, 0.08, 0, 0, Math.PI / 2)); // rounded guard
   swordBlade.add(sph(0.09, trim, 0, 0, 0.08, 1, 1, 0.7));               // guard gem
@@ -1885,6 +2034,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   head.add(sph(0.37, main, 0, 0.03, -0.02, 1, 1.04, 1.02));             // helmet dome
   head.add(sph(0.3, skin, 0, -0.1, 0.13, 0.88, 0.92, 0.82));            // face
   head.add(sph(0.34, main, 0, 0.16, 0.06, 1.02, 0.72, 0.98));           // helmet brow shell
+  head.add(sph(0.37, white, 0, 0.1, -0.02, 0.42, 0.98, 1.0));           // bold centre helmet stripe
   for (let f = -2; f <= 2; f++) {                                       // fringe spikes
     const spike = cone(0.085, 0.3 - Math.abs(f) * 0.04, hair,
       f * 0.115, 0.02 - Math.abs(f) * 0.015, 0.33, Math.PI * 0.94, 0, f * 0.16, 1, 0.55);
@@ -1892,16 +2042,16 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   }
   for (const sd of [-1, 1]) {
     // eyes/brows/blush are painted in the face texture now
-    head.add(sph(0.16, main, 0.3 * sd, -0.16, 0.1, 0.55, 1.05, 0.95));    // cheek guards
+    head.add(sph(0.14, main, 0.3 * sd, -0.18, 0.08, 0.5, 0.95, 0.9));     // cheek guards
     head.add(fin(0.3, 0.46, 0.045, main, 0.32 * sd, 0.14, -0.08, -0.25, 0.5 * sd, -0.5 * sd)); // extruded side fin
     head.add(fin(0.2, 0.34, 0.03, glow, 0.38 * sd, 0.18, -0.08, -0.25, 0.5 * sd, -0.5 * sd));
-    const ear = cyl(0.15, 0.15, 0.11, white, 0.37 * sd, -0.02, 0, 0, 0, Math.PI / 2);
+    const ear = cyl(0.185, 0.185, 0.12, main, 0.37 * sd, -0.02, 0, 0, 0, Math.PI / 2); // big circular ear cover
     head.add(ear);                                                        // ear cover
-    head.add(tor(0.15, 0.03, trim, 0.42 * sd, -0.02, 0, 0, Math.PI / 2)); // ear ring
-    head.add(sph(0.075, glow, 0.43 * sd, -0.02, 0, 0.45, 1, 1));          // glowing ear centre
+    head.add(tor(0.185, 0.035, trim, 0.43 * sd, -0.02, 0, 0, Math.PI / 2)); // gold ear ring
+    head.add(sph(0.095, coreM, 0.44 * sd, -0.02, 0, 0.45, 1, 1));         // red ear emblem centre
   }
   // nose/smile painted in the face texture
-  head.add(sph(0.2, white, 0, -0.34, 0.14, 1.25, 0.5, 0.85));            // jaw guard
+  head.add(sph(0.18, main, 0, -0.36, 0.12, 1.15, 0.45, 0.8));           // jaw guard
   head.add(fin(0.34, 0.68, 0.05, trim, 0, 0.3, -0.12, -0.38, Math.PI / 2, 0)); // extruded gold crest
   head.add(fin(0.22, 0.5, 0.03, glow, 0, 0.32, -0.1, -0.38, Math.PI / 2, 0));  // crest glow core
   if (look.head === 1) {                                                 // Horned
@@ -1928,7 +2078,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   /* Scarf/ribbon behind the neck: segmented planes, sine-flow animated
      in animateNavi (cheap cloth). Colour follows the Navi. */
   const scarfMat = mat(col.hex, col.hex, 0.3, 0.55);
-  scarfMat.side = THREE.DoubleSide; scarfMat.map = armourTexture(colorIdx, "main");
+  scarfMat.side = THREE.DoubleSide;
   const scarf = [];
   let scarfParent = torso, scarfY = 0.44;
   for (let sg = 0; sg < 5; sg++) {
@@ -2872,15 +3022,22 @@ function renderLooks() {
 renderLooks();
 
 /* Anime sprite preview in the Looks panel. The full-body artwork is
-   the hero shot; colour choice tints the glow/disc/frame (the art
-   itself is left untouched — hue-rotating it wrecked skin and gold).
-   No second WebGL renderer in the menu: cheaper on FPS and battery.
-   Looks variants still apply to the smoother 3D Navi in battle. */
+   the hero shot; colour choice tints the glow/disc/frame and the
+   drawn accessory overlays (Build 29 — swapping parts visibly
+   changes the sprite; the art itself is left untouched, hue-rotating
+   it wrecked skin and gold). No second WebGL renderer in the menu.
+   Looks variants also apply to the smoother 3D Navi in battle. */
 function rebuildLookPreview() {
   const box = $("lookPreview");
   if (!box) return;
   const col = COLORS[selectedColor] || COLORS[0];
   box.style.setProperty("--lookTint", col.css);
+  // Drawn overlays: swapping a part visibly changes the sprite at once.
+  box.querySelectorAll("#lookOverlays [data-ov]").forEach(g => {
+    const [key, val] = g.dataset.ov.split(":");
+    g.style.display = myLook[key] === +val ? "block" : "none";
+  });
+  box.classList.toggle("hovering", myLook.feet === 2);
   const chosen = LOOK_PARTS.map(part => part.options[myLook[part.key]])
     .filter(v => !/^Classic/.test(v));
   $("lookPreviewTag").textContent = chosen.length
@@ -2905,7 +3062,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 28;
+const CURRENT_BUILD = 29;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {

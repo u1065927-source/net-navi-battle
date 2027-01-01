@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 28
+# Net Navi Battle — Build 29
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -103,7 +103,15 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 28:
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 29: battle Navi style pass from
+  Anthony's reference examples — slim near-black navy bodysuit with bold
+  colour-blocked armour over it (chosen colour + gold/white accents),
+  chunky tall boots and forearm guards/gloves, slim suit limbs with
+  light leg stripes, big circular ear covers, chest emblem disc, clean
+  cel shading with busy panel-line textures toned down to subtle seams;
+  Blade Fins/Winged/Swift read as elegant curved gold blades. NAVI LOOKS
+  menu sprite now visibly changes when swapping parts (drawn accessory
+  overlays per variant, tinted by chosen colour). Build 28:
   short, stubby PET (360x595 shell like the Advanced PET photo — screen
   in the upper half, red JACK IN core close below it, broad rounded
   bottom wrapping tight underneath, no empty shell). The whole PET
