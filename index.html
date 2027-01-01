@@ -754,7 +754,7 @@
         <label>NAVI LOOKS — CUSTOMISE YOUR NAVI</label>
         <div class="lookCopy">
           <b>Presets:</b> swipe the hero/villain cards, tap to choose — armour sets
-          are worn over an adult bodysuit body that fills them, animated by the EXE skeleton. <b>Mix &amp; Match:</b> swipe each slot
+          reassemble exactly as the original models over a dark suit, animated by the EXE skeleton. <b>Mix &amp; Match:</b> swipe each slot
           left/right to swap that piece through 13 sources. Cosmetic only, saved on
           this phone; your opponent sees your style in battle. Drag the preview to spin it.
         </div>
@@ -845,7 +845,7 @@
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 48 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 49 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -2103,10 +2103,10 @@ const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 100);
 
 /* Build 31 lighting: hemisphere fill + warm key + cool rim so the
    brushed-metal armour picks up specular edges (PBR feel). */
-scene.add(new THREE.HemisphereLight(0x9db8ff, 0x141a30, 0.85));
-const sun = new THREE.DirectionalLight(0xfff2df, 1.5);
+scene.add(new THREE.HemisphereLight(0x9db8ff, 0x141a30, 1.05));
+const sun = new THREE.DirectionalLight(0xfff2df, 1.9);
 sun.position.set(4, 10, 6); scene.add(sun);
-const rimLight = new THREE.DirectionalLight(0x6fd8ff, 0.85);
+const rimLight = new THREE.DirectionalLight(0x6fd8ff, 1.1);
 rimLight.position.set(-6, 4, -6); scene.add(rimLight);
 const glowLight = new THREE.PointLight(0x2ec5ff, 0.9, 26);
 glowLight.position.set(0, 4, 3); scene.add(glowLight);
@@ -2933,10 +2933,20 @@ function armourBoneMap(skeleton) {
    0.84/0.54/0.22, feet 0-0.33. */
 const ARMOUR_JOINTS = {
   pelvis: [0, 0.88, 0], chest: [0, 1.18, 0], head: [0, 1.42, 0],
-  shL: [-0.24, 1.30, 0], elL: [-0.31, 1.02, 0], wrL: [-0.37, 0.80, 0],
-  shR: [0.24, 1.30, 0], elR: [0.31, 1.02, 0], wrR: [0.37, 0.80, 0],
-  hipL: [-0.12, 0.86, 0], kneeL: [-0.19, 0.54, 0], ankL: [-0.24, 0.22, 0],
-  hipR: [0.12, 0.86, 0], kneeR: [0.19, 0.54, 0], ankR: [0.24, 0.22, 0]
+  shL: [-0.26, 1.28, 0], elL: [-0.28, 1.00, 0], wrL: [-0.29, 0.80, 0],
+  shR: [0.26, 1.28, 0], elR: [0.28, 1.00, 0], wrR: [0.29, 0.80, 0],
+  hipL: [-0.13, 0.86, 0], kneeL: [-0.20, 0.54, 0], ankL: [-0.23, 0.24, 0],
+  hipR: [0.13, 0.86, 0], kneeR: [0.20, 0.54, 0], ankR: [0.23, 0.24, 0]
+};
+/* Build 49 heroic base pose (Euler XYZ per pivot): arms slightly
+   out + elbows soft-bent forward, legs planted. Animation deltas
+   play small around this; attack/heavy swings scale up. */
+const ARMOUR_BASE_POSE = {
+  pelvis: [0, 0, 0], chest: [-0.03, 0, 0], head: [0.02, 0, 0],
+  shL: [0, 0, -0.17], elL: [-0.20, 0, -0.05], wrL: [-0.08, 0, 0],
+  shR: [0, 0, 0.17], elR: [-0.20, 0, 0.05], wrR: [-0.08, 0, 0],
+  hipL: [0, 0, -0.04], kneeL: [0.05, 0, 0], ankL: [-0.05, 0, 0.04],
+  hipR: [0, 0, 0.04], kneeR: [0.05, 0, 0], ankR: [-0.05, 0, -0.04]
 };
 /* pivot -> [parentPivot, EXE bone, rotation factor]. Factor <1 on
    pelvis/chest/head keeps torso/head/shoulders seated together. */
@@ -2988,10 +2998,13 @@ function attachArmourParts(navi, look) {
      floating pieces or a second model. Body segments parent to the
      same joint pivots as the armour parts, so body+armour animate
      together from the EXE clip deltas. No chibi anywhere. */
-  const suitMat = new THREE.MeshStandardMaterial({ color: 0x16264a,
-    roughness: 0.62, metalness: 0.22 });
-  const suitHi = new THREE.MeshStandardMaterial({ color: 0x1d2a52,
-    roughness: 0.55, metalness: 0.25 });
+  /* Build 49: suit is a near-black matte underlayer ONLY — it fills
+     segmentation gaps and must never compete with the armour (the
+     Build 48 mid-blue body read as a blue blob swallowing the set). */
+  const suitMat = new THREE.MeshStandardMaterial({ color: 0x0b101e,
+    roughness: 0.85, metalness: 0.05 });
+  const suitHi = new THREE.MeshStandardMaterial({ color: 0x1c2639,
+    roughness: 0.7, metalness: 0.1 });
   const skinMat = new THREE.MeshStandardMaterial({ color: 0xe8b48f,
     roughness: 0.65, metalness: 0.0 });
   const addBody = (pivot, mesh) => { mesh.castShadow = true;
@@ -3044,28 +3057,32 @@ function attachArmourParts(navi, look) {
      (waist->neck) on chest pivot. Chest rx 0.20 fills the torso
      shell (half-width 0.21, fit-scaled 1.16) without poking out. */
   addBody("pelvis", new THREE.Mesh(profileGeo([
-    [-0.17, 0.095, 0.078, 0], [-0.10, 0.14, 0.1, 0],
-    [-0.02, 0.152, 0.104, 0], [0.07, 0.132, 0.092, 0],
-    [0.15, 0.124, 0.087, 0], [0.22, 0.134, 0.092, 0]], 22), suitMat));
+    [-0.17, 0.085, 0.07, 0], [-0.10, 0.125, 0.09, 0],
+    [-0.02, 0.138, 0.095, 0], [0.07, 0.118, 0.083, 0],
+    [0.15, 0.112, 0.079, 0], [0.22, 0.122, 0.084, 0]], 22), suitMat));
   addBody("chest", new THREE.Mesh(profileGeo([
-    [-0.14, 0.128, 0.089, 0], [-0.05, 0.142, 0.097, 0],
-    [0.04, 0.166, 0.107, 0.002], [0.12, 0.18, 0.114, 0.003],
-    [0.19, 0.176, 0.108, 0.002], [0.25, 0.15, 0.096, 0],
-    [0.30, 0.115, 0.085, -0.004], [0.34, 0.062, 0.058, 0],
-    [0.40, 0.055, 0.052, 0]], 22), suitMat));
-  /* Pecs + abs relief under the chest shell. */
-  ball("chest", 0.07, -0.075, 0.13, 0.062, 1.05, 0.85, 0.5, suitHi);
-  ball("chest", 0.07, 0.075, 0.13, 0.062, 1.05, 0.85, 0.5, suitHi);
-  ball("pelvis", 0.075, 0, 0.10, 0.048, 1.15, 1.25, 0.55, suitHi);
+    [-0.14, 0.116, 0.081, 0], [-0.05, 0.13, 0.089, 0],
+    [0.04, 0.152, 0.098, 0.002], [0.12, 0.165, 0.105, 0.003],
+    [0.19, 0.161, 0.099, 0.002], [0.25, 0.138, 0.088, 0],
+    [0.30, 0.105, 0.078, -0.004], [0.34, 0.058, 0.054, 0],
+    [0.40, 0.052, 0.049, 0]], 22), suitMat));
+  /* Segmented abs + pec relief in suitHi so gaps read as detailed
+     dark suit, not plain capsule. */
+  ball("chest", 0.065, -0.068, 0.13, 0.058, 1.05, 0.85, 0.5, suitHi);
+  ball("chest", 0.065, 0.068, 0.13, 0.058, 1.05, 0.85, 0.5, suitHi);
+  for (let r = 0; r < 3; r++) for (const sd of [-1, 1])
+    ball("pelvis", 0.042, sd * 0.045, 0.16 - r * 0.075, 0.062,
+      0.95, 0.72, 0.45, suitHi);
+  ball("pelvis", 0.06, 0, -0.02, 0.055, 1.3, 0.8, 0.5, suitHi);
   /* Glutes / hip fill between thigh guards. */
-  ball("pelvis", 0.095, -0.085, -0.07, -0.045, 1, 1.1, 0.95);
-  ball("pelvis", 0.095, 0.085, -0.07, -0.045, 1, 1.1, 0.95);
+  ball("pelvis", 0.085, -0.078, -0.07, -0.04, 1, 1.1, 0.95);
+  ball("pelvis", 0.085, 0.078, -0.07, -0.04, 1, 1.1, 0.95);
   /* Neck + head: skull/jaw in suit-dark, skin face front so open
      helmets show a face; closed helmets simply cover it. */
-  limb("chest", "head", 0.058, 0.06, 0.052);
-  ball("head", 0.108, 0, 0.175, -0.008, 0.92, 1.18, 1.0);
-  ball("head", 0.082, 0, 0.085, 0.018, 0.88, 0.95, 0.92);
-  ball("head", 0.078, 0, 0.14, 0.022, 0.8, 1.02, 0.72, skinMat);
+  limb("chest", "head", 0.052, 0.054, 0.047);
+  ball("head", 0.098, 0, 0.175, -0.008, 0.92, 1.18, 1.0);
+  ball("head", 0.075, 0, 0.085, 0.018, 0.88, 0.95, 0.92);
+  ball("head", 0.072, 0, 0.14, 0.022, 0.8, 1.02, 0.72, skinMat);
   for (const sd of [-1, 1]) {   // glowing eyes on the face
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8),
       new THREE.MeshBasicMaterial({ color: 0x54f2ff }));
@@ -3076,21 +3093,21 @@ function attachArmourParts(navi, look) {
   /* Arms: deltoid caps fill shoulder pads, tapered upper/forearm,
      glove fists at wrists. */
   for (const s of ["L", "R"]) {
-    ball("sh" + s, 0.088, 0, 0.015, 0, 1, 1.12, 1);
-    limb("sh" + s, "el" + s, 0.072, 0.084, 0.056);
-    ball("el" + s, 0.056, 0, 0, 0);
-    limb("el" + s, "wr" + s, 0.06, 0.074, 0.042);
-    ball("wr" + s, 0.056, 0, -0.045, 0.008, 0.92, 1.18, 1.02, suitHi);
-    ball("wr" + s, 0.04, 0, -0.095, 0.02, 1.05, 0.8, 1.05, suitHi);
+    ball("sh" + s, 0.078, 0, 0.015, 0, 1, 1.12, 1);
+    limb("sh" + s, "el" + s, 0.06, 0.072, 0.047);
+    ball("el" + s, 0.048, 0, 0, 0);
+    limb("el" + s, "wr" + s, 0.05, 0.064, 0.036);
+    ball("wr" + s, 0.05, 0, -0.045, 0.008, 0.92, 1.18, 1.02, suitHi);
+    ball("wr" + s, 0.036, 0, -0.095, 0.02, 1.05, 0.8, 1.05, suitHi);
   }
   /* Legs: thigh/calf muscle fills the guards, foot fills boot. */
   for (const s of ["L", "R"]) {
-    ball("hip" + s, 0.105, 0, 0.01, 0, 1, 1.15, 1);
-    limb("hip" + s, "knee" + s, 0.092, 0.102, 0.068);
-    ball("knee" + s, 0.07, 0, 0, 0.012, 1, 1, 0.95);
-    limb("knee" + s, "ank" + s, 0.076, 0.088, 0.046);
-    ball("ank" + s, 0.05, 0, -0.02, -0.01);
-    const foot = ball("ank" + s, 0.062, 0, -0.155, 0.055, 0.95, 0.72, 2.15);
+    ball("hip" + s, 0.095, 0, 0.01, 0, 1, 1.15, 1);
+    limb("hip" + s, "knee" + s, 0.082, 0.092, 0.06);
+    ball("knee" + s, 0.062, 0, 0, 0.012, 1, 1, 0.95);
+    limb("knee" + s, "ank" + s, 0.066, 0.078, 0.04);
+    ball("ank" + s, 0.045, 0, -0.02, -0.01);
+    const foot = ball("ank" + s, 0.056, 0, -0.155, 0.055, 0.95, 0.72, 2.15);
     foot.castShadow = true;
   }
   const vertCount = o => { let c = 0;
@@ -3116,20 +3133,29 @@ function attachArmourParts(navi, look) {
         const fix = m => { if (!m) return m;
           if (m.map && THREE.SRGBColorSpace !== undefined)
             m.map.colorSpace = THREE.SRGBColorSpace;
+          /* Build 49 vivid armour: several source materials ship
+             metalness 1 / roughness 1 — with no env map they render
+             near-black and the set stops reading. Force painted-
+             armour PBR + a whisper of emissiveMap so blues/whites/
+             golds pop like the card thumbnails. Clone first: part
+             materials are shared with the template. */
+          m = m.clone();
+          if ("metalness" in m) m.metalness = Math.min(m.metalness || 0, 0.08);
+          if ("roughness" in m) m.roughness = 0.38;
+          if (m.map && "emissive" in m) {
+            m.emissive = new THREE.Color(0xffffff);
+            m.emissiveMap = m.map; m.emissiveIntensity = 0.22;
+          }
           m.side = THREE.DoubleSide;   // segmentation cuts are open shells
           return m; };
         o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
       });
-      /* Geometry is baked in armour coords; offset by -joint so the
-         part sits exactly as segmented at rest, rotates about joint. */
-      const fitScale = sub === "torso" ? [1.16, 1, 1.06] :
-        sub === "shoulders" ? [1.12, 1, 1] :
-        sub.startsWith("arm") ? [1.1, 1.1, 1.1] :
-        sub.includes("leg") && sub.endsWith("lower") ? [0.9, 1, 0.94] :
-        sub.startsWith("feet") ? [0.96, 1, 0.98] : [1, 1, 1];
-      src.scale.set(fitScale[0], fitScale[1], fitScale[2]);
+      /* Build 49 exact reassembly: geometry is baked in armour
+         coords; offset by -joint ONLY, no fit-scaling. A full set
+         at rest = the source model in its original positions and
+         proportions; mix parts share the same adult frame. */
       const jnt = V(ARMOUR_JOINTS[pivotName]);
-      src.position.set(-jnt.x * fitScale[0], -jnt.y * fitScale[1], -jnt.z * fitScale[2]);
+      src.position.set(-jnt.x, -jnt.y, -jnt.z);
       pivots[pivotName].add(src);
       added++;
     }
@@ -3160,12 +3186,22 @@ function updateArmourRigid(navi) {
   const groupQInv = navi.group.getWorldQuaternion(new THREE.Quaternion()).invert();
   const desired = {};   // pivot name -> desired world quat (group frame)
   const identity = new THREE.Quaternion();
+  /* Build 49: heroic base pose is the rest stance; EXE clip deltas
+     play small around it in idle/move, full-size for attack/heavy/
+     hit/win/death so swings still read. */
+  const clip = navi.anim && navi.anim.current;
+  const clipScale = (clip === "attack" || clip === "heavy") ? 1.6 :
+    (clip === "hit" || clip === "win" || clip === "death") ? 1.15 : 0.45;
   for (const [name, parent, boneKey, factor] of ARMOUR_PIVOTS) {
     const nowQ = groupQInv.clone()
       .multiply(R.bones[boneKey].getWorldQuaternion(new THREE.Quaternion()));
     const delta = nowQ.multiply(R.ref[boneKey].clone().invert());
-    if (factor < 1) delta.slerp(identity, 1 - factor);
-    desired[name] = delta;
+    const f = Math.min(1, factor * clipScale);
+    if (f < 1) delta.slerp(identity, 1 - f);
+    const bp = ARMOUR_BASE_POSE[name] || [0, 0, 0];
+    const baseQ = new THREE.Quaternion().setFromEuler(
+      new THREE.Euler(bp[0], bp[1], bp[2]));
+    desired[name] = baseQ.multiply(delta);
     const parentQ = parent ? desired[parent] : identity;
     R.pivots[name].quaternion.copy(parentQ.clone().invert().multiply(delta));
   }
@@ -5489,6 +5525,15 @@ $("armourRandomBtn").addEventListener("click", () => {
 let lookRenderer = null, lookScene = null, lookCamera = null, lookNavi = null;
 let lookDiscMat = null, lookRingMat = null, lookGlowLight = null;
 let lookAngle = 0.5, lookVel = 0, lookDragging = false, lookLastX = 0;
+/* Harmless preview switches (like ?rookie=): ?lookAngle=0.35 sets the
+   turntable angle, ?lookStill=1 stops auto-rotate — for screenshots
+   and card-thumbnail renders. Nothing saved. */
+let lookStill = false;
+try { const lp = new URLSearchParams(location.search);
+  const la = parseFloat(lp.get("lookAngle"));
+  if (isFinite(la)) lookAngle = la;
+  lookStill = lp.get("lookStill") === "1";
+} catch (e) {}
 let lookLastInteract = -10000, lookOnScreen = false, lookRaf = 0, lookLastT = 0;
 function lookPreviewInit() {
   if (lookRenderer) return true;
@@ -5505,10 +5550,10 @@ function lookPreviewInit() {
   lookCamera.lookAt(0, 1.34, 0);
   lookRenderer.toneMapping = THREE.ACESFilmicToneMapping;
   lookRenderer.toneMappingExposure = 1.12;
-  lookScene.add(new THREE.HemisphereLight(0x9db8ff, 0x141a30, 0.9));
-  const key = new THREE.DirectionalLight(0xfff2df, 1.6);
+  lookScene.add(new THREE.HemisphereLight(0x9db8ff, 0x141a30, 1.1));
+  const key = new THREE.DirectionalLight(0xfff2df, 2.0);
   key.position.set(3, 6, 5); lookScene.add(key);
-  const rim = new THREE.DirectionalLight(0x7df9ff, 0.95);
+  const rim = new THREE.DirectionalLight(0x7df9ff, 1.2);
   rim.position.set(-4, 3, -4); lookScene.add(rim);
   lookGlowLight = new THREE.PointLight(0x18b7ff, 0.9, 12);
   lookGlowLight.position.set(0, 0.6, 2.2); lookScene.add(lookGlowLight);
@@ -5580,7 +5625,7 @@ function lookPreviewFrame(tMs, still) {
   if (!still) {
     if (!lookDragging) {
       lookAngle += lookVel; lookVel *= Math.pow(0.02, dt);   // spin inertia
-      if (tMs - lookLastInteract > 2500) lookAngle += dt * 0.55;  // auto-rotate
+      if (!lookStill && tMs - lookLastInteract > 2500) lookAngle += dt * 0.55;  // auto-rotate
     }
     const bob = lookNavi.animated ? 0 : Math.sin(t * 3.2) * 0.045 + (!myLook.rookie && myLook.feet === 2 ? 0.14 + Math.sin(t * 4.4) * 0.03 : 0);
     lookNavi.group.position.y = (lookNavi.sculpted ? 0.07 : 0.3) + bob;   // sculpted feet sit on the disc
@@ -5657,7 +5702,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 48;
+const CURRENT_BUILD = 49;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {

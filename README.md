@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 48
+# Net Navi Battle — Build 49
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -330,6 +330,24 @@ deform the armour itself. Sources with no usable arm geometry
 (Proto/Colonel/ZX) borrow Normal's arms so no limb is missing. Peter's
 Build 44 chip-row select is preserved underneath.
 
+
+## Build 49 — armour reassembles exactly, dark suit underlayer
+
+Anthony: Build 48's body read as a basic blue blob and the armour
+barely read. Fix: parts now reassemble in their EXACT original
+positions/proportions (fit-scaling removed), so a full set at rest
+is the source model; mix parts share the same adult frame. The body
+is now a slim near-black matte suit underlayer (segmented abs, pec
+relief) that only fills segmentation gaps. Source materials that
+shipped metalness 1 / roughness 1 (near-black with no env map) are
+forced to painted-armour PBR with a whisper of emissiveMap, and
+lobby/battle key+rim lighting is brighter, so blues/whites/golds
+pop like the card thumbnails. Idle is a heroic base pose (arms
+slightly out, elbows soft-bent); EXE clip deltas play small around
+it in idle/move and full-size for attack/heavy/hit/win/death.
+Joint pivots corrected to part-centre/source-skeleton positions.
+All 18 preset card thumbnails regenerated from the new assembly
+(heroic pose, clean crop, no baked-in text).
 
 ## Build 48 — a body that fills the armour
 
