@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 33
+# Net Navi Battle — Build 34
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -193,7 +193,14 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 33:
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 34:
+  device-video fixes — sculpted forms no longer show the extra glowing
+  muzzle ring / chest core (the floating white circle; models have their
+  own cannon/emblem, charge orb still shows while charging); 3D PET
+  intro presents alone on an opaque backdrop then fades into the zoomed
+  menu (no ghosting over UI text; late model load skips silently, tap
+  skips, zoom-out replays a short presentation); Falzar lowered so his
+  claws meet the disc/panel. Build 33:
   six Starter Rookies — Male/Female × A/B/C palettes (grey-blue/cyan,
   sand-grey/amber, slate-green/mint; grey-blue/cyan, dusty rose/coral,
   lavender/violet), plain humble minimal armour over the dark suit,
