@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 34
+# Net Navi Battle — Build 35
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -193,7 +193,17 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 34:
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 35:
+  one PET only — the 3D PET model IS the menu device (canvas inside
+  the device box, screen UI overlaid on its faceplate, JACK IN core
+  aligned to the model's core circle, CSS shell/logo/chip hidden;
+  hero tap zooms to the screen, zoom scales model + overlay
+  together). Intro waits for the model (loading state, 4s cap then
+  CSS fallback) and plays the chip-door clip's full motion segment
+  (1.25–4.88s of the 10.42s clip; head/tail holds trimmed) at
+  correct speed before the menu fades onto the screen — no skipped
+  animation from intro timing races. Reduced-motion / `?model=off` /
+  absent or slow model = CSS PET menu as before. Build 34:
   device-video fixes — sculpted forms no longer show the extra glowing
   muzzle ring / chest core (the floating white circle; models have their
   own cannon/emblem, charge orb still shows while charging); 3D PET
