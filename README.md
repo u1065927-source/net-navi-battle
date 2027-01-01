@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 58
+# Net Navi Battle — Build 59
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -448,3 +448,28 @@ about each joint so shells sit over it and it only fills gaps.
 Full-set presets remain complete characters exactly as before,
 animations included. Regenerate parts with
 `models/build_armour_parts.py`.
+
+## Build 56 — no body inside full sets
+
+Full-set presets are now the complete character parts reassembled
+exactly, with no suit body inside them (Anthony: "Why do characters
+have a body inside them?"). Mix & Match keeps the trimmed Mega Man
+skin base underneath the armour pieces. Animations unchanged.
+Peter's Build 55 Virus Busting mode preserved.
+
+## Build 59 — seamless stitched skin (merged with Peter's 57–58)
+
+Peter's Build 57 (AP only on one side of the coin) and Build 58
+(virus YOU WIN screen showing AP/chip drops/balance + Rematch)
+merged in full. Anthony's Build 56 (no body inside full sets)
+landed here too, as it never uploaded before Peter's 56.
+
+Mix & Match skin now stitches seamlessly into the armour instead
+of sitting underneath as a plain painter's-mannequin base: skin
+segments are adult-ised (smaller head, slim waist/thighs), fitted
+per selected piece to its inner bounds, re-suited in a detailed
+panelled/circuit suit texture tinted from that piece's own sampled
+palette, and bridged into the shells with armour-coloured
+collars, cuffs and joint balls at neck, waist, chest, shoulders,
+elbows, wrists, hips, knees and ankles. Full sets unchanged:
+complete characters, no body inside, animations intact.

@@ -1016,7 +1016,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
         <label>NAVI LOOKS — CUSTOMISE YOUR NAVI</label>
         <div class="lookCopy">
           <b>Presets:</b> swipe the hero/villain cards, tap to choose — armour sets
-          reassemble exactly as the original models over a dark suit, animated by the EXE skeleton. <b>Mix &amp; Match:</b> swipe each slot
+          are complete characters reassembled exactly as the original models, animated by the EXE skeleton. <b>Mix &amp; Match:</b> swipe each slot
           left/right to swap that piece through 20 sources. Cosmetic only, saved on
           this phone; your opponent sees your style in battle. Drag the preview to spin it.
         </div>
@@ -1031,7 +1031,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
           <button class="presetCard villain formBtn" type="button" data-form="falzar"><span class="presetTag">VILLAIN</span><img src="assets/cards/falzar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">FALZAR</span><small>Beast · wings</small></button>
           <button class="presetCard villain formBtn" type="button" data-form="gregar"><span class="presetTag">VILLAIN</span><img src="assets/cards/gregar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">GREGAR</span><small>Beast · wolf</small></button>
           <button class="presetCard villain formBtn" type="button" data-form="shadowman"><span class="presetTag">VILLAIN</span><img src="assets/cards/shadowman.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">SHADOWMAN</span><small>Ninja · Muramasa</small></button>
-          <button class="presetCard hero formBtn" type="button" data-form="armour"><span class="presetTag">CUSTOM</span><img src="assets/cards/armour.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">MIX &amp; MATCH</span><small>Body + armour mix</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="armour"><span class="presetTag">CUSTOM</span><img src="assets/cards/armour.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">MIX &amp; MATCH</span><small>Skin + armour mix</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-normal"><span class="presetTag">HERO</span><img src="assets/cards/x-normal.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">NORMAL</span><small>X1 · base</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-light"><span class="presetTag">HERO</span><img src="assets/cards/x-light.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">LIGHT</span><small>X1</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-giga"><span class="presetTag">HERO</span><img src="assets/cards/x-giga.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">GIGA</span><small>X2</small></button>
@@ -1130,7 +1130,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 58 · Net Navi Battle</footer>
+      <footer>Build 59 · Net Navi Battle</footer>
     </div>
   </div>
 </div>
@@ -3462,6 +3462,7 @@ const ARMOUR_SUB_PIVOT = {
   legL_upper: "hipL", legL_lower: "kneeL", legR_upper: "hipR", legR_lower: "kneeR",
   feetL: "ankL", feetR: "ankR"
 };
+const skinColourCache = new Map(), skinSuitCache = new Map();
 function attachArmourParts(navi, look) {
   let refMesh = null;
   navi.group.traverse(o => { if (!refMesh && o.isSkinnedMesh && o.skeleton) refMesh = o; });
@@ -3483,12 +3484,14 @@ function attachArmourParts(navi, look) {
     (parent ? pivots[parent] : rig).add(p);
     pivots[name] = p;
   }
-  /* Build 55: Mix & Match wears the Mega Man skin model underneath
-     (Anthony's supplied base); full sets keep the dark suit body
-     exactly as before. Skin forearms + lower legs + feet are
-     chopped off so armour guards/boots sit correctly with no base
-     bits poking out; skin is scaled 0.94 about each joint so shells
-     sit over it and it only fills the gaps. */
+  /* Build 59: Mix & Match skin STITCHES into the armour (Anthony:
+     painter's-mannequin base was too basic). Skin segments are
+     adult-ised, fitted per selected piece to its inner bounds,
+     re-suited in a detailed panelled texture tinted from that
+     piece's own sampled palette, and bridged into the shells with
+     armour-coloured collars/cuffs/joint balls at neck, waist,
+     shoulders, elbows, wrists, hips, knees and ankles — no gaps,
+     no base bits poking out. Full sets have NO body inside. */
   const isMix = look.form === "armour";
   const fixArmourMats = src => src.traverse(o => {
     if (!o.isMesh) return;
@@ -3510,153 +3513,11 @@ function attachArmourParts(navi, look) {
       return m; };
     o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
   });
-  const addArmourPart = (armourId, sub, scale) => {
-    const src = armourPartMesh(armourId, sub);
-    if (!src) return 0;
-    fixArmourMats(src);
-    const pivotName = ARMOUR_SUB_PIVOT[sub];
-    const jnt = V(ARMOUR_JOINTS[pivotName]);
-    const k = scale || 1;
-    src.scale.setScalar(k);
-    src.position.set(-jnt.x * k, -jnt.y * k, -jnt.z * k);
-    pivots[pivotName].add(src);
-    return 1;
-  };
-  if (isMix) {
-    // trimmed skin: head/torso/shoulders (incl. upper arms)/thighs only
-    for (const sub of ["head", "torso", "shoulders", "legL_upper", "legR_upper"])
-      addArmourPart("skin", sub, 0.94);
-  }
-  /* Build 48: a proper adult body that FILLS the armour.
-     Anthony: "Instead of rigid armour, how about a body that fills
-     the armours?" So: an adult-proportioned (~7.5 heads) dark
-     bodysuit body in armour space (height 1.8) — profile-surface
-     torso (pelvis/waist/ribcage/pecs/traps/neck), tapered muscle
-     limbs, deltoids, fists, head with face — sized to the armour
-     shells (torso half-width ~0.21, thigh guards ~0.14) so shells
-     sit ON the body as worn equipment and every gap (waist, neck,
-     elbows, knees, between thigh guards) is filled by suit, never
-     floating pieces or a second model. Body segments parent to the
-     same joint pivots as the armour parts, so body+armour animate
-     together from the EXE clip deltas. No chibi anywhere. */
-  if (!isMix) {
-  /* Build 49: suit is a near-black matte underlayer ONLY — it fills
-     segmentation gaps and must never compete with the armour (the
-     Build 48 mid-blue body read as a blue blob swallowing the set). */
-  const suitMat = new THREE.MeshStandardMaterial({ color: 0x0b101e,
-    roughness: 0.85, metalness: 0.05 });
-  const suitHi = new THREE.MeshStandardMaterial({ color: 0x1c2639,
-    roughness: 0.7, metalness: 0.1 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xe8b48f,
-    roughness: 0.65, metalness: 0.0 });
-  const addBody = (pivot, mesh) => { mesh.castShadow = true;
-    mesh.receiveShadow = true; pivots[pivot].add(mesh); return mesh; };
-  /* Elliptical profile surface: rings [y, rx, rz, zOff] revolved
-     around Y, smooth normals, capped ends. */
-  const profileGeo = (rings, seg) => {
-    seg = seg || 20;
-    const pos = [], idx = [];
-    rings.forEach(([y, rx, rz, zo]) => {
-      for (let i = 0; i <= seg; i++) {
-        const a = i / seg * Math.PI * 2;
-        pos.push(Math.cos(a) * rx, y, Math.sin(a) * rz + (zo || 0));
-      }
-    });
-    for (let r = 0; r < rings.length - 1; r++)
-      for (let i = 0; i < seg; i++) {
-        const a = r * (seg + 1) + i, b = a + seg + 1;
-        idx.push(a, b, a + 1, b, b + 1, a + 1);
-      }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    geo.setIndex(idx); geo.computeVertexNormals();
-    return geo;
-  };
-  /* Tapered muscle tube joint->joint with a bulge profile. Local
-     +Y along the segment, origin at `from` joint. */
-  const limbGeo = (len, r0, rBulge, r1) => profileGeo([
-    [-0.03, r0 * 0.82, r0 * 0.82, 0], [0, r0, r0, 0],
-    [len * 0.32, rBulge, rBulge * 0.94, 0],
-    [len * 0.62, (rBulge + r1) / 2, (rBulge + r1) / 2 * 0.94, 0],
-    [len, r1, r1, 0], [len + 0.03, r1 * 0.8, r1 * 0.8, 0]], 16);
-  const limb = (from, to, r0, rBulge, r1, mat) => {
-    const a = V(ARMOUR_JOINTS[from]), b = V(ARMOUR_JOINTS[to]);
-    const dir = b.clone().sub(a), len = dir.length();
-    const m = new THREE.Mesh(limbGeo(len, r0, rBulge, r1), mat || suitMat);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0),
-      dir.clone().normalize());
-    return addBody(from, m);
-  };
-  const ball = (pivot, r, x, y, z, sx, sy, sz, mat) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14),
-      mat || suitMat);
-    m.position.set(x || 0, y || 0, z || 0);
-    m.scale.set(sx || 1, sy || 1, sz || 1);
-    return addBody(pivot, m);
-  };
-  /* Torso in two overlapping profile pieces so waist bend works:
-     pelvis piece (hips->waist) on pelvis pivot, chest piece
-     (waist->neck) on chest pivot. Chest rx 0.20 fills the torso
-     shell (half-width 0.21, fit-scaled 1.16) without poking out. */
-  addBody("pelvis", new THREE.Mesh(profileGeo([
-    [-0.17, 0.085, 0.07, 0], [-0.10, 0.125, 0.09, 0],
-    [-0.02, 0.138, 0.095, 0], [0.07, 0.118, 0.083, 0],
-    [0.15, 0.112, 0.079, 0], [0.22, 0.122, 0.084, 0]], 22), suitMat));
-  addBody("chest", new THREE.Mesh(profileGeo([
-    [-0.14, 0.116, 0.081, 0], [-0.05, 0.13, 0.089, 0],
-    [0.04, 0.152, 0.098, 0.002], [0.12, 0.165, 0.105, 0.003],
-    [0.19, 0.161, 0.099, 0.002], [0.25, 0.138, 0.088, 0],
-    [0.30, 0.105, 0.078, -0.004], [0.34, 0.058, 0.054, 0],
-    [0.40, 0.052, 0.049, 0]], 22), suitMat));
-  /* Segmented abs + pec relief in suitHi so gaps read as detailed
-     dark suit, not plain capsule. */
-  ball("chest", 0.065, -0.068, 0.13, 0.058, 1.05, 0.85, 0.5, suitHi);
-  ball("chest", 0.065, 0.068, 0.13, 0.058, 1.05, 0.85, 0.5, suitHi);
-  for (let r = 0; r < 3; r++) for (const sd of [-1, 1])
-    ball("pelvis", 0.042, sd * 0.045, 0.16 - r * 0.075, 0.062,
-      0.95, 0.72, 0.45, suitHi);
-  ball("pelvis", 0.06, 0, -0.02, 0.055, 1.3, 0.8, 0.5, suitHi);
-  /* Glutes / hip fill between thigh guards. */
-  ball("pelvis", 0.085, -0.078, -0.07, -0.04, 1, 1.1, 0.95);
-  ball("pelvis", 0.085, 0.078, -0.07, -0.04, 1, 1.1, 0.95);
-  /* Neck + head: skull/jaw in suit-dark, skin face front so open
-     helmets show a face; closed helmets simply cover it. */
-  limb("chest", "head", 0.052, 0.054, 0.047);
-  ball("head", 0.098, 0, 0.175, -0.008, 0.92, 1.18, 1.0);
-  ball("head", 0.075, 0, 0.085, 0.018, 0.88, 0.95, 0.92);
-  ball("head", 0.072, 0, 0.14, 0.022, 0.8, 1.02, 0.72, skinMat);
-  for (const sd of [-1, 1]) {   // glowing eyes on the face
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8),
-      new THREE.MeshBasicMaterial({ color: 0x54f2ff }));
-    eye.position.set(sd * 0.032, 0.17, 0.082);
-    eye.scale.set(1.25, 0.8, 0.5);
-    pivots.head.add(eye);
-  }
-  /* Arms: deltoid caps fill shoulder pads, tapered upper/forearm,
-     glove fists at wrists. */
-  for (const s of ["L", "R"]) {
-    ball("sh" + s, 0.078, 0, 0.015, 0, 1, 1.12, 1);
-    limb("sh" + s, "el" + s, 0.06, 0.072, 0.047);
-    ball("el" + s, 0.048, 0, 0, 0);
-    limb("el" + s, "wr" + s, 0.05, 0.064, 0.036);
-    ball("wr" + s, 0.05, 0, -0.045, 0.008, 0.92, 1.18, 1.02, suitHi);
-    ball("wr" + s, 0.036, 0, -0.095, 0.02, 1.05, 0.8, 1.05, suitHi);
-  }
-  /* Legs: thigh/calf muscle fills the guards, foot fills boot. */
-  for (const s of ["L", "R"]) {
-    ball("hip" + s, 0.095, 0, 0.01, 0, 1, 1.15, 1);
-    limb("hip" + s, "knee" + s, 0.082, 0.092, 0.06);
-    ball("knee" + s, 0.062, 0, 0, 0.012, 1, 1, 0.95);
-    limb("knee" + s, "ank" + s, 0.066, 0.078, 0.04);
-    ball("ank" + s, 0.045, 0, -0.02, -0.01);
-    const foot = ball("ank" + s, 0.056, 0, -0.155, 0.055, 0.95, 0.72, 2.15);
-    foot.castShadow = true;
-  }
-  }   // end full-set suit body (mix uses the skin model instead)
   const vertCount = o => { let c = 0;
     if (o) o.traverse(m => { if (m.isMesh) c += m.geometry.attributes.position.count; });
     return c; };
-  let added = 0;
+  /* Collect the selected pieces first so the skin can fit to them. */
+  const pieces = [];
   for (const part of LOOK_PARTS) {
     const armourId = ARMOURS[look[part.key] % ARMOURS.length].id;
     for (const sub of ARMOUR_SUBPARTS[part.key]) {
@@ -3667,16 +3528,204 @@ function attachArmourParts(navi, look) {
         const fb = armourPartMesh("normal", sub);
         if (vertCount(fb) > vertCount(src)) src = fb;
       }
-      if (!src) continue;
-      /* Build 49 exact reassembly: geometry baked in armour coords,
-         offset by -joint ONLY, no fit-scaling. */
-      fixArmourMats(src);
+      if (src) pieces.push({ key: part.key, sub, src, armourId });
+    }
+  }
+  if (isMix && pieces.length) {
+    const boxOf = o => new THREE.Box3().setFromObject(o);
+    const unionBox = list => { const b = new THREE.Box3();
+      for (const o of list) b.union(boxOf(o)); return b; };
+    /* Sample a piece's dominant armour colour from its texture
+       (saturated mid-tone pixels), cached per source+slot. */
+    const sampleColour = (armourId, key) => {
+      const ck = armourId + ":" + key;
+      if (skinColourCache.has(ck)) return skinColourCache.get(ck);
+      let col = new THREE.Color(0x2a4a7a), best = null;
+      for (const pc of pieces.filter(q => q.key === key)) pc.src.traverse(o => {
+        if (!o.isMesh || best) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of mats) if (m && m.map && m.map.image && m.map.image.width) {
+          try {
+            const cv = document.createElement("canvas"); cv.width = cv.height = 24;
+            const x = cv.getContext("2d", { willReadFrequently: true });
+            x.drawImage(m.map.image, 0, 0, 24, 24);
+            const d = x.getImageData(0, 0, 24, 24).data;
+            let r = 0, g = 0, b = 0, n = 0;
+            for (let i = 0; i < d.length; i += 4) {
+              const mx = Math.max(d[i], d[i+1], d[i+2]), mn = Math.min(d[i], d[i+1], d[i+2]);
+              if (mx < 45 || mx > 240 || mx - mn < 38) continue;  // saturated paint only
+              const w = Math.pow((mx - mn) / 64, 2);      // favour saturated armour paint
+              r += d[i] * w; g += d[i+1] * w; b += d[i+2] * w; n += w;
+            }
+            if (n > 20) best = new THREE.Color(r / n / 255, g / n / 255, b / n / 255);
+          } catch (e) {}
+          if (best) break;
+        }
+      });
+      if (best) col = best;
+      skinColourCache.set(ck, col);
+      return col;
+    };
+    const slotCol = {};
+    for (const part of LOOK_PARTS)
+      slotCol[part.key] = sampleColour(ARMOURS[look[part.key] % ARMOURS.length].id, part.key);
+    /* Detailed suit texture in the piece's palette: darkened base,
+       muscle shading, panel seams, segment lines, circuit traces. */
+    const suitMat = key => {
+      const base = slotCol[key].clone().multiplyScalar(0.17);
+      const hex = base.getHexString();
+      if (!skinSuitCache.has(hex)) {
+        const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+        const x = cv.getContext("2d");
+        const css = c => "#" + c.getHexString();
+        const grad = x.createLinearGradient(0, 0, 256, 256);
+        grad.addColorStop(0, css(base.clone().multiplyScalar(1.18)));
+        grad.addColorStop(0.55, css(base));
+        grad.addColorStop(1, css(base.clone().multiplyScalar(0.5)));
+        x.fillStyle = grad; x.fillRect(0, 0, 256, 256);
+        /* muscle relief shading */
+        for (const [mx, my, mr] of [[64,70,58],[192,70,58],[128,150,66],[64,205,50],[192,205,50]]) {
+          const rg = x.createRadialGradient(mx, my, 4, mx, my, mr);
+          rg.addColorStop(0, "rgba(255,255,255,.12)");
+          rg.addColorStop(0.7, "rgba(255,255,255,.04)");
+          rg.addColorStop(1, "rgba(0,0,0,.18)");
+          x.fillStyle = rg; x.beginPath(); x.arc(mx, my, mr, 0, 7); x.fill();
+        }
+        /* panel seams + segment lines */
+        x.strokeStyle = "rgba(2,8,20,.55)"; x.lineWidth = 3;
+        for (const px of [0, 64, 128, 192, 255]) { x.beginPath(); x.moveTo(px, 0); x.lineTo(px, 256); x.stroke(); }
+        for (const py of [0, 52, 104, 156, 208, 255]) { x.beginPath(); x.moveTo(0, py); x.lineTo(256, py); x.stroke(); }
+        x.strokeStyle = "rgba(255,255,255,.14)"; x.lineWidth = 1;
+        for (const px of [3, 67, 131, 195]) { x.beginPath(); x.moveTo(px, 0); x.lineTo(px, 256); x.stroke(); }
+        /* circuit traces in the armour accent */
+        x.strokeStyle = css(slotCol[key].clone().lerp(new THREE.Color(0xffffff), 0.35));
+        x.globalAlpha = 0.5; x.lineWidth = 2;
+        for (const [tx, ty] of [[32,26],[160,78],[96,130],[208,182],[48,234]]) {
+          x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx + 34, ty); x.lineTo(tx + 34, ty + 22); x.stroke();
+          x.beginPath(); x.arc(tx + 34, ty + 22, 3.5, 0, 7); x.fillStyle = x.strokeStyle; x.fill();
+        }
+        x.globalAlpha = 1;
+        const tex = new THREE.CanvasTexture(cv);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
+        if (THREE.SRGBColorSpace !== undefined) tex.colorSpace = THREE.SRGBColorSpace;
+        skinSuitCache.set(hex, tex);
+      }
+      const tex = skinSuitCache.get(hex);
+      return new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex,
+        emissive: 0xffffff, emissiveIntensity: 0.03, roughness: 0.52,
+        metalness: 0.18, side: THREE.DoubleSide });
+    };
+    const paintMat = key => new THREE.MeshStandardMaterial({
+      color: slotCol[key].clone().multiplyScalar(0.45),
+      emissive: slotCol[key].clone().multiplyScalar(0.05),
+      roughness: 0.34, metalness: 0.12, side: THREE.DoubleSide });
+    /* Adult-ise the skin morph: smaller head, slim waist/thighs,
+       so it reads as an adult body in the armour frame. Applied
+       consistently in armour coords so segment seams still meet. */
+    const adultise = (src, sub) => src.traverse(o => {
+      if (!o.isMesh) return;
+      o.geometry = o.geometry.clone();
+      const pos = o.geometry.attributes.position;
+      const cx = sub.endsWith("L_upper") ? -0.14 : sub.endsWith("R_upper") ? 0.14 : 0;
+      for (let i = 0; i < pos.count; i++) {
+        let vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+        const band = (a, b) => Math.max(0, Math.min(1, (vy - a) / (b - a)));
+        let r = 1;
+        r *= 1 - 0.16 * band(1.38, 1.52);                    // head shrink
+        r *= 1 - 0.10 * band(0.90, 1.02) * (1 - band(1.10, 1.24));  // waist slim
+        if (vy < 0.90) r *= 0.94;                            // thigh slim
+        vx = cx + (vx - cx) * r; vz *= r;
+        if (vy > 1.42) vy = 1.42 + (vy - 1.42) * 0.93;       // head height
+        pos.setXYZ(i, vx, vy, vz);
+      }
+      pos.needsUpdate = true;
+      o.geometry.computeVertexNormals();
+    });
+    /* Fit a skin segment to its armour piece: scale/centre so the
+       skin meets the shell's inner bounds (97%) with no gap. */
+    const addSkin = (sub, key, targetSubs, fill) => {
+      const src = armourPartMesh("skin", sub);
+      if (!src) return;
+      adultise(src, sub);
+      const targets = pieces.filter(q => targetSubs.includes(q.sub)).map(q => q.src);
       const pivotName = ARMOUR_SUB_PIVOT[sub];
       const jnt = V(ARMOUR_JOINTS[pivotName]);
-      src.position.set(-jnt.x, -jnt.y, -jnt.z);
+      let sx = 0.94, sz = 0.94, ox = 0, oz = 0;
+      if (targets.length) {
+        const tb = unionBox(targets), sb = boxOf(src);
+        const tw = tb.max.x - tb.min.x, sw = Math.max(0.01, sb.max.x - sb.min.x);
+        const td = tb.max.z - tb.min.z, sd = Math.max(0.01, sb.max.z - sb.min.z);
+        sx = Math.max(0.72, Math.min(1.18, tw * fill / sw));
+        sz = Math.max(0.72, Math.min(1.18, td * fill / sd));
+        ox = (tb.min.x + tb.max.x) / 2 - sx * (sb.min.x + sb.max.x) / 2;
+        oz = (tb.min.z + tb.max.z) / 2 - sz * (sb.min.z + sb.max.z) / 2;
+        /* keep the skin centred on the body axis for torso/head */
+        if (sub === "torso" || sub === "head") ox *= 0.35;
+      }
+      src.traverse(o => { if (!o.isMesh) return;
+        o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+        if (sub !== "head") o.material = suitMat(key);   // head keeps its face
+        else fixArmourMats(src);
+      });
+      src.scale.set(sx, 1, sz);
+      src.position.set(ox - jnt.x, -jnt.y, oz - jnt.z);
       pivots[pivotName].add(src);
-      added++;
+    };
+    addSkin("head", "head", ["head"], 0.90);
+    addSkin("torso", "torso", ["torso"], 0.94);
+    addSkin("shoulders", "shoulders", ["shoulders"], 0.95);
+    addSkin("legL_upper", "legs", ["legL_upper"], 0.94);
+    addSkin("legR_upper", "legs", ["legR_upper"], 0.94);
+    /* Stitch bridges: collars/cuffs/joint balls in the adjacent
+       armour's paint, closing every skin-to-shell transition. */
+    const ring = (pivot, y, r, tube, key, squashZ) => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 10, 28), paintMat(key));
+      m.rotation.x = Math.PI / 2; m.position.y = y;
+      if (squashZ) m.scale.set(1, squashZ, 1);
+      m.castShadow = true; m.frustumCulled = false;
+      pivots[pivot].add(m);
+    };
+    const ball = (pivot, r, key, suit) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14),
+        suit ? suitMat(key) : paintMat(key));
+      m.castShadow = true; m.frustumCulled = false;
+      pivots[pivot].add(m);
+    };
+    const bridge = (pivot, y, r, h, key, squashZ) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.06, h, 22), suitMat(key));
+      m.position.y = y; if (squashZ) m.scale.z = squashZ;
+      m.castShadow = true; m.frustumCulled = false;
+      pivots[pivot].add(m);
+    };
+    bridge("head", -0.03, 0.072, 0.16, "torso", 0.9);       // neck
+    ring("head", 0.015, 0.104, 0.027, "torso", 0.86);       // collar
+    bridge("pelvis", 0.10, 0.158, 0.22, "torso", 0.78);     // waist/abdomen
+    ring("pelvis", 0.055, 0.172, 0.032, "torso", 0.78);     // waistband
+    ring("chest", 0.20, 0.146, 0.024, "shoulders", 0.8);    // chest yoke
+    for (const sfx of ["L", "R"]) {
+      ball("sh" + sfx, 0.082, "shoulders", true);                 // shoulder joint
+      ball("el" + sfx, 0.068, "arms", true);                // elbow suit ball
+      ring("el" + sfx, 0.01, 0.080, 0.025, "arms");         // elbow cuff
+      ring("wr" + sfx, 0.02, 0.068, 0.022, "arms");         // wrist cuff
+      ball("hip" + sfx, 0.086, "legs", true);                     // hip joint
+      ball("knee" + sfx, 0.078, "legs", true);              // knee suit ball
+      ring("knee" + sfx, 0.01, 0.102, 0.029, "legs");       // knee cuff
+      ring("ank" + sfx, 0.03, 0.084, 0.026, "feet");        // ankle cuff
     }
+  }
+  /* Build 56: NO body inside full sets (Anthony) — full-set presets
+     are the complete character parts reassembled exactly, nothing
+     inside. Only Mix & Match keeps the stitched skin above. */
+  let added = 0;
+  for (const pc of pieces) {
+    /* Build 49 exact reassembly: geometry baked in armour coords,
+       offset by -joint ONLY, no fit-scaling. */
+    fixArmourMats(pc.src);
+    const pivotName = ARMOUR_SUB_PIVOT[pc.sub];
+    const jnt = V(ARMOUR_JOINTS[pivotName]);
+    pc.src.position.set(-jnt.x, -jnt.y, -jnt.z);
+    pivots[pivotName].add(pc.src);
+    added++;
   }
   if (!added) { navi.group.remove(rig); return navi; }
   /* Armour is the body: hide EXE meshes, skeleton runs as motion. */
@@ -3853,9 +3902,10 @@ function updateChipFx(dt) {
 function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const formLook = sanitizeLook(lookIn);
   if (formLook.form.startsWith("x-") || formLook.form === "armour") loadArmourParts();
-  /* Build 48: adult body fills the armour — body+shells on pivots driven by
-     the hidden EXE skeleton. Full sets = all parts of one source,
-     exactly like Mix & Match. Statue assembly only if EXE missing. */
+  /* Build 56: full sets = complete character parts reassembled
+     exactly, no body inside; Mix & Match = parts over stitched skin.
+     Both on pivots driven by the hidden EXE skeleton. Statue
+     assembly only if EXE missing. */
   if ((formLook.form.startsWith("x-") || formLook.form === "armour") &&
       armourParts.status === "ready" &&
       sculptedForms.exe.status === "ready" && sculptedForms.exe.template) {
@@ -6155,9 +6205,9 @@ function renderLooks() {
       falzar: "FORM: FALZAR — beast form (statue pose, effects still fire).",
       gregar: "FORM: GREGAR — beast form. The CPU fights as Gregar too.",
       shadowman: "FORM: SHADOWMAN — ninja Navi with Muramasa, full skeletal animation (idle, slash, heavy, win, hit, logout).",
-      armour: "FORM: MIX & MATCH — adult body fills the armour, animated by the EXE skeleton. Swipe each slot below." }[myLook.form || "exe"] ||
+      armour: "FORM: MIX & MATCH — skin stitched seamlessly into the armour, animated by the EXE skeleton. Swipe each slot below." }[myLook.form || "exe"] ||
     ("FORM: " + (myLook.form || "").replace("x-", "").toUpperCase() +
-     " — full set over the adult body.");
+     " — complete character, full set.");
   if (rookieState) rookieState.textContent =
     "MIX: " + LOOK_PARTS.map(p => p.label + " " + ARMOURS[myLook[p.key]].label).join(" · ");
   /* Centre the active preset card in the deck (no page scroll). */
@@ -6434,7 +6484,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 58;
+const CURRENT_BUILD = 59;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
