@@ -171,6 +171,10 @@
   .petDevice.petAnimating .petStatus, .petDevice.petAnimating h1.petLogo,
   .petDevice.petAnimating .tagline, .petDevice.petAnimating #statsLine { text-shadow: none; }
   .petWrap.petZoomedCrop { overflow: hidden; }
+  #petModelWrap { position: absolute; inset: -6% -14%; z-index: 6; pointer-events: none;
+    opacity: 0; transition: opacity .45s ease; }
+  #petModelWrap.on { opacity: 1; }
+  #petModelCanvas { width: 100%; height: 100%; display: block; }
   .petShell { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .petContent { position: absolute; inset: 0; padding: calc(14px*var(--ps)) 5% calc(20px*var(--ps));
     display: flex; flex-direction: column; }
@@ -458,6 +462,21 @@
   #lookCanvas { position:absolute; inset:0; z-index:2; width:100%; height:100%; display:block;
     touch-action:pan-y; cursor:grab; }
   #lookCanvas:active { cursor:grabbing; }
+  .lookPresetRow { display:flex; align-items:center; gap:10px; margin:0 0 10px; }
+  #rookieState { flex:1; font-size:12.5px; font-weight:800; letter-spacing:.05em; color:#bfe3ff; }
+  /* Six starter rookies (Build 33): Male/Female A/B/C palette cards. */
+  #starterGrid, #formGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 10px; }
+  #formGrid { grid-template-columns:repeat(4,1fr); }
+  .starterBtn { padding:9px 6px 8px; border-radius:12px; cursor:pointer; text-align:center;
+    border:2px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06);
+    color:#eaf6ff; font-weight:900; font-size:13px; letter-spacing:.04em; line-height:1.25; }
+  .starterBtn small { display:block; font-size:10.5px; font-weight:700; color:#a9cbe8; letter-spacing:.02em; }
+  .starterBtn .sw { display:flex; justify-content:center; gap:4px; margin:5px 0 2px; }
+  .starterBtn .sw i { width:16px; height:16px; border-radius:50%; display:block;
+    border:2px solid rgba(255,255,255,.55); }
+  .starterBtn.active { border-color:#fff; background:linear-gradient(180deg,#4a719c,#2c4a6e);
+    box-shadow:0 0 0 2px rgba(255,255,255,.3), 0 0 16px rgba(140,200,255,.45); }
+  @media (max-width:380px) { .starterBtn { font-size:12px; } .starterBtn small { font-size:9.5px; } }
   .lookHint { position:absolute; z-index:3; left:0; right:0; bottom:7px; text-align:center;
     font-size:10.5px; font-weight:900; letter-spacing:.14em; color:#dff6ff; pointer-events:none;
     text-shadow:0 1px 5px #000, 0 0 12px color-mix(in srgb, var(--lookTint) 70%, transparent); }
@@ -517,6 +536,7 @@
     <div id="fatal"></div>
     <div class="petZoomBar"><button id="petZoomBtn" aria-label="Zoom to PET screen">⛶ SCREEN</button></div>
     <div class="petWrap">
+      <div id="petModelWrap" aria-hidden="true"><canvas id="petModelCanvas"></canvas></div>
       <div class="petDevice">
         <svg class="petShell" viewBox="0 0 360 595" aria-hidden="true">
           <defs>
@@ -616,14 +636,35 @@
       <div class="panel" id="lookPanel">
         <label>NAVI LOOKS — CUSTOMISE YOUR NAVI</label>
         <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
-          Mix and match head, torso, shoulders, arms, legs and feet. Looks are cosmetic only,
-          saved on this phone, and your opponent sees your style in battle.
-          This is your actual battle Navi — drag to spin him, swap parts and watch him change.
+          Pick one of six plain <b>Starter Rookies</b> — Male or Female, three palettes each,
+          all with full-face visor helmets. Mix and match head, torso, shoulders, arms, legs
+          and feet to evolve your Navi — swapping any part leaves the rookie armour behind
+          (body type and palette carry over), and tapping a starter brings the rookie back
+          anytime. The starter palette is your armour/accent colours; <b>Navi Colour</b> above
+          stays your element and PET shell colour. Looks are cosmetic only, saved on this
+          phone, and your opponent sees your style in battle.
+          This is your actual battle Navi — drag to spin it, swap parts and watch it change.
         </div>
         <div id="lookPreviewWrap"><div id="lookPreview" role="img" aria-label="3D preview of your battle Navi — drag to rotate">
           <canvas id="lookCanvas" aria-hidden="true"></canvas>
           <div class="lookHint">DRAG TO SPIN</div>
         </div></div>
+        <div class="lookPresetRow"><span id="formState"></span></div>
+        <div id="formGrid" role="group" aria-label="Choose your Navi form">
+          <button class="starterBtn formBtn" type="button" data-form="exe">EXE<small>Rigged · animated</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="falzar">FALZAR<small>Beast · wings</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="gregar">GREGAR<small>Beast · wolf</small></button>
+          <button class="starterBtn formBtn" type="button" data-form="code">CUSTOM<small>Rookie / parts</small></button>
+        </div>
+        <div class="lookPresetRow"><span id="rookieState"></span></div>
+        <div id="starterGrid" role="group" aria-label="Choose your starter rookie">
+          <button class="starterBtn" type="button" data-starter="mA" aria-label="Starter ♂ Male A, Grey-blue · Cyan">♂ Male A<span class="sw"><i style="background:#7d93ad"></i><i style="background:#18c8f2"></i></span><small>Grey-blue · Cyan</small></button>
+          <button class="starterBtn" type="button" data-starter="mB" aria-label="Starter ♂ Male B, Sand-grey · Amber">♂ Male B<span class="sw"><i style="background:#b3a58d"></i><i style="background:#ff9a1f"></i></span><small>Sand-grey · Amber</small></button>
+          <button class="starterBtn" type="button" data-starter="mC" aria-label="Starter ♂ Male C, Slate-green · Mint">♂ Male C<span class="sw"><i style="background:#4f7d6d"></i><i style="background:#3dffa8"></i></span><small>Slate-green · Mint</small></button>
+          <button class="starterBtn" type="button" data-starter="fA" aria-label="Starter ♀ Female A, Grey-blue · Cyan">♀ Female A<span class="sw"><i style="background:#7d93ad"></i><i style="background:#18c8f2"></i></span><small>Grey-blue · Cyan</small></button>
+          <button class="starterBtn" type="button" data-starter="fB" aria-label="Starter ♀ Female B, Dusty rose · Coral">♀ Female B<span class="sw"><i style="background:#a98a94"></i><i style="background:#ff6f91"></i></span><small>Dusty rose · Coral</small></button>
+          <button class="starterBtn" type="button" data-starter="fC" aria-label="Starter ♀ Female C, Lavender · Violet">♀ Female C<span class="sw"><i style="background:#8d84b8"></i><i style="background:#9d5cff"></i></span><small>Lavender · Violet</small></button>
+        </div>
         <div id="lookRows"></div>
       </div>
 
@@ -653,12 +694,19 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 32 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 33 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<!-- Sculpted-model loaders (optional): r149 dropped the global examples/js
+     builds, so use the r147 ones — they attach to the same THREE global and
+     are compatible with the r149 core. If they fail, code-built Navi is used. -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/MTLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/OBJLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -666,7 +714,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 32
+   Net Navi Battle — Build 33
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -817,18 +865,63 @@ const LOOK_PARTS = [
   { key:"legs",      label:"Legs",      options:["Classic","Heavy","Swift"] },
   { key:"feet",      label:"Feet",      options:["Classic Boots","Heavy Boots","Hover","Claw Toe"] }
 ];
+/* Six Starter Rookies (Build 33): Male/Female x A/B/C palettes, plain
+   humble armour, full-face visor helmets for all. Crest: A point fin,
+   B notched fin, C swept fin. Palette = armour/accent; the chosen Navi
+   colour stays the element + PET shell colour. */
+const STARTER_ROOKIES = {
+  mA: { label:"Male A",   body:"m", crest:"point",   palette:"Grey-blue · Cyan",
+        armour:0x7d93ad, dark:0x46566b, accent:0x18c8f2, ribbon:0x5d718c },
+  mB: { label:"Male B",   body:"m", crest:"notched", palette:"Sand-grey · Amber",
+        armour:0xb3a58d, dark:0x6f6350, accent:0xff9a1f, ribbon:0x8a7a5f },
+  mC: { label:"Male C",   body:"m", crest:"swept",   palette:"Slate-green · Mint",
+        armour:0x4f7d6d, dark:0x33544a, accent:0x3dffa8, ribbon:0x3d6355 },
+  fA: { label:"Female A", body:"f", crest:"point",   palette:"Grey-blue · Cyan",
+        armour:0x7d93ad, dark:0x46566b, accent:0x18c8f2, ribbon:0x5d718c },
+  fB: { label:"Female B", body:"f", crest:"notched", palette:"Dusty rose · Coral",
+        armour:0xa98a94, dark:0x6d5560, accent:0xff6f91, ribbon:0x856b76 },
+  fC: { label:"Female C", body:"f", crest:"swept",   palette:"Lavender · Violet",
+        armour:0x8d84b8, dark:0x5b5480, accent:0x9d5cff, ribbon:0x6f6796 }
+};
 function sanitizeLook(look) {
   const out = {};
   for (const part of LOOK_PARTS) {
     const v = look && typeof look[part.key] === "number" ? look[part.key] | 0 : 0;
     out[part.key] = ((v % part.options.length) + part.options.length) % part.options.length;
   }
+  // Starter Rookie variant (Build 33): 'mA'..'fC', or 0 for custom.
+  // Back-compat: the first local Build 33 saved rookie:1 (= Male A);
+  // older saves have no flag, so existing custom Looks (Anthony/Peter)
+  // are preserved exactly. Rookie overrides the part choices.
+  const rv = look && look.rookie;
+  out.rookie = (rv === 1 || rv === true || rv === "1") ? "mA"
+             : (typeof rv === "string" && STARTER_ROOKIES[rv]) ? rv : 0;
+  // Body type persists into custom/evolved looks (a Female starter
+  // stays female when parts are swapped); palette id likewise carries
+  // over as the custom armour/accent base.
+  out.body = out.rookie ? STARTER_ROOKIES[out.rookie].body
+           : (look && look.body === "f") ? "f" : "m";
+  out.form = ["exe", "falzar", "gregar", "code"].includes(look && look.form)
+    ? look.form : "exe";
+  out.palette = out.rookie ? out.rookie
+              : (look && typeof look.palette === "string" && STARTER_ROOKIES[look.palette])
+                ? look.palette : 0;
   return out;
 }
-let myLook = sanitizeLook(null);
+const ROOKIE_LOOK = sanitizeLook({ rookie: "mA" });   // default starter for new players
+// New players (no saved look) start as the Starter Rookie.
+let myLook = sanitizeLook(ROOKIE_LOOK);
 try {
   const savedLook = JSON.parse(localStorage.getItem("netNaviLook") || "null");
   if (savedLook) myLook = sanitizeLook(savedLook);
+} catch(e) {}
+// Harmless preview switch: ?rookie=mA|mB|mC|fA|fB|fC (or =1 for mA)
+// forces that starter for this page load only (nothing saved) —
+// handy for screenshots/checks of each variant.
+try {
+  const rp = new URLSearchParams(location.search).get("rookie");
+  if (rp === "1") myLook = sanitizeLook(ROOKIE_LOOK);
+  else if (rp && STARTER_ROOKIES[rp]) myLook = sanitizeLook({ rookie: rp });
 } catch(e) {}
 function saveLook() {
   try { localStorage.setItem("netNaviLook", JSON.stringify(myLook)); } catch(e) {}
@@ -1366,7 +1459,7 @@ function startPractice() {
   mode = "practice"; myIndex = 0;
   const me = myProfile();
   const cpuColor = COLORS.findIndex((c, i) => i !== me.color);
-  state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look), makePlayer("CPU Navi", cpuColor, 1, CUST_CPU, { head:1, torso:1, shoulders:1, arms:1, legs:1, feet:1 }));
+  state = makeState(makePlayer(me.name, me.color, 0, me.cust, me.look), makePlayer("CPU Navi", cpuColor, 1, CUST_CPU, { head:1, torso:1, shoulders:1, arms:1, legs:1, feet:1, form:"gregar" }));
   lastCountShown = -1;
   enterBattle();
 }
@@ -1537,7 +1630,7 @@ let starField; const floatCubes = [];
 }
 applyQuality();   // now renderer + effects objects all exist
 
-/* ---------------- Navi models (anatomical profile-surface body, Build 32) ---------------- */
+/* ---------------- Navi models (anatomical body Build 32, six Starter Rookies Build 33) ---------------- */
 let navis = [null, null];
 /* Geometry cache shared by both Navis and across rebuilds: rounded
    parts are reused instead of re-created every battle. */
@@ -1570,19 +1663,22 @@ function deepCss(css, amt) {
   r += (slate[0] - r) * amt; g += (slate[1] - g) * amt; b += (slate[2] - b) * amt;
   return `rgb(${r|0},${g|0},${b|0})`;
 }
-function faceTexture() {
+function faceTexture(rookie) {
   // Mature face (Build 31): narrower features, smaller intense almond
   // eyes, angled brows, straight determined mouth. No blush, no smile.
+  // Rookie face (Build 33): same anatomy, softer/younger — rounder
+  // eyes, gentler brows, small determined smile, faint blush.
   // Sphere UV: +z front at u=0.25, face centred x=64 on a 256 canvas.
-  return naviCanvasTex("face31", 256, 256, (x) => {
+  return naviCanvasTex(rookie ? "faceRookie33" : "face31", 256, 256, (x) => {
     const skinG = x.createLinearGradient(0, 0, 0, 256);
-    skinG.addColorStop(0, "#e8bd96"); skinG.addColorStop(.6, "#d9a678"); skinG.addColorStop(1, "#c08a5c");
+    if (rookie) { skinG.addColorStop(0, "#f2cda6"); skinG.addColorStop(.6, "#e6b98c"); skinG.addColorStop(1, "#d29c6e"); }
+    else { skinG.addColorStop(0, "#e8bd96"); skinG.addColorStop(.6, "#d9a678"); skinG.addColorStop(1, "#c08a5c"); }
     x.fillStyle = skinG; x.fillRect(0, 0, 256, 256);
     const cx = 64;
     // cheek/jaw shading for a sharper, adult bone structure
     for (const sd of [-1, 1]) {
       const cg = x.createLinearGradient(cx + sd * 14, 0, cx + sd * 52, 0);
-      cg.addColorStop(0, "rgba(120,70,40,0)"); cg.addColorStop(1, "rgba(120,70,40,.34)");
+      cg.addColorStop(0, "rgba(120,70,40,0)"); cg.addColorStop(1, rookie ? "rgba(120,70,40,.16)" : "rgba(120,70,40,.34)");
       x.fillStyle = cg; x.fillRect(Math.min(cx + sd * 14, cx + sd * 52), 96, 38, 120);
     }
     for (const sd of [-1, 1]) {
@@ -1590,32 +1686,41 @@ function faceTexture() {
       // almond eye: narrow, angled, heavy upper lash
       x.fillStyle = "#eef4f8";
       x.beginPath();
-      x.moveTo(ex - 13, 140); x.quadraticCurveTo(ex, 128, ex + 13, 139);
-      x.quadraticCurveTo(ex, 148, ex - 13, 140); x.fill();
+      const ew = rookie ? 14.5 : 13, et = rookie ? 125 : 128, eb = rookie ? 150 : 148;
+      x.moveTo(ex - ew, 140); x.quadraticCurveTo(ex, et, ex + ew, 139);
+      x.quadraticCurveTo(ex, eb, ex - ew, 140); x.fill();
       const iris = x.createRadialGradient(ex, 139, 1, ex, 139, 8);
       iris.addColorStop(0, "#bffbff"); iris.addColorStop(.45, "#1fb6e8"); iris.addColorStop(1, "#063a7d");
       x.fillStyle = iris;
-      x.beginPath(); x.ellipse(ex, 139, 6.4, 7.6, 0, 0, 7); x.fill();
+      x.beginPath(); x.ellipse(ex, 139, rookie ? 7.4 : 6.4, rookie ? 9.2 : 7.6, 0, 0, 7); x.fill();
       x.fillStyle = "#020d18";
-      x.beginPath(); x.ellipse(ex, 139, 2.7, 4.2, 0, 0, 7); x.fill();
+      x.beginPath(); x.ellipse(ex, 139, rookie ? 3.2 : 2.7, rookie ? 5 : 4.2, 0, 0, 7); x.fill();
       x.fillStyle = "#ffffff";
-      x.beginPath(); x.arc(ex - 2.2, 135.5, 1.7, 0, 7); x.fill();
-      x.strokeStyle = "#0a1220"; x.lineWidth = 4.6; x.lineCap = "round";
+      x.beginPath(); x.arc(ex - 2.2, 135.5, rookie ? 2.3 : 1.7, 0, 7); x.fill();
+      if (rookie) { x.beginPath(); x.arc(ex + 2.6, 143, 1.2, 0, 7); x.fill(); }
+      x.strokeStyle = "#0a1220"; x.lineWidth = rookie ? 3.8 : 4.6; x.lineCap = "round";
       x.beginPath(); x.moveTo(ex - 14, 141 - sd * 1.5);
-      x.quadraticCurveTo(ex, 127.5, ex + 14, 138 + sd * 2.5); x.stroke();
-      // angled brow, lowered toward the nose: determined
-      x.strokeStyle = "#1c2a4a"; x.lineWidth = 5;
-      x.beginPath(); x.moveTo(ex - 14 * sd, 116);
-      x.lineTo(ex + 12 * sd, 122); x.stroke();
+      x.quadraticCurveTo(ex, rookie ? 124.5 : 127.5, ex + 14, 138 + sd * 2.5); x.stroke();
+      // brow: mature = angled/lowered; rookie = gentler arc, still determined
+      x.strokeStyle = "#1c2a4a"; x.lineWidth = rookie ? 4 : 5;
+      x.beginPath(); x.moveTo(ex - 14 * sd, rookie ? 114 : 116);
+      if (rookie) x.quadraticCurveTo(ex, 110, ex + 12 * sd, 117);
+      else x.lineTo(ex + 12 * sd, 122);
+      x.stroke();
+      if (rookie) {  // faint blush
+        x.fillStyle = "rgba(240,140,120,.20)";
+        x.beginPath(); x.ellipse(cx + sd * 38, 162, 11, 6, 0, 0, 7); x.fill();
+      }
     }
     // nose: shadow bridge + nostril shade
     x.strokeStyle = "rgba(140,84,48,.85)"; x.lineWidth = 2.6; x.lineCap = "round";
     x.beginPath(); x.moveTo(cx + 2, 146); x.lineTo(cx - 1, 162); x.stroke();
     x.fillStyle = "rgba(120,68,38,.5)";
     x.beginPath(); x.ellipse(cx, 165, 6, 2.6, 0, 0, 7); x.fill();
-    // straight, set mouth
+    // mouth: mature = straight/set; rookie = small determined smile
     x.strokeStyle = "#7c4436"; x.lineWidth = 3.4;
-    x.beginPath(); x.moveTo(cx - 10, 184); x.quadraticCurveTo(cx, 186.5, cx + 10, 183.4); x.stroke();
+    x.beginPath(); x.moveTo(cx - 10, 184);
+    x.quadraticCurveTo(cx, rookie ? 191 : 186.5, cx + 10, rookie ? 183 : 183.4); x.stroke();
     x.fillStyle = "rgba(90,50,30,.28)";   // chin/jaw shadow
     x.beginPath(); x.ellipse(cx, 204, 17, 7, 0, 0, 7); x.fill();
   });
@@ -1723,8 +1828,598 @@ function roughnessTexture(kind) {
 }
 const naviOutlineMat = () => naviTexCache.get("outlineMat") ||
   naviTexCache.set("outlineMat", new THREE.MeshBasicMaterial({ color: 0x060a18, side: THREE.BackSide })).get("outlineMat");
-function buildNavi(colorIdx, slot, lookIn, targetScene) {
+/* ================= Sculpted model import (Build 33) =================
+   Optional external character model (e.g. sculpted in Prisma 3D).
+   Convention: if `models/navi.glb` exists in the repo it becomes the
+   Navi in the NAVI LOOKS turntable AND in battle (both slots — both
+   phones load the same file; colour tint tells them apart). Failing
+   that, `models/navi.obj` (+ optional `models/navi.mtl`) is tried.
+   If neither exists, or the loaders failed to load, the code-built
+   Navi above is used exactly as before — nothing breaks.
+   `?model=off` forces the code-built Navi for one page load.
+   Named parts (see README) are re-parented into the same animation
+   pivots the code-built Navi uses, so idle/move/buster/sword/shield
+   bend them. A single unnamed mesh becomes a statue: bob, lean and
+   attack lunge still apply, limbs don't bend. */
+const SCULPTED_TARGET_H = 3.125;   // group-local height (group scale 0.8 -> ~2.5 world, panel-sized)
+const sculptedForms = {
+  exe:    { status: "idle", template: null, source: null, parts: [], animations: [], file: "models/navi.glb" },
+  falzar: { status: "idle", template: null, source: null, parts: [], animations: [], file: "models/falzar.glb" },
+  gregar: { status: "idle", template: null, source: null, parts: [], animations: [], file: "models/gregar.glb" }
+};
+const sculptedNavi = sculptedForms.exe;   // back-compat alias
+const SCULPTED_PART_ALIASES = {
+  head: ["head", "helmet"],
+  torso: ["torso", "chest", "body", "pelvis"],
+  armL_upper: ["armlupper", "upperarml", "arml1", "leftupperarm", "upperarmleft"],
+  armL_lower: ["armllower", "forearml", "arml2", "leftforearm", "forearmleft", "lowerarml"],
+  armR_upper: ["armrupper", "upperarmr", "armr1", "rightupperarm", "upperarmright"],
+  armR_lower: ["armrlower", "forearmr", "armr2", "rightforearm", "forearmright", "lowerarmr"],
+  legL_upper: ["leglupper", "thighl", "legl1", "leftthigh", "thighleft", "upperlegl"],
+  legL_lower: ["legllower", "shinl", "legl2", "leftshin", "shinleft", "lowerlegl"],
+  legR_upper: ["legrupper", "thighr", "legr1", "rightthigh", "thighright", "upperlegr"],
+  legR_lower: ["legrlower", "shinr", "legr2", "rightshin", "shinright", "lowerlegr"],
+  cannon: ["cannon", "buster", "armcannon", "blaster"]
+};
+const sculptedNormName = n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function sculptedPartKey(name) {
+  const n = sculptedNormName(name);
+  if (!n) return null;
+  for (const key of Object.keys(SCULPTED_PART_ALIASES))
+    if (sculptedNormName(key) === n || SCULPTED_PART_ALIASES[key].includes(n)) return key;
+  return null;
+}
+function sculptedFindParts(root) {
+  const found = {};
+  root.traverse(o => {
+    if (o === root) return;
+    const key = sculptedPartKey(o.name);
+    if (key && !found[key]) found[key] = o;
+  });
+  return found;
+}
+
+/* Skeletal animation (rigged GLB): map game states to clips by name
+   pattern, generic across models (ch049_* is just one example).
+   Returns { state: clipName } for whichever states matched. */
+function sculptedMapClips(names) {
+  const lower = names.map(n => String(n || "").toLowerCase());
+  const pick = (patterns, exclude) => {
+    for (const p of patterns) {
+      const i = lower.findIndex(n => p.test(n) && !(exclude && exclude.test(n)));
+      if (i >= 0) return names[i];
+    }
+    return null;
+  };
+  const notSkill = /skill|dive|trigger|attack|buster/;
+  const map = {};
+  map.idle = pick([/ui[_-]?debut[_-]?loop/, /debut[_-]?loop/, /idle/, /stand[_-]?loop/,
+                   /login/, /stand/], notSkill);
+  map.move = pick([/run/, /walk/, /move/], notSkill) || map.idle;
+  map.attack = pick([/skill[_-]?0?1[_-]?stand[_-]?mid/, /skill[_-]?0?1[_-]?stand/,
+                     /skill[_-]?0?1/, /attack/, /buster/, /shoot/, /fire/]);
+  map.heavy = pick([/skill[_-]?0?2[_-]?stand[_-]?mid/, /skill[_-]?0?2[_-]?stand/,
+                    /skill[_-]?0?2/, /skill[_-]?2/, /heavy/, /charge/, /special/]) || map.attack;
+  map.win = pick([/win/, /victory/, /celebrat/]);
+  map.hit = pick([/hit/, /hurt/, /damage/, /flinch/, /dive[_-]?trigger[_-]?crouch/]);
+  map.death = pick([/logout/, /death/, /die/, /lose/, /defeat/, /crouch/]);
+  if (!map.hit) map.hit = map.death;
+  if (!map.death) map.death = map.hit;
+  for (const k of Object.keys(map)) if (!map[k]) delete map[k];
+  return map;
+}
+/* Skinned bounds: Box3.setFromObject ignores bone deformation, so
+   sample skinned vertices through the bone matrices (bind pose of a
+   rigged GLB is often nowhere near its animated pose). */
+function sculptedSkinnedBox(root) {
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3(), v = new THREE.Vector3(), tv = new THREE.Vector3();
+  let any = false;
+  root.traverse(o => {
+    if (!o.isSkinnedMesh || !o.skeleton) return;
+    o.skeleton.update();
+    const boneMats = o.skeleton.bones.map((_, bi) =>
+      new THREE.Matrix4().fromArray(o.skeleton.boneMatrices, bi * 16));
+    const pos = o.geometry.attributes.position;
+    const si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
+    if (!pos || !si || !sw) return;
+    const comp = (attr, i, k) => attr.array[i * attr.itemSize + k];
+    const step = Math.max(1, Math.floor(pos.count / 4000));
+    for (let i = 0; i < pos.count; i += step) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.bindMatrix);
+      tv.set(0, 0, 0);
+      for (let k = 0; k < 4; k++) {
+        const w = comp(sw, i, k);
+        if (w > 0) tv.addScaledVector(
+          v.clone().applyMatrix4(boneMats[comp(si, i, k)]), w);
+      }
+      tv.applyMatrix4(o.matrixWorld);
+      box.expandByPoint(tv); any = true;
+    }
+  });
+  return any ? box : new THREE.Box3().setFromObject(root);
+}
+function sculptedFindBone(root, patterns) {
+  let found = null;
+  root.traverse(o => {
+    if (found || !o.name) return;
+    const n = o.name.toLowerCase();
+    if (patterns.some(p => p.test(n))) found = o;
+  });
+  return found;
+}
+/* Play a mapped clip on a sculpted Navi: crossfade, one-shots clamp
+   and hand back to idle via the state logic in animateNavi. */
+function playSculptedAnim(navi, key, loop) {
+  const a = navi && navi.anim;
+  if (!a || !a.actions[key] || a.current === key) return;
+  const next = a.actions[key], prev = a.actions[a.current];
+  next.reset();
+  next.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
+  next.clampWhenFinished = !loop;
+  next.enabled = true;
+  next.fadeIn(0.2); next.play();
+  if (prev && prev !== next) prev.fadeOut(0.2);
+  a.current = key;
+  a.until = loop ? 0 : performance.now() + next.getClip().duration * 1000;
+}
+function sculptedReady(entry, obj, source, animations) {
+  let meshes = 0;
+  obj.traverse(o => { if (o.isMesh) meshes++; });
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3());
+  if (!meshes || !(size.y > 0) || !isFinite(size.y)) { entry.status = "absent"; return; }
+  entry.template = obj; entry.source = source;
+  entry.animations = animations || [];
+  entry.parts = Object.keys(sculptedFindParts(obj));
+  entry.status = "ready";
+  // Swap in live: turntable now, battle Navis if a battle exists.
+  try { if (typeof rebuildLookPreview === "function") rebuildLookPreview(); } catch (e) {}
+  try { if (typeof state !== "undefined" && state && typeof buildNavis === "function") buildNavis(); } catch (e) {}
+}
+function loadSculptedNavi() {
+  let off = false;
+  try { off = new URLSearchParams(location.search).get("model") === "off"; } catch (e) {}
+  for (const entry of Object.values(sculptedForms)) {
+    if (entry.status !== "idle") continue;
+    if (off || typeof THREE.GLTFLoader !== "function") {
+      if (entry === sculptedForms.exe && !off) { /* OBJ fallback below */ }
+      else { entry.status = "absent"; continue; }
+    }
+    entry.status = "loading";
+    if (typeof THREE.GLTFLoader === "function") {
+      new THREE.GLTFLoader().load(entry.file,
+        gltf => sculptedReady(entry, gltf.scene, entry.file, gltf.animations),
+        undefined,
+        () => { if (entry === sculptedForms.exe) tryObjFallback(entry);
+                else entry.status = "absent"; });
+    } else tryObjFallback(entry);
+  }
+}
+function tryObjFallback(entry) {
+  if (typeof THREE.OBJLoader !== "function") { entry.status = "absent"; return; }
+  const loadObj = materials => {
+    const loader = new THREE.OBJLoader();
+    if (materials) loader.setMaterials(materials);
+    loader.load("models/navi.obj",
+      obj => sculptedReady(entry, obj, "models/navi.obj", []),
+      undefined,
+      () => { entry.status = "absent"; });
+  };
+  if (typeof THREE.MTLLoader === "function") {
+    new THREE.MTLLoader().load("models/navi.mtl",
+      mtl => { try { mtl.preload(); } catch (e) {} loadObj(mtl); },
+      undefined, () => loadObj(null));
+  } else loadObj(null);
+}
+/* Rigged/animated sculpted Navi: skeletal clips drive the model,
+   procedural pivots become dummies (contract preserved) and effects
+   anchor to weapon/buster bones each frame. */
+function buildAnimatedSculptedNavi(o) {
+  const { model, mats, glow, coreM, bladeMat, col, look, slot, targetScene } = o;
+  const H = SCULPTED_TARGET_H;
+  const clipMap = sculptedMapClips(o.entry.animations.map(c => c.name));
+  const mixer = new THREE.AnimationMixer(model);
+  const actions = {};
+  for (const key of Object.keys(clipMap)) {
+    const clip = o.entry.animations.find(c => c.name === clipMap[key]);
+    if (clip) actions[key] = mixer.clipAction(clip);
+  }
+  const anim = { mixer, actions, clipMap, current: null, until: 0,
+                 prevAttackAgo: 1e9, prevHitAgo: 1e9, prevSwordAgo: 1e9 };
+  const naviRef = { anim };
+  if (actions.idle) playSculptedAnim(naviRef, "idle", true);
+  mixer.update(0.01);                       // settle into idle pose
+  /* Auto-fit from skinned bounds in idle pose: feet y=0, centred,
+     scaled to panel height. Forward from toe-vs-foot bones, rotated
+     to +Z (group slot rotation then faces the opponent). */
+  const plainBoxA = new THREE.Box3().setFromObject(model);
+  const skinBoxA = sculptedSkinnedBox(model);
+  const pH = plainBoxA.max.y - plainBoxA.min.y, sH = skinBoxA.max.y - skinBoxA.min.y;
+  const rawBox = (sH > pH * 0.5 && sH < pH * 1.6) ? skinBoxA : plainBoxA;
+  const rawSize = rawBox.getSize(new THREE.Vector3());
+  const rawCentre = rawBox.getCenter(new THREE.Vector3());
+  const fit = new THREE.Group();
+  model.position.set(-rawCentre.x, -rawBox.min.y, -rawCentre.z);
+  fit.add(model);
+  const foot = sculptedFindBone(model, [/foot/]);
+  const toe = sculptedFindBone(model, [/toe/]);
+  if (foot && toe) {
+    fit.updateMatrixWorld(true);
+    const fp = foot.getWorldPosition(new THREE.Vector3());
+    const tp = toe.getWorldPosition(new THREE.Vector3());
+    const fwd = Math.atan2(tp.x - fp.x, tp.z - fp.z);
+    if (isFinite(fwd) && Math.hypot(tp.x - fp.x, tp.z - fp.z) > 1e-4)
+      fit.rotation.y = -fwd;
+  }
+  fit.scale.setScalar(H / Math.max(rawSize.y, 1e-4));
+  const g = new THREE.Group(); g.add(fit);
+  /* Dummy pivots: contract only, never posed (bones do the work). */
+  const torso = new THREE.Group(); torso.position.y = H * 0.45; g.add(torso);
+  const chest = new THREE.Group(); chest.position.y = H * 0.13; torso.add(chest);
+  const mk = (parent, x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); parent.add(p); return p; };
+  const head = mk(chest, 0, H * 0.24);
+  const armL = mk(chest, -H * 0.17, H * 0.18), armR = mk(chest, H * 0.17, H * 0.18);
+  const legL = mk(g, -H * 0.06, H * 0.45), legR = mk(g, H * 0.06, H * 0.45);
+  const joints = { chest,
+    elbowL: mk(armL, 0, -H * 0.17), elbowR: mk(armR, 0, -H * 0.17),
+    kneeL: mk(legL, 0, -H * 0.22), kneeR: mk(legR, 0, -H * 0.22) };
+  joints.wristL = mk(joints.elbowL, 0, -H * 0.16);
+  joints.wristR = mk(joints.elbowR, 0, -H * 0.16);
+  joints.ankleL = mk(joints.kneeL, 0, -H * 0.2);
+  joints.ankleR = mk(joints.kneeR, 0, -H * 0.2);
+  /* Effect anchors: buster/weapon bones (right preferred), spine
+     for the core. Positions synced per frame in animateNavi. */
+  const busterBone = sculptedFindBone(model, [/r[_ ]?busterpoint/, /busterpoint/, /r[_ ]?weaponpoint/, /weaponpoint/]);
+  const weaponBone = sculptedFindBone(model, [/r[_ ]?weaponpoint/, /weaponpoint/]) || busterBone;
+  const spineBone = sculptedFindBone(model, [/spine1/, /spine/, /chest/]);
+  anim.busterBone = busterBone; anim.weaponBone = weaponBone; anim.spineBone = spineBone;
+  const cannon = new THREE.Group(); cannon.position.set(H * 0.2, H * 0.55, H * 0.05); g.add(cannon);
+  const muzzle = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.04, 10, 24), glow);
+  muzzle.position.copy(cannon.position).z += H * 0.08; g.add(muzzle);
+  const chargeOrb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14),
+    new THREE.MeshBasicMaterial({ color: 0xffd23e, transparent: true, opacity: 0.9 }));
+  chargeOrb.position.copy(muzzle.position).z += 0.16;
+  chargeOrb.visible = false; g.add(chargeOrb);
+  const swordBlade = new THREE.Group();
+  swordBlade.position.copy(cannon.position); swordBlade.visible = false; g.add(swordBlade);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.22, 1.25), bladeMat);
+  blade.position.z = 0.72; swordBlade.add(blade);
+  const bladeTip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.48, 16), bladeMat);
+  bladeTip.rotation.x = Math.PI / 2; bladeTip.scale.set(0.3, 1, 1);
+  bladeTip.position.z = 1.56; swordBlade.add(bladeTip);
+  const core = new THREE.Group(); core.position.set(0, H * 0.66, H * 0.09); g.add(core);
+  const coreBall = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), coreM);
+  coreBall.scale.set(1, 1, 0.58); core.add(coreBall);
+  const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.08, 24, 18),
+    new THREE.MeshBasicMaterial({ color: col.hex, transparent: true, opacity: 0.2,
+      side: THREE.DoubleSide, depthWrite: false }));
+  bubble.position.y = H * 0.49; bubble.scale.set(1, 1.38, 1);
+  bubble.visible = false; g.add(bubble);
+  g.rotation.y = slot === 0 ? Math.PI / 2 : -Math.PI / 2;
+  g.scale.setScalar(0.8);
+  (targetScene || scene).add(g);
+  const start = panelToWorld(slot === 0 ? 1 : 4, 1);
+  return { group: g, legL, legR, armL, armR, head, torso, core, chargeOrb,
+           cannon, muzzle, swordBlade, bladeMat, bubble, mats, scarf: [],
+           glowMat: glow, coreMat: coreM, joints,
+           pose: { torsoY: torso.position.y, torsoZ: 0, headZ: 0 },
+           disp: new THREE.Vector3(start.x, 0, start.z), color: col,
+           rookie: look.rookie || 0, body: look.body,
+           starter: look.rookie || look.palette || 0,
+           sculpted: true, rigged: true, animated: true, anim,
+           sculptedParts: [], clipMap };
+}
+/* Sync effect anchors to bones (group-local space). */
+function syncSculptedAnchors(navi) {
+  const a = navi.anim; if (!a) return;
+  navi.group.updateMatrixWorld(true);
+  const toLocal = (bone, obj, dz) => {
+    if (!bone) return;
+    const p = bone.getWorldPosition(new THREE.Vector3());
+    navi.group.worldToLocal(p);
+    obj.position.copy(p);
+    if (dz) obj.position.z += dz;
+  };
+  toLocal(a.busterBone, navi.cannon, 0);
+  toLocal(a.busterBone, navi.muzzle, 0.1);
+  navi.chargeOrb.position.copy(navi.muzzle.position).z += 0.16;
+  toLocal(a.weaponBone, navi.swordBlade, 0);
+  toLocal(a.spineBone, navi.core, 0.22);
+}
+function buildSculptedNavi(colorIdx, slot, lookIn, targetScene, entry) {
+  entry = entry || sculptedForms.exe;
   const look = sanitizeLook(lookIn);
+  const col = COLORS[colorIdx] || COLORS[0];
+  const animated = entry.animations.length > 0;
+  const model = (animated || entry.template.getObjectByProperty("isSkinnedMesh", true)) && THREE.SkeletonUtils
+    ? THREE.SkeletonUtils.clone(entry.template)
+    : entry.template.clone(true);
+  const mats = [];
+  const glow = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: col.hex,
+    emissiveIntensity: 1.4, roughness: 0.2, metalness: 0.1 });
+  const coreM = new THREE.MeshStandardMaterial({ color: col.hex, emissive: col.hex,
+    emissiveIntensity: 0.85, roughness: 0.3, metalness: 0.2 });
+  const bladeMat = new THREE.MeshStandardMaterial({ color: 0xdff2ff, emissive: 0x53c8ff,
+    emissiveIntensity: 1.15, roughness: 0.16, metalness: 0.7 });
+  mats.push(glow, coreM, bladeMat);
+  /* Keep the model's own materials. Only materials NAMED 'armour'
+     (or 'armor') / 'accent' are cloned and tinted to the chosen Navi
+     colour, so both battle slots can differ; everything else is
+     shared with the template and never disposed. */
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    const tintOne = m => {
+      if (!m) return m;
+      const n = sculptedNormName(m.name);
+      if (n !== "armour" && n !== "armor" && n !== "accent") {
+        if (m.map && THREE.SRGBColorSpace !== undefined) m.map.colorSpace = THREE.SRGBColorSpace;
+        return m;
+      }
+      const c = m.clone();
+      if (c.color) c.color.setHex(col.hex);
+      if (n === "accent" && c.emissive) { c.emissive.setHex(col.hex); c.emissiveIntensity = 0.9; }
+      mats.push(c); return c;
+    };
+    o.material = Array.isArray(o.material) ? o.material.map(tintOne) : tintOne(o.material);
+  });
+  if (animated) return buildAnimatedSculptedNavi(
+    { model, mats, glow, coreM, bladeMat, col, look, slot, targetScene, entry });
+  /* Auto-fit: centre X/Z, feet on y=0, scale to panel height.
+     Model convention: facing +Z, Y up (see README). */
+  const plainBox = new THREE.Box3().setFromObject(model);
+  const skinBox = sculptedSkinnedBox(model);
+  const plainH = plainBox.max.y - plainBox.min.y, skinH = skinBox.max.y - skinBox.min.y;
+  const rawBox = (skinH > plainH * 0.5 && skinH < plainH * 1.6) ? skinBox : plainBox;
+  const rawSize = rawBox.getSize(new THREE.Vector3());
+  const rawCentre = rawBox.getCenter(new THREE.Vector3());
+  const fitScale = SCULPTED_TARGET_H / rawSize.y;
+  const fit = new THREE.Group();
+  model.position.set(-rawCentre.x, -rawBox.min.y, -rawCentre.z);
+  fit.add(model);
+  const sFoot = sculptedFindBone(model, [/foot/]);
+  const sToe = sculptedFindBone(model, [/toe/]);
+  if (sFoot && sToe) {
+    fit.updateMatrixWorld(true);
+    const fp = sFoot.getWorldPosition(new THREE.Vector3());
+    const tp = sToe.getWorldPosition(new THREE.Vector3());
+    if (Math.hypot(tp.x - fp.x, tp.z - fp.z) > 1e-4)
+      fit.rotation.y = -Math.atan2(tp.x - fp.x, tp.z - fp.z);
+  }
+  fit.scale.setScalar(fitScale);
+  fit.updateMatrixWorld(true);
+  const H = SCULPTED_TARGET_H;
+  const parts = sculptedFindParts(model);
+  const rigged = Object.keys(parts).length > 0;
+  const originOf = key => parts[key]
+    ? parts[key].getWorldPosition(new THREE.Vector3()) : null;
+  const boxOf = key => parts[key]
+    ? new THREE.Box3().setFromObject(parts[key]) : null;
+  /* Pivot hierarchy mirroring the code-built Navi. Pivot positions
+     come from the named parts' own origins (authored at the joints),
+     falling back to anatomical fractions of the fitted height. */
+  const g = new THREE.Group();
+  const joints = {};
+  const torsoOrigin = originOf("torso") || new THREE.Vector3(0, H * 0.45, 0);
+  const torso = new THREE.Group(); torso.position.copy(torsoOrigin); g.add(torso);
+  const chest = new THREE.Group(); chest.position.set(0, H * 0.13, 0); torso.add(chest);
+  joints.chest = chest;
+  const chestWorld = torsoOrigin.clone().add(chest.position);
+  const mkPivot = (parent, parentWorld, key, fallback) => {
+    const p = new THREE.Group();
+    const origin = originOf(key) || fallback;
+    p.position.copy(origin).sub(parentWorld);
+    parent.add(p);
+    return { pivot: p, origin };
+  };
+  const headP = mkPivot(chest, chestWorld, "head", new THREE.Vector3(0, H * 0.82, 0));
+  const head = headP.pivot;
+  const armLP = mkPivot(chest, chestWorld, "armL_upper", new THREE.Vector3(-H * 0.17, H * 0.76, 0));
+  const armRP = mkPivot(chest, chestWorld, "armR_upper", new THREE.Vector3(H * 0.17, H * 0.76, 0));
+  const elbowLP = mkPivot(armLP.pivot, armLP.origin, "armL_lower", armLP.origin.clone().add(new THREE.Vector3(0, -H * 0.17, 0)));
+  const elbowRP = mkPivot(armRP.pivot, armRP.origin, "armR_lower", armRP.origin.clone().add(new THREE.Vector3(0, -H * 0.17, 0)));
+  const legLP = mkPivot(g, new THREE.Vector3(), "legL_upper", new THREE.Vector3(-H * 0.06, H * 0.45, 0));
+  const legRP = mkPivot(g, new THREE.Vector3(), "legR_upper", new THREE.Vector3(H * 0.06, H * 0.45, 0));
+  const kneeLP = mkPivot(legLP.pivot, legLP.origin, "legL_lower", legLP.origin.clone().add(new THREE.Vector3(0, -H * 0.22, 0)));
+  const kneeRP = mkPivot(legRP.pivot, legRP.origin, "legR_lower", legRP.origin.clone().add(new THREE.Vector3(0, -H * 0.22, 0)));
+  joints.elbowL = elbowLP.pivot; joints.elbowR = elbowRP.pivot;
+  joints.kneeL = kneeLP.pivot; joints.kneeR = kneeRP.pivot;
+  const mkEndJoint = (parent, parentOrigin, key) => {
+    const j = new THREE.Group();
+    const b = boxOf(key);
+    const endY = b ? b.min.y : parentOrigin.y - H * 0.16;
+    j.position.set(0, endY - parentOrigin.y, 0);
+    parent.add(j); return j;
+  };
+  joints.wristL = mkEndJoint(elbowLP.pivot, elbowLP.origin, "armL_lower");
+  joints.wristR = mkEndJoint(elbowRP.pivot, elbowRP.origin, "armR_lower");
+  joints.ankleL = mkEndJoint(kneeLP.pivot, kneeLP.origin, "legL_lower");
+  joints.ankleR = mkEndJoint(kneeRP.pivot, kneeRP.origin, "legR_lower");
+  /* Unnamed remainder (or the whole statue) rides the torso pivot so
+     bob/lean/lunge still move it; named parts attach to their pivots
+     with world transforms preserved. */
+  fit.position.copy(torsoOrigin).multiplyScalar(-1);
+  torso.add(fit);
+  g.updateMatrixWorld(true);
+  const attachPart = (key, pivot) => { if (parts[key]) pivot.attach(parts[key]); };
+  attachPart("torso", chest);
+  attachPart("head", head);
+  attachPart("armL_upper", armLP.pivot); attachPart("armL_lower", elbowLP.pivot);
+  attachPart("armR_upper", armRP.pivot); attachPart("armR_lower", elbowRP.pivot);
+  attachPart("legL_upper", legLP.pivot); attachPart("legL_lower", kneeLP.pivot);
+  attachPart("legR_upper", legRP.pivot); attachPart("legR_lower", kneeRP.pivot);
+  /* Cannon / muzzle / charge orb / sword: use the model's cannon
+     part if named, else estimate the right-hand position. Effects
+     stay code-built so chips read the same as the fallback Navi. */
+  const cannonOrigin = originOf("cannon") ||
+    new THREE.Vector3(H * 0.2, H * 0.52, H * 0.05);
+  const cannon = new THREE.Group();
+  cannon.position.copy(cannonOrigin).sub(elbowRP.origin);
+  elbowRP.pivot.add(cannon);
+  g.updateMatrixWorld(true);
+  if (parts.cannon) cannon.attach(parts.cannon);
+  const cannonBox = boxOf("cannon");
+  const muzzleWorld = cannonBox
+    ? new THREE.Vector3((cannonBox.min.x + cannonBox.max.x) / 2,
+        (cannonBox.min.y + cannonBox.max.y) / 2, cannonBox.max.z + 0.04)
+    : cannonOrigin.clone().add(new THREE.Vector3(0, 0, H * 0.14));
+  const muzzle = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.04, 10, 24), glow);
+  muzzle.position.copy(muzzleWorld).sub(elbowRP.origin);
+  elbowRP.pivot.add(muzzle);
+  const chargeOrb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14),
+    new THREE.MeshBasicMaterial({ color: 0xffd23e, transparent: true, opacity: 0.9 }));
+  chargeOrb.position.copy(muzzle.position).add(new THREE.Vector3(0, 0, 0.16));
+  chargeOrb.visible = false; elbowRP.pivot.add(chargeOrb);
+  const swordBlade = new THREE.Group();
+  swordBlade.position.copy(cannon.position); swordBlade.visible = false;
+  elbowRP.pivot.add(swordBlade);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.22, 1.25), bladeMat);
+  blade.position.z = 0.72; swordBlade.add(blade);
+  const bladeTip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.48, 16), bladeMat);
+  bladeTip.rotation.x = Math.PI / 2; bladeTip.scale.set(0.3, 1, 1);
+  bladeTip.position.z = 1.56; swordBlade.add(bladeTip);
+  /* Chest core (pulse/charge flare) + shield bubble, as code-built. */
+  const torsoBox = boxOf("torso");
+  const core = new THREE.Group();
+  core.position.set(0,
+    (torsoBox ? torsoBox.min.y + (torsoBox.max.y - torsoBox.min.y) * 0.72 : H * 0.68) - chestWorld.y,
+    (torsoBox ? torsoBox.max.z + 0.03 : H * 0.09));
+  chest.add(core);
+  const coreBall = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), coreM);
+  coreBall.scale.set(1, 1, 0.58); core.add(coreBall);
+  const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.08, 24, 18),
+    new THREE.MeshBasicMaterial({ color: col.hex, transparent: true, opacity: 0.2,
+      side: THREE.DoubleSide, depthWrite: false }));
+  bubble.position.y = H * 0.49; bubble.scale.set(1, 1.38, 1);
+  bubble.visible = false; g.add(bubble);
+  g.rotation.y = slot === 0 ? Math.PI / 2 : -Math.PI / 2;
+  g.scale.setScalar(0.8);
+  (targetScene || scene).add(g);
+  const start = panelToWorld(slot === 0 ? 1 : 4, 1);
+  return { group: g, legL: legLP.pivot, legR: legRP.pivot, armL: armLP.pivot, armR: armRP.pivot,
+           head, torso, core, chargeOrb, cannon, muzzle, swordBlade, bladeMat, bubble,
+           mats, scarf: [], glowMat: glow, coreMat: coreM, joints,
+           pose: { torsoY: torsoOrigin.y, torsoZ: 0, headZ: 0 },
+           disp: new THREE.Vector3(start.x, 0, start.z), color: col,
+           rookie: look.rookie || 0, body: look.body,
+           starter: look.rookie || look.palette || 0,
+           sculpted: true, rigged, sculptedParts: Object.keys(parts) };
+}
+
+/* ================= Battle chip model (models/chip.glb) =================
+   One geometry, per-chip generated label textures. Flourish only:
+   chip-use fly-in + CUSTOM redraw fan; HUD cards keep readable UI. */
+const chipModel = { status: "idle", template: null };
+const chipTexCache = new Map();
+const CHIP_VARIANTS = () => ({ ...CHIPS,
+  lifesword: { name: "Life Sword", icon: "⚔", desc: "200 dmg 2×3",
+               css: "linear-gradient(180deg,#e0b41f,#9e7d08)" } });
+function chipVariantTexture(key) {
+  if (chipTexCache.has(key)) return chipTexCache.get(key);
+  const chip = CHIP_VARIANTS()[key] || CHIPS.cannon;
+  const hexes = chip.css.match(/#[0-9a-f]{6}/gi) || ["#3f7fe0", "#1f4a9e"];
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 320;
+  const x = cv.getContext("2d");
+  const grad = x.createLinearGradient(0, 0, 0, 320);
+  grad.addColorStop(0, hexes[0]); grad.addColorStop(1, hexes[1] || hexes[0]);
+  x.fillStyle = grad; x.fillRect(0, 0, 256, 320);
+  x.strokeStyle = "rgba(255,255,255,.85)"; x.lineWidth = 10;
+  x.strokeRect(14, 14, 228, 292);
+  x.fillStyle = "rgba(4,16,44,.55)"; x.fillRect(28, 196, 200, 92);
+  x.textAlign = "center"; x.fillStyle = "#fff";
+  x.font = "900 92px system-ui, sans-serif";
+  x.fillText(chip.icon, 128, 150);
+  x.font = "900 30px system-ui, sans-serif";
+  const words = chip.name.split(" ");
+  words.forEach((w, i) => x.fillText(w.toUpperCase(), 128, 232 + i * 32 - (words.length - 1) * 16));
+  x.font = "700 21px system-ui, sans-serif"; x.fillStyle = "#ffe95e";
+  x.fillText(chip.desc, 128, 300);
+  const tex = new THREE.CanvasTexture(cv);
+  if (THREE.SRGBColorSpace !== undefined) tex.colorSpace = THREE.SRGBColorSpace;
+  chipTexCache.set(key, tex);
+  return tex;
+}
+function loadChipModel() {
+  if (chipModel.status !== "idle") return;
+  try {
+    if (new URLSearchParams(location.search).get("model") === "off") {
+      chipModel.status = "absent"; return;
+    }
+  } catch (e) {}
+  if (typeof THREE.GLTFLoader !== "function") { chipModel.status = "absent"; return; }
+  chipModel.status = "loading";
+  new THREE.GLTFLoader().load("models/chip.glb",
+    gltf => { chipModel.template = gltf.scene; chipModel.status = "ready"; },
+    undefined, () => { chipModel.status = "absent"; });
+}
+const chipFx = [];
+function spawnChipFx(key, slot, kind, delay) {
+  if (chipModel.status !== "ready" || !chipModel.template) return;
+  const model = chipModel.template.clone(true);
+  const tex = chipVariantTexture(key);
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    o.material = (Array.isArray(o.material) ? o.material[0] : o.material).clone();
+    o.material.map = tex; o.material.needsUpdate = true;
+  });
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const centre = box.getCenter(new THREE.Vector3());
+  model.position.sub(centre);
+  const g = new THREE.Group(); g.add(model);
+  /* Generated label on both faces (UV layout of the source chip is
+     decorative; a clean label plane reads at battle distance). */
+  const labelMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+  const lw = size.x * 0.82, lh = size.y * 0.82;
+  for (const side of [1, -1]) {
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), labelMat);
+    label.position.z = side * (size.z / 2 + size.y * 0.012);
+    if (side < 0) label.rotation.y = Math.PI;
+    g.add(label);
+  }
+  g.scale.setScalar(1.05 / Math.max(size.y, 1e-4));
+  const navi = navis[slot];
+  const base = navi ? navi.group.position.clone()
+    : new THREE.Vector3(slot === 0 ? -2 : 2, 0, 0);
+  g.position.copy(base).add(new THREE.Vector3(0, 3.1, 0));
+  scene.add(g);
+  chipFx.push({ g, age: -(delay || 0), kind, slot,
+                from: g.position.clone(), to: base.clone().add(new THREE.Vector3(0, 1.5, 0)) });
+}
+function updateChipFx(dt) {
+  for (let i = chipFx.length - 1; i >= 0; i--) {
+    const fx = chipFx[i]; fx.age += dt;
+    if (fx.age < 0) { fx.g.visible = false; continue; }
+    fx.g.visible = true;
+    const dur = fx.kind === "draw" ? 0.85 : 0.55;
+    const k = Math.min(1, fx.age / dur);
+    const ease = 1 - Math.pow(1 - k, 3);
+    if (fx.kind === "draw") {
+      fx.g.position.copy(fx.from).y += Math.sin(k * Math.PI) * 0.5;
+      fx.g.rotation.y += dt * 9;
+      fx.g.scale.multiplyScalar(1); // fan in place, then fade via shrink
+      if (k > 0.75) fx.g.scale.setScalar(fx.g.scale.x * Math.max(0.01, 1 - (k - 0.75) * 3.2));
+    } else {
+      fx.g.position.lerpVectors(fx.from, fx.to, ease);
+      fx.g.rotation.y += dt * 14;
+      fx.g.rotation.x = Math.sin(k * Math.PI) * 0.6;
+    }
+    if (k >= 1) { scene.remove(fx.g); chipFx.splice(i, 1); }
+  }
+}
+/* ================= end sculpted model import ================= */
+
+function buildNavi(colorIdx, slot, lookIn, targetScene) {
+  const formEntry = sculptedForms[sanitizeLook(lookIn).form];
+  if (formEntry && formEntry.status === "ready" && formEntry.template)
+    return buildSculptedNavi(colorIdx, slot, lookIn, targetScene, formEntry);
+  const look = sanitizeLook(lookIn);
+  const rookieId = look.rookie || 0;               // 'mA'..'fC' or 0 (custom)
+  const rookie = !!rookieId;
+  const starter = rookie ? STARTER_ROOKIES[rookieId]
+                : (look.palette ? STARTER_ROOKIES[look.palette] : null);
+  const female = look.body === "f";                // persists into custom looks
   const col = COLORS[colorIdx] || COLORS[0];
   /* Build 32 anatomical rebuild: the body is no longer assembled from
      cylinder/box limbs. Every major form is a sampled profile surface
@@ -1743,26 +2438,42 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       metalness: metal === undefined ? 0.5 : metal });
     mats.push(m); return m;
   };
-  const main  = mat(0xffffff, col.hex, 0.045, 0.42, 0.62);
-  main.map = armourTexture(colorIdx, "main"); main.roughnessMap = roughnessTexture("main");
-  const suit  = mat(0xffffff, 0x04081a, 0.1, 0.62, 0.28);
-  suit.map = armourTexture(colorIdx, "suit"); suit.roughnessMap = roughnessTexture("suit");
-  const dark  = mat(0xffffff, 0x000000, 0, 0.46, 0.72);
-  dark.map = armourTexture(colorIdx, "dark"); dark.roughnessMap = roughnessTexture("main");
-  const white = mat(0xffffff, 0x9db8dd, 0.03, 0.38, 0.4);
-  white.map = armourTexture(colorIdx, "white"); white.roughnessMap = roughnessTexture("main");
+  /* Rookie materials (Build 33): clean matte armour in the starter
+     palette, plain dark suit, palette accent stripes/glow. No
+     weathering/decals/panel-line textures, no gold. The chosen Navi
+     colour stays the element (battle effects/PET shell). Custom looks
+     that evolved from a starter keep its palette as accent + an
+     armour tint over the element-colour texture. */
+  const accentHex = starter ? starter.accent : col.hex;
+  const accent = mat(accentHex, accentHex, 0.32, 0.55, 0.08);
+  const mainTint = (!rookie && starter)
+    ? new THREE.Color(0xffffff).lerp(new THREE.Color(starter.armour), 0.45).getHex() : 0xffffff;
+  const main  = rookie ? mat(starter.armour, 0x1a2739, 0.06, 0.74, 0.12)
+                       : mat(mainTint, col.hex, 0.045, 0.42, 0.62);
+  if (!rookie) { main.map = armourTexture(colorIdx, "main"); main.roughnessMap = roughnessTexture("main"); }
+  const suit  = rookie ? mat(0x1b2438, 0x04081a, 0.08, 0.82, 0.04)
+                       : mat(0xffffff, 0x04081a, 0.1, 0.62, 0.28);
+  if (!rookie) { suit.map = armourTexture(colorIdx, "suit"); suit.roughnessMap = roughnessTexture("suit"); }
+  const dark  = rookie ? mat(starter.dark, 0x000000, 0, 0.78, 0.1)
+                       : mat(0xffffff, 0x000000, 0, 0.46, 0.72);
+  if (!rookie) { dark.map = armourTexture(colorIdx, "dark"); dark.roughnessMap = roughnessTexture("main"); }
+  const white = rookie ? mat(0xd7dee8, 0x5a6c82, 0.03, 0.72, 0.06)
+                       : mat(0xffffff, 0x9db8dd, 0.03, 0.38, 0.4);
+  if (!rookie) { white.map = armourTexture(colorIdx, "white"); white.roughnessMap = roughnessTexture("main"); }
   const skin  = mat(0xffffff, 0x2a1408, 0.1, 0.62, 0.0);
-  skin.map = faceTexture(); skin.emissiveMap = skin.map;
+  skin.map = faceTexture(rookie); skin.emissiveMap = skin.map;
   const hair  = mat(0x101c3e, 0x000000, 0, 0.6, 0.05);
-  const glow  = mat(0xffffff, col.hex, 1.55, 0.2, 0.1);
-  const coreM = mat(0xb8122e, 0xff2445, 0.8, 0.24, 0.35);
-  const trim  = mat(0xc9971f, 0x8a5c00, 0.28, 0.3, 0.88);
-  const chrome = mat(0xd7e2ee, 0x223349, 0.12, 0.17, 0.96);
+  const glow  = mat(0xffffff, rookie ? accentHex : col.hex, rookie ? 1.15 : 1.55, 0.2, 0.1);
+  const coreM = rookie ? mat(accentHex, accentHex, 0.55, 0.4, 0.1)
+                       : mat(0xb8122e, 0xff2445, 0.8, 0.24, 0.35);
+  const trim  = rookie ? accent : mat(0xc9971f, 0x8a5c00, 0.28, 0.3, 0.88);
+  const chrome = rookie ? mat(0xaebbcb, 0x223349, 0.05, 0.6, 0.25)
+                        : mat(0xd7e2ee, 0x223349, 0.12, 0.17, 0.96);
   const rubber = mat(0x11151f, 0x000000, 0, 0.88, 0.05);
-  const visor = mat(0x0a1626, col.hex, 0.55, 0.12, 0.85);
+  const visor = mat(0x0a1626, rookie ? accentHex : col.hex, rookie ? 0.3 : 0.55, rookie ? 0.18 : 0.12, rookie ? 0.65 : 0.85);
   // Curved armour shells are open surfaces; render both faces so their
   // bevelled edges never disappear at glancing angles.
-  for (const m of [main, dark, white, trim, glow, suit]) m.side = THREE.DoubleSide;
+  for (const m of [main, dark, white, trim, glow, suit, accent]) m.side = THREE.DoubleSide;
 
   const sph = (r, m, x, y, z, sx, sy, sz) => {
     const o = new THREE.Mesh(naviGeo("sph" + SEG, () => new THREE.SphereGeometry(1, SEG, Math.max(8, SEG - 4))), m);
@@ -1871,14 +2582,20 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       geo.setIndex(idx); geo.computeVertexNormals(); geo.computeBoundingSphere();
       return geo;
     });
+  /* Female anatomy (Build 33): same profile curves, slimmer radii —
+     narrower shoulders/waist/limbs; hip + chest shaping added below.
+     Cache names carry the body suffix so geometries never collide. */
+  const bodyProfile = profile => female
+    ? profile.map(r => [r[0], r[1] * 0.9, r[2] * 0.94, (r[3] || 0) * 0.9, r[4] || 0])
+    : profile;
   const anat = (name, profile, m, x, y, z, rx, ry, rz) => {
-    const o = new THREE.Mesh(profileGeo(name, profile, 0, Math.PI * 2, true), m);
+    const o = new THREE.Mesh(profileGeo(name + (female ? "F" : ""), bodyProfile(profile), 0, Math.PI * 2, true), m);
     o.position.set(x || 0, y || 0, z || 0); o.rotation.set(rx || 0, ry || 0, rz || 0); return o;
   };
   /* Curved armour shell: a partial profile surface centred on `centre`
      (theta), following the body form underneath it. */
   const shell = (name, profile, m, centre, length, x, y, z, rx, ry, rz) => {
-    const o = new THREE.Mesh(profileGeo(name, profile, centre - length / 2, length, false), m);
+    const o = new THREE.Mesh(profileGeo(name + (female ? "F" : ""), bodyProfile(profile), centre - length / 2, length, false), m);
     o.position.set(x || 0, y || 0, z || 0); o.rotation.set(rx || 0, ry || 0, rz || 0); return o;
   };
   const FRONT = Math.PI / 2, BACK = -Math.PI / 2;
@@ -1894,7 +2611,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   /* ---- Legs: hip pivot -> thigh (quad/hamstring) -> knee pivot ->
          shin (calf/Achilles) -> ankle pivot -> curved boot ---- */
   const mkLeg = side => {
-    const leg = new THREE.Group(); leg.position.set(0.19 * side, 1.335, 0);
+    const leg = new THREE.Group(); leg.position.set((female ? 0.175 : 0.19) * side, 1.335, 0);
     const stance = new THREE.Group();
     // Contrapposto: weight leg straighter, free leg relaxed forward.
     stance.rotation.z = side * (side < 0 ? 0.028 : 0.052);
@@ -1910,15 +2627,15 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       [-0.54, 0.112, 0.12, 0, 0.014], [-0.4, 0.15, 0.162, 0, 0.034],
       [-0.24, 0.176, 0.188, 0, 0.044], [-0.1, 0.182, 0.192, 0, 0.03],
       [-0.01, 0.168, 0.176, 0, 0.012]], main, FRONT, 2.05));              // quad shell hugging the muscle
-    stance.add(shell("thighSide32", [
+    if (!rookie) stance.add(shell("thighSide32", [
       [-0.48, 0.12, 0.126, 0, 0.004], [-0.3, 0.162, 0.172, 0, 0.016],
       [-0.12, 0.178, 0.186, 0, 0.01], [0.0, 0.164, 0.17, 0, 0]],
       dark, outward(side), 1.55));                                        // outer thigh shell
-    stance.add(shell("hipGuard32", [
+    if (!rookie) stance.add(shell("hipGuard32", [
       [-0.16, 0.176, 0.184, 0, 0.004], [-0.04, 0.19, 0.196, 0, 0.002],
       [0.08, 0.164, 0.172, 0, -0.004]], main, outward(side), 2.2));       // hip armour over the joint
     stance.add(conduit("legGlow32", -0.52, -0.06, 0.018, glow, 0.148 * side, 0.055, 0.012 * side));
-    if (D2) rivets(stance, [[-0.1,-0.14,0.205],[0.1,-0.14,0.205],[-0.1,-0.46,0.165],[0.1,-0.46,0.165]]);
+    if (D2 && !rookie) rivets(stance, [[-0.1,-0.14,0.205],[0.1,-0.14,0.205],[-0.1,-0.46,0.165],[0.1,-0.46,0.165]]);
 
     const knee = new THREE.Group(); knee.position.set(0, -0.6, 0); stance.add(knee);
     knee.add(sph(0.104, suit, 0, 0, 0, 1, 0.94, 1));                     // knee joint ball
@@ -1926,7 +2643,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       [-0.11, 0.1, 0.104, 0, 0.018], [-0.02, 0.122, 0.126, 0, 0.03],
       [0.08, 0.108, 0.112, 0, 0.018]], main, FRONT, 1.9));                // kneecap shell
     knee.add(sph(0.04, glow, 0, -0.01, 0.145, 1, 1, 0.55));
-    if (D1) { piston(knee, 0.125 * side, 0.12, -0.09, 0.34, 0.1 * side);
+    if (D1 && !rookie) { piston(knee, 0.125 * side, 0.12, -0.09, 0.34, 0.1 * side);
               piston(knee, -0.125 * side, 0.12, -0.09, 0.34, -0.1 * side); }
     knee.add(anat("shin32", [
       [-0.58, 0.052, 0.06, 0, -0.004], [-0.5, 0.062, 0.074, 0, -0.012],
@@ -1937,10 +2654,11 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       [-0.52, 0.074, 0.086, 0, 0.012], [-0.38, 0.102, 0.122, 0, 0.002],
       [-0.24, 0.134, 0.152, 0, -0.012], [-0.12, 0.13, 0.142, 0, 0.002],
       [-0.04, 0.114, 0.12, 0, 0.008]], main, FRONT, 2.0));                // shin shell following the calf
-    knee.add(shell("shinFace32", [
+    if (!rookie) knee.add(shell("shinFace32", [
       [-0.46, 0.082, 0.094, 0, 0.028], [-0.3, 0.112, 0.13, 0, 0.02],
       [-0.16, 0.12, 0.136, 0, 0.026]], white, FRONT, 1.25));
-    if (D2) vents(knee, 0, -0.2, 0.145, 3, 0.11, 0.055);
+    if (D2 && !rookie) vents(knee, 0, -0.2, 0.145, 3, 0.11, 0.055);
+    if (rookie) knee.add(conduit("shinStripe33", -0.48, -0.1, 0.016, accent, 0.1 * side, 0.085, 0.01 * side));
 
     const ankle = new THREE.Group(); ankle.position.set(0, -0.58, 0); knee.add(ankle);
     ankle.add(sph(0.072, suit, 0, 0, 0, 1, 0.9, 1));                     // ankle joint ball
@@ -1948,7 +2666,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       [-0.1, 0.104, 0.114, 0, 0.004], [0.02, 0.126, 0.136, 0, 0.002],
       [0.14, 0.148, 0.158, 0, -0.002], [0.2, 0.154, 0.164, 0, -0.004]],
       main, FRONT, Math.PI * 2));                                         // flared boot cuff around the shin
-    ankle.add(tor(0.152, 0.024, dark, 0, 0.19, -0.004, Math.PI / 2));
+    ankle.add(tor(0.152, rookie ? 0.016 : 0.024, rookie ? accent : dark, 0, 0.19, -0.004, Math.PI / 2));
     /* Boot last: profile swept heel -> arch -> toe spring. The profile
        axis is rotated to +Z; centreZ in the profile becomes height. */
     const bootProfile = [
@@ -1965,12 +2683,12 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       [p[0], p[1] + 0.01, 0.026, p[3], p[4] + p[2] - 0.012]), rubber, 0, -0.015, 0.02, Math.PI / 2);
     ankle.add(sole);                                                      // curved sole following toe spring
     ankle.add(sph(0.1, dark, 0, -0.075, -0.13, 1.05, 0.72, 0.9));         // rounded heel
-    if (D2) for (let tr = 0; tr < 5; tr++)
+    if (D2 && !rookie) for (let tr = 0; tr < 5; tr++)
       ankle.add(box(0.2, 0.028, 0.055, rubber, 0, -0.128 + tr * 0.008, -0.1 + tr * 0.11));
     ankle.add(conduit("toeGlow32", -0.05, 0.05, 0.016, glow, 0, 0.43, 0));
     ankle.children[ankle.children.length - 1].rotation.z = Math.PI / 2;
 
-    if (look.legs === 1) {                                               // Heavy: layered leg shells
+    if (!rookie && look.legs === 1) {                                               // Heavy: layered leg shells
       stance.add(shell("thighHeavy32", [
         [-0.56, 0.14, 0.15, 0, 0.01], [-0.34, 0.196, 0.21, 0, 0.026],
         [-0.12, 0.206, 0.218, 0, 0.014], [0.02, 0.186, 0.196, 0, 0.002]],
@@ -1980,7 +2698,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
         [-0.08, 0.146, 0.158, 0, 0]], dark, FRONT, 2.6));
       knee.add(tor(0.13, 0.028, trim, 0, 0.02, 0, Math.PI / 2));
       if (D1) vents(stance, 0.12 * side, -0.2, 0.24, 3, 0.1, 0.06);
-    } else if (look.legs === 2) {                                        // Swift: calf blades + thruster
+    } else if (!rookie && look.legs === 2) {                                        // Swift: calf blades + thruster
       knee.add(fin(0.24, 0.68, 0.028, trim, 0, 0.16, -0.18, 2.72, 0, 0));
       knee.add(fin(0.16, 0.5, 0.02, glow, 0, 0.14, -0.2, 2.72, 0, 0));
       ankle.add(anat("ankleThruster32", [
@@ -1988,7 +2706,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
         [0.12, 0.06, 0.06, 0, 0]], dark, 0, 0.02, -0.17, Math.PI / 2.4));
       ankle.add(sph(0.042, glow, 0, -0.04, -0.24));
     }
-    if (look.feet === 1) {                                               // Heavy boots: bigger last + cuff
+    if (!rookie && look.feet === 1) {                                               // Heavy boots: bigger last + cuff
       ankle.add(shell("bootCuffHeavy32", [
         [-0.12, 0.13, 0.14, 0, 0.004], [0.04, 0.156, 0.166, 0, 0.002],
         [0.2, 0.18, 0.19, 0, -0.002]], main, FRONT, Math.PI * 2));
@@ -1996,13 +2714,13 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
         [p[0] * 1.06, p[1] + 0.026, p[2] + 0.02, p[3], p[4] - 0.008]), main, 0, -0.018, 0.03, Math.PI / 2));
       ankle.add(anat("soleHeavy32", bootProfile.map(p =>
         [p[0] * 1.06, p[1] + 0.034, 0.032, p[3], p[4] + p[2] + 0.004]), trim, 0, -0.018, 0.03, Math.PI / 2));
-    } else if (look.feet === 2) {                                        // Hover: thruster discs
+    } else if (!rookie && look.feet === 2) {                                        // Hover: thruster discs
       ankle.add(anat("hoverDisc32", [
         [-0.07, 0.2, 0.24, 0, 0], [-0.02, 0.27, 0.32, 0, 0],
         [0.04, 0.24, 0.29, 0, 0], [0.09, 0.14, 0.17, 0, 0]], dark, 0, -0.1, 0.08));
       ankle.add(tor(0.27, 0.032, glow, 0, -0.14, 0.08, Math.PI / 2));
       ankle.children[ankle.children.length - 1].scale.set(1, 1.18, 1);
-    } else if (look.feet === 3) {                                        // Claw toe
+    } else if (!rookie && look.feet === 3) {                                        // Claw toe
       for (let f = -1; f <= 1; f++)
         ankle.add(cone(0.046, 0.32, trim, f * 0.1, -0.07, 0.48, Math.PI / 2.15, 0, f * 0.16, 0.72, 1));
     }
@@ -2024,11 +2742,15 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   torso.add(shell("pelvisArmour32", [
     [-0.12, 0.286, 0.206, 0, 0.008], [0.02, 0.32, 0.22, 0, 0.01],
     [0.14, 0.286, 0.2, 0, 0.006]], main, FRONT, 2.5));
+  if (female) for (const sd of [-1, 1])   // hip curve shells over the pelvis sides
+    torso.add(shell("hipCurve33_" + sd, [
+      [-0.18, 0.3, 0.215, 0, 0], [-0.04, 0.345, 0.235, 0, 0.002],
+      [0.1, 0.315, 0.22, 0, 0]], main, outward(sd), 1.9));
   torso.add(anat("abdomen32", [
     [0.1, 0.238, 0.168, 0, 0], [0.24, 0.232, 0.162, 0, 0.004],
     [0.38, 0.262, 0.182, 0, 0.006], [0.52, 0.31, 0.208, 0, 0.006],
     [0.64, 0.345, 0.226, 0, 0.004]], suit));                              // narrow waist -> ribcage flare
-  for (let ab = 0; ab < 3; ab++)                                          // ab shells following the waist curve
+  for (let ab = 0; ab < (rookie ? 1 : 3); ab++)                            // ab shells (rookie: one plain plate)
     torso.add(shell("abShell32_" + ab, [
       [0.16 + ab * 0.15, 0.252 + ab * 0.018, 0.18 + ab * 0.014, 0, 0.012],
       [0.24 + ab * 0.15, 0.258 + ab * 0.02, 0.184 + ab * 0.016, 0, 0.014],
@@ -2046,70 +2768,85 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
     [-0.04, 0.402, 0.264, 0, 0.02], [0.12, 0.448, 0.282, 0, 0.028],
     [0.28, 0.452, 0.278, 0, 0.024], [0.42, 0.408, 0.252, 0, 0.014],
     [0.52, 0.335, 0.218, 0, 0.006]], main, FRONT, 2.65));                 // chest armour over the ribcage
+  if (female) for (const sd of [-1, 1])   // tasteful chest armour shaping
+    chest.add(sph(0.155, main, 0.175 * sd, 0.13, 0.215, 1, 0.95, 0.62));
   for (const sd of [-1, 1]) {
-    chest.add(shell("pecShell32_" + sd, [
+    if (!rookie) chest.add(shell("pecShell32_" + sd, [
       [0.02, 0.43, 0.278, 0, 0.03], [0.18, 0.462, 0.292, 0, 0.036],
       [0.34, 0.44, 0.274, 0, 0.028], [0.44, 0.4, 0.248, 0, 0.018]],
       main, FRONT + sd * 0.58, 1.35));                                    // individual pec curve
-    chest.add(shell("pecTrim32_" + sd, [
+    if (!rookie) chest.add(shell("pecTrim32_" + sd, [
       [0.34, 0.452, 0.282, 0, 0.03], [0.44, 0.416, 0.256, 0, 0.02]],
       trim, FRONT + sd * 0.62, 1.1));
-    chest.add(conduit("chestGlow32_" + sd, 0.02, 0.3, 0.017, glow, 0.31 * sd, 0.205, 0.02 * sd));
-    chest.add(shell("ribGuard32_" + sd, [
+    chest.add(conduit("chestGlow32_" + sd, 0.02, 0.3, 0.017, rookie ? accent : glow, 0.31 * sd, 0.205, 0.02 * sd));
+    if (!rookie) chest.add(shell("ribGuard32_" + sd, [
       [-0.16, 0.34, 0.232, 0, 0.002], [0.04, 0.398, 0.262, 0, 0.006],
       [0.24, 0.436, 0.274, 0, 0.004]], dark, outward(sd), 1.5));          // rib/lat shell
     chest.add(anat("clavicle32_" + sd, [
       [-0.2, 0.038, 0.038, 0, 0], [0, 0.046, 0.042, 0, 0.012],
       [0.2, 0.04, 0.04, 0, 0.004]], suit, 0.34 * sd, 0.52, 0.13, 0, 0, Math.PI / 2 * sd));
-    if (D2) vents(chest, 0.36 * sd, 0.02, 0.2, 3, 0.1, 0.055, 0.18 * sd);
+    if (D2 && !rookie) vents(chest, 0.36 * sd, 0.02, 0.2, 3, 0.1, 0.055, 0.18 * sd);
   }
-  if (D2) rivets(chest, [[-0.34,0.42,0.24],[0.34,0.42,0.24],[-0.38,0.06,0.22],[0.38,0.06,0.22]]);
-  /* Core in a bolted mechanical housing, seated on the sternum curve. */
-  chest.add(cyl(0.205, 0.225, 0.1, dark, 0, 0.2, 0.27, Math.PI / 2));
-  chest.add(tor(0.172, 0.032, trim, 0, 0.2, 0.33));
-  if (D2) for (let b = 0; b < 6; b++) {
-    const a = b / 6 * Math.PI * 2;
-    chest.add(cyl(0.018, 0.018, 0.03, chrome, Math.cos(a) * 0.198, 0.2 + Math.sin(a) * 0.198, 0.33, Math.PI / 2));
+  if (D2 && !rookie) rivets(chest, [[-0.34,0.42,0.24],[0.34,0.42,0.24],[-0.38,0.06,0.22],[0.38,0.06,0.22]]);
+  /* Core: mature = bolted mechanical housing with gold ring; rookie =
+     small plain emblem disc, no ring, no bolts. */
+  if (rookie) {
+    chest.add(cyl(0.125, 0.135, 0.045, white, 0, 0.2, 0.275, Math.PI / 2));
+  } else {
+    chest.add(cyl(0.205, 0.225, 0.1, dark, 0, 0.2, 0.27, Math.PI / 2));
+    chest.add(tor(0.172, 0.032, trim, 0, 0.2, 0.33));
+    if (D2) for (let b = 0; b < 6; b++) {
+      const a = b / 6 * Math.PI * 2;
+      chest.add(cyl(0.018, 0.018, 0.03, chrome, Math.cos(a) * 0.198, 0.2 + Math.sin(a) * 0.198, 0.33, Math.PI / 2));
+    }
   }
-  const core = new THREE.Group(); core.position.set(0, 0.2, 0.31); chest.add(core);
-  core.add(sph(0.145, coreM, 0, 0, 0, 1, 1, 0.58));
-  core.add(sph(0.045, white, -0.04, 0.05, 0.06, 1, 1, 0.5));
+  const core = new THREE.Group(); core.position.set(0, 0.2, rookie ? 0.295 : 0.31); chest.add(core);
+  core.add(sph(rookie ? 0.09 : 0.145, coreM, 0, 0, 0, 1, 1, 0.58));
+  core.add(sph(rookie ? 0.028 : 0.045, white, -0.04, 0.05, 0.06, 1, 1, 0.5));
   chest.add(anat("neck32", [
     [0.5, 0.17, 0.145, 0, -0.006], [0.62, 0.128, 0.116, 0, 0],
     [0.74, 0.108, 0.102, 0, 0.004], [0.84, 0.112, 0.104, 0, 0.006]], suit)); // trapezius -> neck
-  chest.add(shell("neckGuard32", [
+  if (!rookie) chest.add(shell("neckGuard32", [
     [0.48, 0.24, 0.2, 0, -0.01], [0.6, 0.2, 0.17, 0, -0.006],
     [0.7, 0.16, 0.14, 0, -0.002]], dark, BACK, 3.4));
   /* Backpack shell following the spine, thrusters and antenna. */
-  chest.add(shell("backShell32", [
-    [-0.28, 0.34, 0.25, 0, -0.05], [0.02, 0.42, 0.3, 0, -0.07],
-    [0.3, 0.44, 0.31, 0, -0.07], [0.52, 0.36, 0.26, 0, -0.05]], dark, BACK, 2.2));
-  chest.add(shell("backPlate32", [
-    [-0.08, 0.36, 0.3, 0, -0.14], [0.2, 0.4, 0.33, 0, -0.16],
-    [0.44, 0.34, 0.28, 0, -0.13]], main, BACK, 1.7));
-  for (const sd of [-1, 1]) {
-    chest.add(anat("thruster32_" + sd, [
-      [-0.2, 0.075, 0.075, 0, 0], [-0.08, 0.105, 0.105, 0, 0],
-      [0.08, 0.09, 0.09, 0, 0]], dark, 0.19 * sd, -0.22, -0.34, 0.32));
-    chest.add(sph(0.052, glow, 0.19 * sd, -0.34, -0.4));
-    chest.add(conduit("packGlow32_" + sd, 0.02, 0.42, 0.024, glow, 0.19 * sd, -0.43, 0));
-    if (D2) vents(chest, 0.19 * sd, 0.12, -0.47, 3, 0.14, 0.07);
+  if (rookie) {
+    // Small plain pack, no thrusters, no antenna.
+    chest.add(shell("rookiePack33", [
+      [-0.16, 0.3, 0.24, 0, -0.04], [0.08, 0.34, 0.27, 0, -0.05],
+      [0.34, 0.32, 0.25, 0, -0.04], [0.48, 0.26, 0.21, 0, -0.03]], dark, BACK, 1.9));
+    chest.add(conduit("packStripe33", -0.05, 0.35, 0.02, accent, 0, -0.325, 0));
+  } else {
+    chest.add(shell("backShell32", [
+      [-0.28, 0.34, 0.25, 0, -0.05], [0.02, 0.42, 0.3, 0, -0.07],
+      [0.3, 0.44, 0.31, 0, -0.07], [0.52, 0.36, 0.26, 0, -0.05]], dark, BACK, 2.2));
+    chest.add(shell("backPlate32", [
+      [-0.08, 0.36, 0.3, 0, -0.14], [0.2, 0.4, 0.33, 0, -0.16],
+      [0.44, 0.34, 0.28, 0, -0.13]], main, BACK, 1.7));
+    for (const sd of [-1, 1]) {
+      chest.add(anat("thruster32_" + sd, [
+        [-0.2, 0.075, 0.075, 0, 0], [-0.08, 0.105, 0.105, 0, 0],
+        [0.08, 0.09, 0.09, 0, 0]], dark, 0.19 * sd, -0.22, -0.34, 0.32));
+      chest.add(sph(0.052, glow, 0.19 * sd, -0.34, -0.4));
+      chest.add(conduit("packGlow32_" + sd, 0.02, 0.42, 0.024, glow, 0.19 * sd, -0.43, 0));
+      if (D2) vents(chest, 0.19 * sd, 0.12, -0.47, 3, 0.14, 0.07);
+    }
+    chest.add(cyl(0.012, 0.012, 0.56, chrome, 0.27, 0.78, -0.34, 0, 0, -0.14));
+    chest.add(sph(0.032, glow, 0.31, 1.05, -0.34));
   }
-  chest.add(cyl(0.012, 0.012, 0.56, chrome, 0.27, 0.78, -0.34, 0, 0, -0.14));
-  chest.add(sph(0.032, glow, 0.31, 1.05, -0.34));
   const belt = shell("belt32", [
     [0.08, 0.288, 0.208, 0, 0.004], [0.16, 0.278, 0.2, 0, 0.006],
     [0.24, 0.262, 0.19, 0, 0.004]], dark, FRONT, Math.PI * 2);
   torso.add(belt);
-  torso.add(sph(0.11, trim, 0, 0.16, 0.2, 1.05, 0.72, 0.42));            // curved buckle
-  torso.add(sph(0.05, glow, 0, 0.16, 0.245, 1, 1, 0.5));
+  torso.add(sph(rookie ? 0.075 : 0.11, trim, 0, 0.16, 0.2, 1.05, 0.72, 0.42)); // curved buckle (rookie: small, accent)
+  if (!rookie) torso.add(sph(0.05, glow, 0, 0.16, 0.245, 1, 1, 0.5));
   for (const sd of [-1, 1]) {
-    torso.add(shell("hipArmour32_" + sd, [
+    if (!rookie) torso.add(shell("hipArmour32_" + sd, [
       [-0.18, 0.29, 0.21, 0, 0], [-0.02, 0.33, 0.23, 0, 0.002],
       [0.12, 0.3, 0.214, 0, 0]], main, outward(sd), 1.9));
-    if (D1) torso.add(sph(0.11, dark, 0.34 * sd, 0.02, 0.1, 0.72, 0.62, 1.05)); // hip pouch
+    if (D1 && !rookie) torso.add(sph(0.11, dark, 0.34 * sd, 0.02, 0.1, 0.72, 0.62, 1.05)); // hip pouch
   }
-  if (look.torso === 1) {                                                // Heavy: siege chest shell
+  if (!rookie && look.torso === 1) {                                                // Heavy: siege chest shell
     chest.add(shell("chestHeavy32", [
       [-0.12, 0.46, 0.31, 0, 0.03], [0.14, 0.51, 0.335, 0, 0.04],
       [0.38, 0.48, 0.315, 0, 0.03], [0.54, 0.4, 0.27, 0, 0.014]], main, FRONT, 3.0));
@@ -2119,13 +2856,13 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
     chest.add(tor(0.19, 0.04, trim, 0, 0.2, 0.39));
     chest.add(sph(0.15, coreM, 0, 0.2, 0.4, 1, 1, 0.58));
     if (D2) rivets(chest, [[-0.4,0.44,0.26],[0.4,0.44,0.26],[-0.42,-0.02,0.24],[0.42,-0.02,0.24]]);
-  } else if (look.torso === 2) {                                         // Sleek: light spine
+  } else if (!rookie && look.torso === 2) {                                         // Sleek: light spine
     chest.add(conduit("spineGlow32", -0.42, 0.42, 0.028, glow, 0, 0.27, 0));
     chest.add(tor(0.36, 0.03, chrome, 0, 0.5, 0, Math.PI / 2));
     chest.children[chest.children.length - 1].scale.set(1, 0.72, 1);
     for (const sd of [-1, 1])
       chest.add(fin(0.2, 0.55, 0.025, main, 0.34 * sd, 0.24, -0.3, -0.5, 0.4 * sd, -0.4 * sd));
-  } else if (look.torso === 3) {                                         // Grand Core reactor
+  } else if (!rookie && look.torso === 3) {                                         // Grand Core reactor
     chest.add(tor(0.265, 0.05, glow, 0, 0.2, 0.33));
     chest.add(tor(0.305, 0.035, dark, 0, 0.2, 0.3));
     chest.add(sph(0.19, coreM, 0, 0.2, 0.34, 1, 1, 0.58));
@@ -2138,7 +2875,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   /* ---- Arms: shoulder pivot -> deltoid/bicep -> elbow pivot ->
          forearm taper -> wrist/hand. Natural A-pose with bent elbows. ---- */
   const mkArm = side => {
-    const arm = new THREE.Group(); arm.position.set(0.52 * side, 0.98, 0); chest.add(arm);
+    const arm = new THREE.Group(); arm.position.set((female ? 0.465 : 0.52) * side, 0.98, 0); chest.add(arm);
     const stance = new THREE.Group();
     stance.rotation.z = side * 0.15;                                     // arms angle away from the ribs
     stance.rotation.x = -0.045;
@@ -2153,24 +2890,24 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       [-0.2, 0.168, 0.172, 0.012 * side, 0.004], [-0.06, 0.192, 0.194, 0.018 * side, 0.004],
       [0.08, 0.196, 0.196, 0.014 * side, 0], [0.18, 0.158, 0.162, 0.006 * side, -0.004]],
       main, outward(side), 2.75));                                        // pauldron dome over the deltoid
-    stance.add(shell("pauldronCap32", [
+    if (!rookie) stance.add(shell("pauldronCap32", [
       [0.02, 0.2, 0.2, 0.016 * side, 0.002], [0.14, 0.182, 0.184, 0.01 * side, -0.002],
       [0.22, 0.138, 0.142, 0.004 * side, -0.004]], white, outward(side), 2.35));
-    stance.add(shell("pauldronLame32", [
+    if (!rookie) stance.add(shell("pauldronLame32", [
       [-0.3, 0.15, 0.156, 0.01 * side, 0.004], [-0.18, 0.176, 0.18, 0.014 * side, 0.004],
       [-0.08, 0.19, 0.192, 0.016 * side, 0.002]], dark, outward(side), 2.45));
-    stance.add(sph(0.046, glow, 0.2 * side, 0.02, 0.1));
-    stance.add(shell("bicepGuard32", [
+    stance.add(sph(rookie ? 0.034 : 0.046, rookie ? accent : glow, 0.2 * side, 0.02, 0.1));
+    if (!rookie) stance.add(shell("bicepGuard32", [
       [-0.44, 0.104, 0.114, 0.006 * side, 0.016], [-0.3, 0.14, 0.152, 0.01 * side, 0.034],
       [-0.16, 0.15, 0.16, 0.01 * side, 0.028]], main, FRONT + side * 0.45, 1.8));
-    if (D2) rivets(stance, [[0.1*side,0.16,0.16],[0.18*side,-0.04,0.14]]);
+    if (D2 && !rookie) rivets(stance, [[0.1*side,0.16,0.16],[0.18*side,-0.04,0.14]]);
 
     const elbow = new THREE.Group(); elbow.position.set(0, -0.54, 0); stance.add(elbow);
     elbow.add(sph(0.088, suit, 0, 0, 0, 1, 0.94, 1));                    // elbow joint ball
     elbow.add(shell("elbowGuard32", [
       [-0.09, 0.098, 0.104, 0, -0.012], [0.0, 0.112, 0.118, 0, -0.02],
       [0.09, 0.1, 0.106, 0, -0.012]], dark, BACK, 2.0));
-    if (D1) piston(elbow, 0.11 * side, 0.14, -0.09, 0.34, 0.08 * side);
+    if (D1 && !rookie) piston(elbow, 0.11 * side, 0.14, -0.09, 0.34, 0.08 * side);
     elbow.add(anat("forearm32", [
       [-0.5, 0.052, 0.056, 0, 0], [-0.42, 0.066, 0.072, 0, 0.004],
       [-0.3, 0.09, 0.098, 0, 0.012], [-0.16, 0.118, 0.126, 0, 0.02],
@@ -2179,20 +2916,20 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       [-0.46, 0.078, 0.086, 0.004 * side, 0.01], [-0.3, 0.108, 0.118, 0.008 * side, 0.022],
       [-0.14, 0.138, 0.146, 0.01 * side, 0.028], [-0.02, 0.14, 0.146, 0.008 * side, 0.018]],
       main, FRONT + side * 0.35, 2.35));                                  // guard tapering with the forearm
-    elbow.add(shell("forearmFace32", [
+    if (!rookie) elbow.add(shell("forearmFace32", [
       [-0.4, 0.088, 0.098, 0.006 * side, 0.028], [-0.24, 0.12, 0.13, 0.01 * side, 0.04],
       [-0.1, 0.138, 0.144, 0.01 * side, 0.036]], white, FRONT + side * 0.25, 1.35));
     elbow.add(tor(0.132, 0.026, dark, 0, -0.04, 0.006, Math.PI / 2));
     elbow.add(tor(0.072, 0.022, trim, 0, -0.47, 0.002, Math.PI / 2));
-    elbow.add(conduit("forearmGlow32", -0.42, -0.08, 0.017, glow, 0.104 * side, 0.07, 0.012 * side));
-    if (D2) vents(elbow, 0, -0.18, 0.145, 3, 0.11, 0.06);
+    elbow.add(conduit("forearmGlow32", -0.42, -0.08, 0.017, rookie ? accent : glow, 0.104 * side, 0.07, 0.012 * side));
+    if (D2 && !rookie) vents(elbow, 0, -0.18, 0.145, 3, 0.11, 0.06);
 
     const wrist = new THREE.Group(); wrist.position.set(0, -0.5, 0); elbow.add(wrist);
     wrist.add(sph(0.058, suit, 0, 0, 0, 1, 0.92, 1));                    // wrist joint
     wrist.add(anat("hand32", [
       [-0.2, 0.052, 0.04, 0, 0.004], [-0.13, 0.074, 0.052, 0, 0.006],
       [-0.05, 0.082, 0.058, 0, 0.004], [0.02, 0.066, 0.052, 0, 0]], dark)); // palm tapering to fingers
-    if (D1) for (let kn = 0; kn < 4; kn++)
+    if (D1 && !rookie) for (let kn = 0; kn < 4; kn++)
       wrist.add(sph(0.04, chrome, (kn - 1.5) * 0.052, -0.19, 0.045, 0.82, 0.72, 0.9));
     if (side < 0) {
       for (let fg = 0; fg < 4; fg++) {                                   // relaxed curved fingers
@@ -2207,11 +2944,11 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
         [0.02, 0.034, 0.034, 0, 0]], dark, 0.085, -0.08, 0.045, 0.25, 0, -0.72));
     }
 
-    if (look.shoulders === 1) {
+    if (!rookie && look.shoulders === 1) {
       for (let sp = -1; sp <= 1; sp++)
         stance.add(cone(0.066, 0.5, trim, 0.12 * side + sp * 0.035, 0.42, sp * 0.14, 0, 0, -0.4 * side));
       stance.add(cone(0.056, 0.38, chrome, 0.3 * side, 0.24, 0, 0, 0, -0.88 * side));
-    } else if (look.shoulders === 2) {
+    } else if (!rookie && look.shoulders === 2) {
       stance.add(shell("bulwark32", [
         [-0.34, 0.22, 0.23, 0.03 * side, 0], [-0.08, 0.26, 0.27, 0.04 * side, 0],
         [0.16, 0.24, 0.25, 0.03 * side, 0], [0.3, 0.18, 0.19, 0.015 * side, 0]],
@@ -2220,12 +2957,12 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
         [-0.42, 0.24, 0.25, 0.1 * side, 0], [-0.12, 0.28, 0.29, 0.11 * side, 0],
         [0.18, 0.25, 0.26, 0.09 * side, 0]], white, outward(side), 1.65));
       if (D2) rivets(stance, [[0.34*side,0.08,0.18],[0.34*side,-0.34,0.18]]);
-    } else if (look.shoulders === 3) {
+    } else if (!rookie && look.shoulders === 3) {
       stance.add(fin(0.38, 1.1, 0.033, trim, 0.14 * side, 0.14, -0.18, -0.35, 0.4 * side, -0.5 * side));
       stance.add(fin(0.29, 0.86, 0.027, main, 0.25 * side, 0.18, -0.2, -0.35, 0.4 * side, -0.58 * side));
       stance.add(fin(0.19, 0.6, 0.021, glow, 0.34 * side, 0.2, -0.22, -0.35, 0.4 * side, -0.66 * side));
     }
-    if (look.arms === 1) {
+    if (!rookie && look.arms === 1) {
       elbow.add(shell("gauntlet32", [
         [-0.5, 0.1, 0.108, 0.004 * side, 0.008], [-0.3, 0.146, 0.156, 0.01 * side, 0.02],
         [-0.1, 0.17, 0.178, 0.012 * side, 0.024], [0.02, 0.156, 0.164, 0.008 * side, 0.012]],
@@ -2234,10 +2971,10 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       wrist.add(sph(0.16, dark, 0, -0.12, 0.01, 1.08, 1.05, 1.08));
       for (let kn = 0; kn < 4; kn++)
         wrist.add(sph(0.052, trim, (kn - 1.5) * 0.07, -0.24, 0.1, 0.85, 0.75, 0.95));
-    } else if (look.arms === 2) {
+    } else if (!rookie && look.arms === 2) {
       elbow.add(conduit("armConduit32", -0.46, 0.02, 0.028, glow, 0.13 * side, 0.07, 0.018 * side));
       stance.add(conduit("upperConduit32", -0.48, -0.04, 0.024, glow, 0.14 * side, 0.07, 0.014 * side));
-    } else if (look.arms === 3) {
+    } else if (!rookie && look.arms === 3) {
       elbow.add(fin(0.3, 1.0, 0.03, trim, 0.18 * side, -0.62, -0.13, 0.15, 0.3 * side, 2.85 * side));
       elbow.add(fin(0.19, 0.72, 0.022, glow, 0.22 * side, -0.6, -0.15, 0.15, 0.3 * side, 2.85 * side));
     }
@@ -2255,20 +2992,21 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
     [-0.3, 0.13, 0.14, 0, 0], [-0.16, 0.19, 0.2, 0, 0.01],
     [0.02, 0.21, 0.215, 0, 0.012], [0.16, 0.18, 0.19, 0, 0.006],
     [0.26, 0.145, 0.155, 0, 0]], main, 0, 0, 0, Math.PI / 2));
-  cannon.add(shell("cannonTop32", [
+  if (!rookie) cannon.add(shell("cannonTop32", [
     [-0.22, 0.17, 0.19, 0, -0.015], [0.02, 0.215, 0.225, 0, -0.02],
     [0.2, 0.18, 0.19, 0, -0.012]], white, BACK, 1.9, 0, 0, 0, Math.PI / 2));
   cannon.add(anat("cannonBarrel32", [
     [0.08, 0.17, 0.17, 0, 0], [0.24, 0.155, 0.155, 0, 0],
     [0.42, 0.138, 0.138, 0, 0], [0.58, 0.126, 0.126, 0, 0],
     [0.68, 0.132, 0.132, 0, 0]], dark, 0, 0, 0, Math.PI / 2));
-  for (let i = 0; i < 4; i++)
+  if (rookie) cannon.add(tor(0.15, 0.02, accent, 0, 0, 0.46));   // one plain accent ring
+  else for (let i = 0; i < 4; i++)
     cannon.add(tor(0.168 - i * 0.012, 0.024, i % 2 ? trim : chrome, 0, 0, 0.16 + i * 0.15));
-  if (D2) for (let fIdx = 0; fIdx < 6; fIdx++) {
+  if (D2 && !rookie) for (let fIdx = 0; fIdx < 6; fIdx++) {
     const a = fIdx / 6 * Math.PI * 2;
     cannon.add(box(0.018, 0.085, 0.32, dark, Math.cos(a) * 0.175, Math.sin(a) * 0.175, 0.34, 0, 0, a));
   }
-  cannon.add(conduit("cannonRail32", -0.24, 0.24, 0.022, glow, 0, 0, 0));
+  cannon.add(conduit("cannonRail32", -0.24, 0.24, 0.022, rookie ? accent : glow, 0, 0, 0));
   cannon.children[cannon.children.length - 1].position.set(0, 0.2, 0.34);
   cannon.children[cannon.children.length - 1].rotation.x = Math.PI / 2;
   cannon.add(cyl(0.108, 0.108, 0.05, rubber, 0, 0, 0.69, Math.PI / 2));
@@ -2297,6 +3035,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
          armoured helmet shell that leaves the face open. ---- */
   const head = new THREE.Group(); head.position.set(0, 1.34, 0.01); torso.add(head);
   head.rotation.z = -0.025;                                               // natural slight head tilt
+  if (female) head.scale.set(0.94, 0.97, 0.94);
   head.add(anat("head32", [
     [-0.34, 0.085, 0.095, 0, 0.035], [-0.28, 0.14, 0.15, 0, 0.03],
     [-0.18, 0.185, 0.19, 0, 0.022], [-0.06, 0.218, 0.218, 0, 0.012],
@@ -2315,33 +3054,57 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   head.add(shell("helmetStripe32", [
     [0.08, 0.258, 0.27, 0, 0], [0.26, 0.264, 0.278, 0, -0.004],
     [0.42, 0.214, 0.23, 0, -0.01], [0.5, 0.12, 0.136, 0, -0.012]],
-    white, FRONT, 0.62));
-  head.add(shell("jawGuard32", [
+    rookie ? accent : white, FRONT, 0.62));
+  if (!rookie) head.add(shell("jawGuard32", [
     [-0.36, 0.13, 0.14, 0, 0.026], [-0.27, 0.178, 0.186, 0, 0.022],
     [-0.18, 0.206, 0.21, 0, 0.014]], dark, FRONT, 1.75));
   for (const sd of [-1, 1]) {
-    head.add(shell("cheekGuard32_" + sd, [
+    if (!rookie) head.add(shell("cheekGuard32_" + sd, [
       [-0.26, 0.19, 0.196, 0, 0.014], [-0.12, 0.232, 0.236, 0, 0.008],
       [0.04, 0.248, 0.252, 0, 0]], main, FRONT + sd * 1.05, 1.25));
-    head.add(fin(0.22, 0.48, 0.033, main, 0.25 * sd, 0.14, -0.1, -0.4, 0.55 * sd, -0.55 * sd));
-    head.add(cyl(0.132, 0.132, 0.1, dark, 0.255 * sd, -0.02, -0.01, 0, 0, Math.PI / 2));
-    head.add(tor(0.132, 0.025, trim, 0.305 * sd, -0.02, -0.01, 0, Math.PI / 2));
+    if (!rookie) head.add(fin(0.22, 0.48, 0.033, main, 0.25 * sd, 0.14, -0.1, -0.4, 0.55 * sd, -0.55 * sd));
+    head.add(cyl(0.132, 0.132, 0.1, rookie ? main : dark, 0.255 * sd, -0.02, -0.01, 0, 0, Math.PI / 2));
+    head.add(tor(0.132, rookie ? 0.018 : 0.025, rookie ? accent : trim, 0.305 * sd, -0.02, -0.01, 0, Math.PI / 2));
     head.add(sph(0.072, visor, 0.31 * sd, -0.02, -0.01, 0.45, 1, 1));
     head.add(sph(0.029, glow, 0.34 * sd, -0.02, -0.01, 0.4, 1, 1));
-    if (D2) head.add(conduit("helmetRail32_" + sd, 0.08, 0.4, 0.013, chrome, 0.17 * sd, -0.17, -0.02 * sd));
+    if (D2 && !rookie) head.add(conduit("helmetRail32_" + sd, 0.08, 0.4, 0.013, chrome, 0.17 * sd, -0.17, -0.02 * sd));
   }
-  for (let f = -2; f <= 2; f++)
+  if (!rookie) for (let f = -2; f <= 2; f++)   // custom looks keep the fringe; rookies: full helmet, no hair
     head.add(cone(0.058, 0.25 - Math.abs(f) * 0.033, hair,
       f * 0.082, 0.02 - Math.abs(f) * 0.012, 0.225, Math.PI * 0.96, 0, f * 0.2, 1, 0.5));
-  head.add(fin(0.29, 0.76, 0.043, trim, 0, 0.36, -0.13, -0.5, Math.PI / 2, 0));
-  head.add(fin(0.18, 0.54, 0.025, glow, 0, 0.38, -0.11, -0.5, Math.PI / 2, 0));
-  if (D2) rivets(head, [[-0.15,0.3,0.22],[0.15,0.3,0.22]]);
-  if (look.head === 1) {
+  if (rookie) {
+    /* Full-face helmet for ALL six starters (Anthony): dark glossy
+       visor plate over the whole face + glowing accent eye slits.
+       Female distinction is anatomy/palette/crest, not face/hair. */
+    head.add(shell("rookieVisor33", [
+      [-0.32, 0.15, 0.16, 0, 0.032], [-0.2, 0.205, 0.21, 0, 0.026],
+      [-0.06, 0.24, 0.24, 0, 0.016], [0.08, 0.252, 0.256, 0, 0.006],
+      [0.2, 0.244, 0.25, 0, -0.002]], visor, FRONT, 2.35));
+    for (const sd of [-1, 1]) {
+      const eye = sph(0.055, glow, 0.105 * sd, 0.015, 0.252, 1.7, 0.3, 0.35);
+      eye.rotation.z = -0.22 * sd; head.add(eye);                        // angled glowing eye slit
+    }
+    head.add(conduit("visorSeam33", -0.26, -0.08, 0.012, accent, 0, 0.225, 0));
+    // Crest per variant: A point fin, B notched (split), C swept back.
+    if (starter.crest === "notched") {
+      head.add(fin(0.15, 0.34, 0.03, accent, 0, 0.4, -0.04, -0.35, Math.PI / 2, 0));
+      head.add(fin(0.13, 0.28, 0.028, accent, 0, 0.38, -0.17, -0.55, Math.PI / 2, 0));
+    } else if (starter.crest === "swept") {
+      head.add(fin(0.2, 0.58, 0.034, accent, 0, 0.36, -0.16, -0.85, Math.PI / 2, 0));
+    } else {
+      head.add(fin(0.17, 0.4, 0.032, accent, 0, 0.38, -0.1, -0.45, Math.PI / 2, 0));
+    }
+  } else {
+    head.add(fin(0.29, 0.76, 0.043, trim, 0, 0.36, -0.13, -0.5, Math.PI / 2, 0));
+    head.add(fin(0.18, 0.54, 0.025, glow, 0, 0.38, -0.11, -0.5, Math.PI / 2, 0));
+  }
+  if (D2 && !rookie) rivets(head, [[-0.15,0.3,0.22],[0.15,0.3,0.22]]);
+  if (!rookie && look.head === 1) {
     for (const sd of [-1, 1]) {
       head.add(cone(0.072, 0.64, trim, 0.24 * sd, 0.48, -0.02, -0.25, 0, -0.6 * sd));
       head.add(tor(0.082, 0.023, dark, 0.18 * sd, 0.28, 0, 0, 0, -0.6 * sd));
     }
-  } else if (look.head === 2) {
+  } else if (!rookie && look.head === 2) {
     head.add(shell("scoutVisor32", [
       [-0.14, 0.232, 0.238, 0, 0.018], [-0.04, 0.242, 0.248, 0, 0.02],
       [0.06, 0.238, 0.244, 0, 0.014]], visor, FRONT, 1.9));
@@ -2350,7 +3113,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
     head.children[head.children.length - 1].rotation.z = Math.PI / 2;
     head.add(cyl(0.014, 0.014, 0.64, chrome, 0.22, 0.62, -0.08, 0, 0, -0.2));
     head.add(sph(0.044, glow, 0.285, 0.93, -0.08));
-  } else if (look.head === 3) {
+  } else if (!rookie && look.head === 3) {
     for (let sp = -2; sp <= 2; sp++)
       head.add(fin(0.125, 0.43 - Math.abs(sp) * 0.058, 0.029, trim,
         sp * 0.11, 0.4, 0.04 - Math.abs(sp) * 0.035, -0.15, 0, sp * 0.16));
@@ -2366,29 +3129,34 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   bubble.position.y = 1.52; bubble.scale.set(1, 1.38, 1); bubble.visible = false; g.add(bubble);
 
   /* Tattered tech-ribbon from the neck, sine-flow animated. */
-  const ribbonMat = mat(new THREE.Color(col.hex).multiplyScalar(0.42).getHex(), col.hex, 0.16, 0.72, 0.1);
+  const ribbonMat = rookie ? mat(starter.ribbon, accentHex, 0.05, 0.85, 0.03)
+                           : mat(starter ? starter.ribbon
+                                 : new THREE.Color(col.hex).multiplyScalar(0.42).getHex(),
+                                 col.hex, 0.16, 0.72, 0.1);
   ribbonMat.side = THREE.DoubleSide;
   const scarf = [];
   let scarfParent = chest, scarfY = 0.66;
-  for (let sg = 0; sg < 5; sg++) {
+  for (let sg = 0; sg < (rookie ? 3 : 5); sg++) {   // rookie: short plain ribbon
     const segG = new THREE.Group();
     segG.position.set(0.1, sg === 0 ? scarfY : -0.2, sg === 0 ? -0.28 : 0);
     const seg = new THREE.Mesh(
       naviGeo("ribbon" + sg, () => new THREE.PlaneGeometry(0.24 - sg * 0.026, 0.24, 1, 1)), ribbonMat);
     seg.position.y = -0.11; segG.add(seg);
-    const edge = new THREE.Mesh(naviGeo("ribbonEdge" + sg,
-      () => new THREE.PlaneGeometry(0.035, 0.24)), glow);
-    edge.position.set(-0.1 + sg * 0.013, -0.11, 0.004); segG.add(edge);
-    if (sg === 4) {
+    if (!rookie) {
+      const edge = new THREE.Mesh(naviGeo("ribbonEdge" + sg,
+        () => new THREE.PlaneGeometry(0.035, 0.24)), glow);
+      edge.position.set(-0.1 + sg * 0.013, -0.11, 0.004); segG.add(edge);
+    }
+    if (!rookie && sg === 4) {
       const tip = new THREE.Mesh(naviGeo("ribbonTip", () => new THREE.PlaneGeometry(0.13, 0.06)), glow);
       tip.position.y = -0.25; segG.add(tip);
     }
     scarfParent.add(segG); scarf.push(segG); scarfParent = segG;
   }
-  chest.add(tor(0.19, 0.052, ribbonMat, 0, 0.68, -0.04, Math.PI / 2));
+  chest.add(tor(0.19, rookie ? 0.038 : 0.052, ribbonMat, 0, 0.68, -0.04, Math.PI / 2));
 
   /* Thin edge definition on the largest forms only; Eco skips it. */
-  const outlineMin = [Infinity, 0.36, 0.3, 0.25][TIER];
+  const outlineMin = [Infinity, 0.36, 0.3, 0.25][TIER] * (rookie ? 1.25 : 1);
   if (outlineMin !== Infinity) {
     const targets = [];
     g.traverse(o => {
@@ -2401,7 +3169,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
       if (r >= outlineMin) targets.push([r, o]);
     });
     targets.sort((a, b) => b[0] - a[0]);
-    const outlineCap = [0, 10, 16, 22][TIER];
+    const outlineCap = [0, 10, 16, 22][TIER] - (rookie ? 4 : 0);
     for (const [, o] of targets.slice(0, outlineCap)) {
       const ol = new THREE.Mesh(o.geometry, naviOutlineMat());
       const k = TIER >= 3 ? 1.024 : 1.03;
@@ -2416,13 +3184,13 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const start = panelToWorld(slot === 0 ? 1 : 4, 1);
   return { group: g, legL, legR, armL, armR, head, torso, core, chargeOrb, cannon, muzzle, swordBlade, bladeMat, bubble, mats, scarf, glowMat: glow, coreMat: coreM,
            joints, pose: { torsoY: 1.3, torsoZ: 0.032, headZ: -0.025 },
-           disp: new THREE.Vector3(start.x, 0, start.z), color: col };
+           disp: new THREE.Vector3(start.x, 0, start.z), color: col, rookie: rookieId, body: look.body, starter: starter ? (rookieId || look.palette) : 0 };
 }
 
 function buildNavis() {
   if (!state) return;
   for (let i = 0; i < 2; i++) {
-    if (navis[i]) scene.remove(navis[i].group);
+    if (navis[i]) { if (navis[i].anim) navis[i].anim.mixer.stopAllAction(); scene.remove(navis[i].group); }
     navis[i] = buildNavi(state.players[i].color, i, state.players[i].look);
   }
 }
@@ -2580,8 +3348,12 @@ function processEvent(ev) {
       else for (let r = 0; r < ROWS; r++) spawnSlash(ev.c, r, ev.slot, 0.3, swordTint[ev.slot]);
       break;
     }
-    case "chip":    sfx.chip(); burst(w.x, 1.6, w.z, col, 12, 2, .5, 2.6); break;
-    case "redraw":  sfx.chip(); burst(w.x, 1.8, w.z, 0xc05eff, 14, 2, .6, 3); break;
+    case "chip":    sfx.chip(); burst(w.x, 1.6, w.z, col, 12, 2, .5, 2.6);
+                    spawnChipFx(ev.chip, ev.slot, "use", 0); break;
+    case "redraw":  sfx.chip(); burst(w.x, 1.8, w.z, 0xc05eff, 14, 2, .6, 3);
+                    ((state && state.players[ev.slot] && state.players[ev.slot].hand) || [])
+                      .forEach((key, i) => { if (key) spawnChipFx(key, ev.slot, "draw", i * 0.12); });
+                    break;
     case "shield":  sfx.block(); break;
     case "block":   sfx.block(); floatText(ev.c, ev.r, "BLOCK", "#8fe3ff"); burst(w.x, 1.2, w.z, 0x8fe3ff, 10, 2.4, .4, 2); break;
     case "heal":    sfx.heal(); floatText(ev.c, ev.r, "+" + ev.dmg, "#5eff9e"); burst(w.x, 1, w.z, 0x5eff9e, 18, 1.6, .8, 3.2); break;
@@ -2766,20 +3538,43 @@ function animateNavi(navi, v, slot, t, dt) {
   const target = new THREE.Vector3(w.x, 0, w.z);
   navi.disp.lerp(target, 1 - Math.exp(-dt * (mode === "guest" ? 15 : 20)));
   const moving = v.moveAgo < 320;
-  const bob = v.dead ? 0 : Math.sin(t * 3.2 + slot * 2) * 0.055 + (moving ? Math.abs(Math.sin(t * 16)) * 0.09 : 0);
+  const bob = (v.dead || navi.animated) ? 0 : Math.sin(t * 3.2 + slot * 2) * 0.055 + (moving ? Math.abs(Math.sin(t * 16)) * 0.09 : 0);
   navi.group.position.set(navi.disp.x, bob, navi.disp.z);
   const jumpAgo = now() - stepJumpAt[slot];
   if (jumpAgo >= 0 && jumpAgo < 380) navi.group.position.y += Math.sin(jumpAgo / 380 * Math.PI) * 0.85;   // Step Sword leap
   const swing = moving ? Math.sin(t * 17) * 0.75 : Math.sin(t * 3.2 + slot * 2) * 0.12;
-  navi.legL.rotation.x = swing; navi.legR.rotation.x = -swing;
-  navi.armL.rotation.x = -swing * 0.8;
-  // Buster arm: raised while attacking/charging
   const attacking = v.attackAgo < 260 || v.charge > 0;
-  navi.armR.rotation.x += ((attacking ? -1.45 : swing * 0.8) - navi.armR.rotation.x) * Math.min(1, dt * 18);
-  navi.armR.rotation.z *= Math.max(0, 1 - dt * 14);
-  navi.torso.rotation.y *= Math.max(0, 1 - dt * 14);
-  applyAnatomyPose(navi, t, slot, moving, attacking);
-  if (!v.dead) navi.group.position.x += Math.sin(t * 0.55 + slot * 2) * 0.022;   // weight shift
+  if (!navi.animated) {   // skeletal clips own the pose when rigged
+    navi.legL.rotation.x = swing; navi.legR.rotation.x = -swing;
+    navi.armL.rotation.x = -swing * 0.8;
+    // Buster arm: raised while attacking/charging
+    navi.armR.rotation.x += ((attacking ? -1.45 : swing * 0.8) - navi.armR.rotation.x) * Math.min(1, dt * 18);
+    navi.armR.rotation.z *= Math.max(0, 1 - dt * 14);
+    navi.torso.rotation.y *= Math.max(0, 1 - dt * 14);
+    applyAnatomyPose(navi, t, slot, moving, attacking);
+    if (!v.dead) navi.group.position.x += Math.sin(t * 0.55 + slot * 2) * 0.022;   // weight shift
+  } else if (navi.anim) {
+    const a = navi.anim, tNow = performance.now();
+    const swordAgoNow = now() - swordAnimAt[slot];
+    const fresh = (ago, prev) => ago < prev - 40;
+    const free = tNow >= a.until;
+    if (v.dead) playSculptedAnim(navi, "death", false);
+    else if (state && state.phase === "over" && state.winner === slot)
+      playSculptedAnim(navi, "win", true);
+    else if (swordAgoNow >= 0 && swordAgoNow < 700 && fresh(swordAgoNow, a.prevSwordAgo))
+      playSculptedAnim(navi, "heavy", false);
+    else if (v.charge > 0.03 && free && a.current !== "heavy")
+      playSculptedAnim(navi, "heavy", false);
+    else if (v.attackAgo < 300 && fresh(v.attackAgo, a.prevAttackAgo))
+      playSculptedAnim(navi, "attack", false);
+    else if (v.hitAgo < 300 && fresh(v.hitAgo, a.prevHitAgo) && free)
+      playSculptedAnim(navi, "hit", false);
+    else if (free) playSculptedAnim(navi, moving ? "move" : "idle", true);
+    a.prevAttackAgo = v.attackAgo; a.prevHitAgo = v.hitAgo;
+    a.prevSwordAgo = swordAgoNow;
+    a.mixer.update(dt);
+    syncSculptedAnchors(navi);
+  }
   // Sword chip: right arm transforms into a sword buster, winds up,
   // slashes diagonally at the enemy, then transforms back.
   const swordAgo = now() - swordAnimAt[slot];
@@ -2797,10 +3592,11 @@ function animateNavi(navi, v, slot, t, dt) {
     navi.cannon.visible = navi.muzzle.visible = tk < 0.95;
     navi.cannon.scale.setScalar(ck); navi.muzzle.scale.setScalar(ck);
     navi.chargeOrb.visible = false;
-    if (navi.joints) navi.joints.elbowR.rotation.x = -0.04;
+    if (navi.joints && !navi.animated) navi.joints.elbowR.rotation.x = -0.04;
     if (swordAgo < 210) {            // wind up overhead (Long Sword pulls back)
       const k = ease(swordAgo / 210);
-      if (swordLong[slot]) {
+      if (navi.animated) { /* clip swings the arm */ }
+      else if (swordLong[slot]) {
         navi.armR.rotation.x = -0.4 + (-0.15 + 0.4) * k;
         navi.armR.rotation.z = 0.25 * k;
         navi.torso.rotation.y = 0.3 * k;
@@ -2812,7 +3608,10 @@ function animateNavi(navi, v, slot, t, dt) {
     } else if (swordAgo < 400) {     // slash down across the body (Long Sword thrusts)
       const k = ease((swordAgo - 210) / 190);
       const amp = swordWide[slot] ? 1.35 : 1;   // Wide Sword swings a bigger arc
-      if (swordLong[slot]) {
+      if (navi.animated) {
+        if (swordLong[slot]) navi.group.position.x += dir * 0.45 * Math.sin(k * Math.PI);
+        else navi.group.position.x += dir * 0.3 * Math.sin(k * Math.PI);
+      } else if (swordLong[slot]) {
         navi.armR.rotation.x = -0.15 + (-1.5 + 0.15) * k;
         navi.armR.rotation.z = 0.25 * (1 - k);
         navi.torso.rotation.y = 0.3 + (-0.3 - 0.3) * k;
@@ -2826,17 +3625,19 @@ function animateNavi(navi, v, slot, t, dt) {
     } else {                         // recover
       const k = ease((swordAgo - 400) / 300);
       const fromX = swordLong[slot] ? -1.5 : -0.55;
-      navi.armR.rotation.x = fromX + (swing * 0.8 - fromX) * k;
+      if (!navi.animated) navi.armR.rotation.x = fromX + (swing * 0.8 - fromX) * k;
       const amp = swordWide[slot] ? 1.35 : 1;
-      navi.armR.rotation.z = swordLong[slot] ? 0 : -0.75 * amp * (1 - k);
-      navi.torso.rotation.y = (swordLong[slot] ? -0.3 : -0.35 * amp) * (1 - k);
+      if (!navi.animated) {
+        navi.armR.rotation.z = swordLong[slot] ? 0 : -0.75 * amp * (1 - k);
+        navi.torso.rotation.y = (swordLong[slot] ? -0.3 : -0.35 * amp) * (1 - k);
+      }
     }
   } else if (navi.swordBlade.visible) {
     navi.swordBlade.visible = false;
     navi.cannon.visible = navi.muzzle.visible = true;
     navi.cannon.scale.setScalar(1); navi.muzzle.scale.setScalar(1);
   }
-  navi.head.rotation.y = Math.sin(t * 1.7 + slot) * 0.1;
+  if (!navi.animated) navi.head.rotation.y = Math.sin(t * 1.7 + slot) * 0.1;
   // Scarf flow: idle sway + stronger streaming while moving/jumping
   if (navi.scarf) {
     const flow = moving ? 1 : 0.35, jumpK = (jumpAgo >= 0 && jumpAgo < 380) ? 1.4 : 0;
@@ -2868,7 +3669,7 @@ function animateNavi(navi, v, slot, t, dt) {
   }
   navi.group.scale.setScalar(flash ? 0.855 : 0.8);
   navi.core.scale.setScalar(1 + Math.sin(t * 5 + slot) * 0.18 + (v.charge || 0) * 0.35);
-  if (v.dead) {
+  if (v.dead && !navi.animated) {
     navi.group.rotation.x += (-Math.PI / 2.15 - navi.group.rotation.x) * Math.min(1, dt * 5);
     navi.group.position.y = Math.max(-0.25, navi.group.position.y - dt * 0.25);
   } else navi.group.rotation.x *= Math.max(0, 1 - dt * 8);
@@ -2911,6 +3712,7 @@ function animate() {
   }
   if (vs) { animateNavi(navis[0], vs[0], 0, t, dt); animateNavi(navis[1], vs[1], 1, t, dt); }
   syncProjectiles(dt);
+  updateChipFx(dt);
   updateSlashes(dt);
 
   // Particles / floaters
@@ -3261,6 +4063,70 @@ $("coreBtn").addEventListener("click", () => {
   ensureAudio(); sfx.click(); buzz(18);
   saveProfile(); createRoom();
 });
+
+/* 3D PET model intro (models/pet.glb): presents/rotates over the CSS
+   PET during intro/hero, crossfades away as the zoom lands on the
+   functional screen. Tap-to-skip, zoom toggle and reduced-motion
+   behave exactly as before; absent model = CSS PET only. */
+(function petModelIntro() {
+  if (petReducedMotion) return;
+  try { if (new URLSearchParams(location.search).get("model") === "off") return; } catch (e) {}
+  if (typeof THREE.GLTFLoader !== "function") return;
+  const wrap = $("petModelWrap"), cv = $("petModelCanvas");
+  if (!wrap || !cv) return;
+  new THREE.GLTFLoader().load("models/pet.glb", gltf => {
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true,
+        powerPreference: "low-power" });
+    } catch (e) { return; }
+    renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const scene3 = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(38, 0.75, 0.1, 50);
+    cam.position.set(0, 0.4, 6.4); cam.lookAt(0, 0, 0);
+    scene3.add(new THREE.HemisphereLight(0xcfe4ff, 0x141a30, 1.0));
+    const key = new THREE.DirectionalLight(0xffffff, 1.7);
+    key.position.set(3, 5, 5); scene3.add(key);
+    const rim = new THREE.DirectionalLight(0x7df9ff, 0.8);
+    rim.position.set(-4, 2, -3); scene3.add(rim);
+    const model = gltf.scene;
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const centre = box.getCenter(new THREE.Vector3());
+    model.position.sub(centre);
+    const holder = new THREE.Group(); holder.add(model);
+    holder.scale.setScalar(3.4 / Math.max(size.y, 1e-4));
+    scene3.add(holder);
+    let mixer = null;
+    if (gltf.animations && gltf.animations.length) {
+      mixer = new THREE.AnimationMixer(model);
+      mixer.clipAction(gltf.animations[0]).play();
+    }
+    let raf = 0, last = performance.now();
+    const frame = t => {
+      raf = 0;
+      const show = (petState === "intro" || petState === "hero") &&
+        !document.hidden && !mode && $("lobby").style.display !== "none";
+      wrap.classList.toggle("on", show);
+      if (!show) { last = t; raf = requestAnimationFrame(frame); return; }
+      const dt = Math.min(0.05, (t - last) / 1000); last = t;
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      if (w > 0 && h > 0 && (cv._pw !== w || cv._ph !== h)) {
+        cv._pw = w; cv._ph = h;
+        renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+        renderer.setSize(w, h, false);
+        cam.aspect = w / h; cam.updateProjectionMatrix();
+      }
+      holder.rotation.y = Math.sin(t / 1600) * 0.55;
+      holder.position.y = Math.sin(t / 900) * 0.06;
+      if (mixer) mixer.update(dt);
+      renderer.render(scene3, cam);
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  }, undefined, () => { /* no PET model: CSS PET only */ });
+})();
 /* Navi Customizer UI */
 let custSel = "power", custRot = 0;
 function renderCust() {
@@ -3318,6 +4184,27 @@ $("loadoutBtn").addEventListener("click", () => {
 renderCust();
 /* Navi Looks UI */
 function renderLooks() {
+  const rookieState = $("rookieState");
+  document.querySelectorAll(".formBtn").forEach(b => {
+    const on = (myLook.form || "exe") === b.dataset.form;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const formState = $("formState");
+  if (formState) formState.textContent =
+    { exe: "FORM: EXE — full skeletal animation.",
+      falzar: "FORM: FALZAR — beast form (statue pose, effects still fire).",
+      gregar: "FORM: GREGAR — beast form. The CPU fights as Gregar too.",
+      code: "FORM: CUSTOM — your Starter Rookie / part-built Navi below." }[myLook.form || "exe"];
+  document.querySelectorAll(".starterBtn").forEach(b => {
+    const on = myLook.rookie === b.dataset.starter;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  if (rookieState) rookieState.textContent = myLook.rookie
+    ? "★ STARTER ROOKIE — " + STARTER_ROOKIES[myLook.rookie].label + " · " +
+      STARTER_ROOKIES[myLook.rookie].palette + ". Swap any part to evolve (body + palette carry over)."
+    : "Custom look — tap a starter above to return to a Starter Rookie.";
   const box = $("lookRows"); box.innerHTML = "";
   for (const part of LOOK_PARTS) {
     const row = document.createElement("div"); row.className = "lookRow";
@@ -3325,12 +4212,14 @@ function renderLooks() {
     const prev = document.createElement("button"); prev.textContent = "◀";
     prev.setAttribute("aria-label", "Previous " + part.label);
     const val = document.createElement("div"); val.className = "lookVal";
-    val.textContent = part.options[myLook[part.key]];
+    val.textContent = myLook.rookie ? "Rookie" : part.options[myLook[part.key]];
     const next = document.createElement("button"); next.textContent = "▶";
     next.setAttribute("aria-label", "Next " + part.label);
     const cycle = d => {
       ensureAudio(); sfx.click(); buzz(12);
-      myLook[part.key] = ((myLook[part.key] + d) % part.options.length + part.options.length) % part.options.length;
+      if (myLook.rookie)  // exit rookie: Classic base, body + palette carry over…
+        myLook = sanitizeLook({ body: myLook.body, palette: myLook.rookie, form: myLook.form });
+      myLook[part.key] = ((myLook[part.key] + d) % part.options.length + part.options.length) % part.options.length;  // …plus this part
       saveLook(); renderLooks(); rebuildLookPreview();
     };
     prev.addEventListener("click", () => cycle(-1));
@@ -3340,6 +4229,18 @@ function renderLooks() {
   }
 }
 renderLooks();
+document.querySelectorAll(".formBtn").forEach(b =>
+  b.addEventListener("click", () => {
+    ensureAudio(); sfx.click(); buzz(12);
+    myLook = sanitizeLook({ ...myLook, form: b.dataset.form });
+    saveLook(); renderLooks(); rebuildLookPreview();
+  }));
+document.querySelectorAll(".starterBtn:not(.formBtn)").forEach(b =>
+  b.addEventListener("click", () => {
+    ensureAudio(); sfx.click(); buzz(12);
+    myLook = sanitizeLook({ rookie: b.dataset.starter, form: myLook.form });
+    saveLook(); renderLooks(); rebuildLookPreview();
+  }));
 
 /* NAVI LOOKS preview (Build 30, model Build 32): live 3D turntable of the ACTUAL
    battle model — same buildNavi builder, current colour + Looks —
@@ -3442,13 +4343,19 @@ function lookPreviewFrame(tMs, still) {
       lookAngle += lookVel; lookVel *= Math.pow(0.02, dt);   // spin inertia
       if (tMs - lookLastInteract > 2500) lookAngle += dt * 0.55;  // auto-rotate
     }
-    const bob = Math.sin(t * 3.2) * 0.045 + (myLook.feet === 2 ? 0.14 + Math.sin(t * 4.4) * 0.03 : 0);
-    lookNavi.group.position.y = 0.3 + bob;
-    lookNavi.head.rotation.y = Math.sin(t * 1.7) * 0.1;
-    const swing = Math.sin(t * 3.2) * 0.1;
-    lookNavi.legL.rotation.x = swing; lookNavi.legR.rotation.x = -swing;
-    lookNavi.armL.rotation.x = -swing * 0.8; lookNavi.armR.rotation.x = swing * 0.8;
-    applyAnatomyPose(lookNavi, t, 0, false, false);
+    const bob = lookNavi.animated ? 0 : Math.sin(t * 3.2) * 0.045 + (!myLook.rookie && myLook.feet === 2 ? 0.14 + Math.sin(t * 4.4) * 0.03 : 0);
+    lookNavi.group.position.y = (lookNavi.sculpted ? 0.07 : 0.3) + bob;   // sculpted feet sit on the disc
+    if (lookNavi.animated && lookNavi.anim) {
+      playSculptedAnim(lookNavi, "idle", true);
+      lookNavi.anim.mixer.update(dt);
+      syncSculptedAnchors(lookNavi);
+    } else {
+      lookNavi.head.rotation.y = Math.sin(t * 1.7) * 0.1;
+      const swing = Math.sin(t * 3.2) * 0.1;
+      lookNavi.legL.rotation.x = swing; lookNavi.legR.rotation.x = -swing;
+      lookNavi.armL.rotation.x = -swing * 0.8; lookNavi.armR.rotation.x = swing * 0.8;
+      applyAnatomyPose(lookNavi, t, 0, false, false);
+    }
     if (lookNavi.scarf) lookNavi.scarf.forEach((segG, i) => {
       segG.rotation.x = -0.4 + Math.sin(t * 4.5 + i * 1.15) * 0.07;
       segG.rotation.z = Math.sin(t * 3.4 + i * 0.9) * 0.09;
@@ -3466,13 +4373,14 @@ function rebuildLookPreview() {
   box.style.setProperty("--lookTint", col.css);
   if (!lookPreviewInit()) return;
   if (lookNavi) {
+    if (lookNavi.anim) lookNavi.anim.mixer.stopAllAction();
     lookScene.remove(lookNavi.group);
     for (const m of lookNavi.mats) m.dispose();   // geometries/textures are cached + shared
     lookNavi = null;
   }
   lookNavi = buildNavi(selectedColor, 0, myLook, lookScene);
   lookNavi.group.rotation.y = lookAngle;
-  lookNavi.group.position.set(0, 0.3 + (myLook.feet === 2 ? 0.14 : 0), 0);
+  lookNavi.group.position.set(0, (lookNavi.sculpted ? 0.07 : 0.3) + (!lookNavi.sculpted && !myLook.rookie && myLook.feet === 2 ? 0.14 : 0), 0);
   lookNavi.bubble.visible = false; lookNavi.chargeOrb.visible = false;
   lookNavi.swordBlade.visible = false;
   lookDiscMat.emissive.setHex(col.hex);
@@ -3482,6 +4390,7 @@ function rebuildLookPreview() {
   lookPreviewKick();
   if (reducedMotion) lookPreviewFrame(performance.now(), true);
 }
+loadSculptedNavi(); loadChipModel();   // async model swaps when loaded
 rebuildLookPreview();
 $("joinCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
 $("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") { saveProfile(); joinRoom(); } });
@@ -3501,7 +4410,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 32;
+const CURRENT_BUILD = 33;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {

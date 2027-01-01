@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 32
+# Net Navi Battle — Build 33
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -63,6 +63,96 @@ site data starts a fresh profile (local stats reset too).
   net-navi-battle → Realtime Database → Rules, and Publish. No other app
   is affected.
 
+## Sculpted Navi model (Prisma 3D import, Build 33)
+
+The code-built Navi can be replaced by a sculpted model (e.g. made in
+Prisma 3D on the phone). No code change needed:
+
+1. Export from Prisma as **GLB** (preferred — one file, materials and
+   textures embedded). OBJ also works (`navi.obj` + optional
+   `navi.mtl` + texture files beside it).
+2. Put the file in a **`models/`** folder in the repo root, named
+   exactly **`models/navi.glb`** (or `models/navi.obj`).
+3. Reload the game. If the file loads, it becomes the Navi in the
+   NAVI LOOKS turntable and in battle (both slots — both phones load
+   the same file; see tinting below). If the file is missing or fails
+   to load, the code-built Navi is used exactly as before. Add
+   `?model=off` to the URL to force the code-built Navi for one load.
+
+The game auto-fits the model: centred, feet on the panel/disc, scaled
+to panel height (~2.5 world units) whatever size it was exported at.
+Model it **facing +Z, Y up**, standing in a neutral A/T-pose.
+
+### Build it in named parts (so it can bend)
+
+One single mesh works as a statue (bob/lean/lunge only). To get the
+real animations (idle sway, movement, buster raise, sword slash,
+shield), build the Navi like an action figure — separate objects,
+each named exactly as below, with **each object's origin/pivot at its
+joint** (shoulder origin at the shoulder ball, elbow origin at the
+elbow, hip origin at the hip, knee origin at the knee, head origin at
+the neck, torso origin at the pelvis). Geometry hangs from the origin
+(e.g. a thigh extends downwards from its hip origin).
+
+| Part name       | What it is                     |
+|-----------------|--------------------------------|
+| `head`          | Head + helmet                  |
+| `torso`         | Pelvis, abdomen, chest, pack   |
+| `armL_upper`    | Left shoulder + upper arm      |
+| `armL_lower`    | Left forearm + hand            |
+| `armR_upper`    | Right shoulder + upper arm     |
+| `armR_lower`    | Right forearm + hand           |
+| `legL_upper`    | Left thigh                     |
+| `legL_lower`    | Left shin + boot               |
+| `legR_upper`    | Right thigh                    |
+| `legR_lower`    | Right shin + boot              |
+| `cannon`        | Buster cannon on right forearm |
+
+Left/right are the character's own left/right when facing +Z (so
+`armR` is on the viewer's left from the front — check in the
+turntable; if the cannon ends up on the wrong arm, swap the L/R
+names). Accepted aliases include `helmet`, `chest`/`body`/`pelvis`,
+`forearmL`/`forearmR`, `thighL`/`thighR`, `shinL`/`shinR`,
+`buster`/`armcannon`; names are case/underscore-insensitive. Any
+unnamed extra meshes ride along with the torso. Named parts you leave
+out simply don't bend.
+
+### Materials, size, performance
+
+- The model keeps its own materials/textures. Two optional material
+  names get tinted to each player's chosen Navi colour (so the two
+  battle slots differ): name a material **`armour`** (or `armor`) for
+  the main colour plates and **`accent`** for glowing trim. Everything
+  else is untouched.
+- Keep it phone-friendly: **under ~50k triangles** total, textures
+  **1024×1024 or smaller**, one GLB ideally under a few MB.
+- Units don't matter (auto-fit scales by height); modelling roughly
+  1.7–1.9 units tall keeps Prisma's own numbers sane.
+
+### Rigged models, forms, PET and chips (Build 33)
+
+- A **rigged GLB with animation clips** (skin + bones) gets full
+  skeletal animation: clips are mapped to game states by name pattern
+  (idle/move = debut-loop/idle/run, buster = `skill_01…`, heavy/sword
+  = `skill_02…`, win, hit, death/logout), crossfaded, one-shots
+  returning to idle. Effects anchor to `…BusterPoint`/`…WeaponPoint`
+  bones when present. Each instance is cloned with SkeletonUtils, so
+  both battle slots and the turntable animate independently.
+- **Forms** in NAVI LOOKS: EXE (`models/navi.glb`, rigged), FALZAR
+  (`models/falzar.glb`) and GREGAR (`models/gregar.glb`, beast forms,
+  statue treatment — no clips), or CUSTOM (code-built rookie/parts).
+  Choice is saved on-device and synced to the opponent; missing files
+  fall back to the code-built Navi. The CPU fights as Gregar.
+- **`models/pet.glb`** (optional): 3D PET presents over the menu
+  intro/hero and crossfades away as the zoom lands on the functional
+  screen. Tap skips; reduced-motion and `?model=off` keep the CSS PET.
+- **`models/chip.glb`** (optional): battle-chip model with a generated
+  label texture per chip (colour/icon/name/damage for every chip incl.
+  Life Sword). It flies in on chip use and fans in on CUSTOM redraw;
+  HUD chip cards stay readable text UI.
+- Lighting is the game's existing hemisphere/key/rim setup in both
+  the turntable and battle; pixel ratio follows the graphics tier.
+
 ## Graphics that match the phone (Build 3)
 
 The game runs on the hardware each phone actually has:
@@ -103,7 +193,24 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 32: anatomical Navi rebuild — body geometry is sampled profile surfaces following real human curves (deltoid/bicep/forearm taper, quad/calf bulges, pelvis/waist/ribcage/trapezius torso, skull/jaw head) with armour as curved shells hugging the body, anatomical hip/knee/ankle/shoulder/elbow/wrist pivots with joint balls, natural contrapposto A-pose stance, breathing chest and weight shift; no cylinder/box limbs. Build 31: mature
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 33:
+  six Starter Rookies — Male/Female × A/B/C palettes (grey-blue/cyan,
+  sand-grey/amber, slate-green/mint; grey-blue/cyan, dusty rose/coral,
+  lavender/violet), plain humble minimal armour over the dark suit,
+  full-face visor helmets with glowing accent eye slits for all six
+  (no open face/hair; female = anatomy/armour shaping + palette +
+  crest: A point fin, B notched, C swept), small plain chest emblem,
+  basic smooth buster, short plain ribbon, no weathering/decals/gold.
+  Starter palette is armour/accent; Navi Colour stays element + PET
+  shell. New players default to Male A; NAVI LOOKS has a six-card
+  starter selector (turntable updates instantly); swapping any part
+  exits rookie into Classic base + that part with body type and
+  palette carrying over into the evolved custom look. Existing saved
+  Looks are untouched (old saves have no rookie flag; the first local
+  Build 33 `rookie:1` reads as Male A). Variant + body sync with the
+  profile so opponents see your starter; CPU keeps its horned heavy
+  look. `?rookie=mA|mB|mC|fA|fB|fC` (or `=1`) forces a starter for
+  one page load (screenshots/checks, nothing saved). Build 32: anatomical Navi rebuild — body geometry is sampled profile surfaces following real human curves (deltoid/bicep/forearm taper, quad/calf bulges, pelvis/waist/ribcage/trapezius torso, skull/jaw head) with armour as curved shells hugging the body, anatomical hip/knee/ankle/shoulder/elbow/wrist pivots with joint balls, natural contrapposto A-pose stance, breathing chest and weight shift; no cylinder/box limbs. Build 31: mature
   detailed Navi rebuild — heroic adult proportions, sharper face with intense
   eyes, brushed-metal PBR-feel armour (canvas colour + roughness maps,
   panel lines/vents/rivets/weathering/decals) over a carbon-fibre bodysuit,
@@ -133,6 +240,8 @@ internet; if a CDN fails the lobby says so plainly.
   anime face with glowing eyes, red core in gold ring, chunky cannon);
   all Looks variants and animations preserved, segment counts follow
   the graphics tier.
+- `models/navi.glb` (optional, not in repo by default) — sculpted Navi
+  model import; see "Sculpted Navi model" above.
 - `navi.webp` — anime Navi portrait shown on the PET screen (original,
   generated for this game; cached in the app shell).
 - `manifest.webmanifest` + `icon-192.png`, `icon-512.png`,
