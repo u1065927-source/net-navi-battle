@@ -443,8 +443,8 @@
     border:2px solid rgba(255,255,255,.18); border-radius:10px; padding:8px 4px; font-size:14px; }
 
   #lookPreviewWrap { display:flex; justify-content:center; margin:6px 0 12px; }
-  /* Anime hero sprite on a glowing disc; --lookTint follows Navi colour.
-     Same footprint as the old 3D preview, no second WebGL renderer. */
+  /* Live turntable of the actual battle model on a glowing disc;
+     --lookTint follows Navi colour. Same footprint as before. */
   #lookPreview { --lookTint:#18b7ff; position:relative; width:min(320px,100%); height:300px;
     border-radius:16px; overflow:hidden; isolation:isolate;
     background:
@@ -455,42 +455,12 @@
     box-shadow:inset 0 0 34px color-mix(in srgb, var(--lookTint) 30%, transparent), inset 0 1px 0 rgba(255,255,255,.25); }
   #lookPreview:before { content:""; position:absolute; inset:0; z-index:0; opacity:.5;
     background:repeating-linear-gradient(0deg, rgba(140,230,255,.07) 0 1px, transparent 1px 4px); }
-  .lookDisc { position:absolute; z-index:1; left:50%; bottom:14px; width:196px; height:44px;
-    transform:translateX(-50%); border-radius:50%;
-    background:radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--lookTint) 72%, #fff) 0%, color-mix(in srgb, var(--lookTint) 55%, #0a2a66) 46%, rgba(4,12,36,.9) 78%);
-    box-shadow:0 0 26px color-mix(in srgb, var(--lookTint) 65%, transparent), 0 10px 18px rgba(0,0,0,.55),
-      inset 0 2px 3px rgba(255,255,255,.65), inset 0 -6px 10px rgba(0,0,0,.5); }
-  .lookDisc:after { content:""; position:absolute; inset:7px 16px; border-radius:50%;
-    border:2px solid rgba(220,250,255,.55); }
-  #lookFigure { position:absolute; z-index:2; left:50%; bottom:24px; height:272px;
-    aspect-ratio:480/953; transform:translateX(-50%); pointer-events:none;
-    transition:margin-bottom .35s ease; animation:lookBob 3.2s ease-in-out infinite; }
-  #lookPreview.hovering #lookFigure { margin-bottom:10px; }
-  #lookSprite { position:absolute; inset:0; width:100%; height:100%; user-select:none; -webkit-user-drag:none;
-    filter:drop-shadow(0 0 14px color-mix(in srgb, var(--lookTint) 45%, transparent)) drop-shadow(0 12px 12px rgba(0,0,0,.55));
-    -webkit-mask-image:radial-gradient(ellipse 88% 96% at 50% 46%, #000 72%, transparent 99%);
-            mask-image:radial-gradient(ellipse 88% 96% at 50% 46%, #000 72%, transparent 99%); }
-  /* Drawn accessory overlays: swapping parts visibly changes the sprite.
-     Cel style — dark ink outline, tint = chosen colour, gold accents. */
-  #lookOverlays { position:absolute; inset:0; width:100%; height:100%; overflow:visible;
-    filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
-  #lookOverlays [data-ov] { display:none; }
-  #lookOverlays .ovMain { fill:var(--lookTint); }
-  #lookOverlays .ovDark { fill:#101830; }
-  #lookOverlays .ovWhite { fill:#f2f6ff; }
-  #lookOverlays .ovGold { fill:url(#ovGoldG); }
-  #lookOverlays .ovGlow { fill:#7df9ff; }
-  #lookOverlays .ovRed { fill:#e81b3e; }
-  #lookOverlays .ovInk { stroke:#06122e; stroke-width:7; stroke-linejoin:round; stroke-linecap:round; }
-  #lookOverlays .ovLine { fill:none; stroke:#7df9ff; stroke-width:9; stroke-linecap:round;
-    filter:drop-shadow(0 0 7px rgba(80,230,255,.95)); }
-  #lookOverlays .ovVisor { fill:rgba(70,220,255,.42); stroke:#bffbff; stroke-width:5; }
-  @keyframes lookBob { 0%,100% { transform:translateX(-50%) translateY(0); }
-    50% { transform:translateX(-50%) translateY(-7px); } }
-  #lookPreviewTag { position:absolute; z-index:3; left:10px; right:10px; bottom:8px; text-align:center;
-    font-size:10.5px; font-weight:900; letter-spacing:.14em; color:#dff6ff;
+  #lookCanvas { position:absolute; inset:0; z-index:2; width:100%; height:100%; display:block;
+    touch-action:pan-y; cursor:grab; }
+  #lookCanvas:active { cursor:grabbing; }
+  .lookHint { position:absolute; z-index:3; left:0; right:0; bottom:7px; text-align:center;
+    font-size:10.5px; font-weight:900; letter-spacing:.14em; color:#dff6ff; pointer-events:none;
     text-shadow:0 1px 5px #000, 0 0 12px color-mix(in srgb, var(--lookTint) 70%, transparent); }
-  @media (prefers-reduced-motion: reduce) { #lookFigure { animation:none; transition:none; } }
 </style>
 </head>
 <body>
@@ -648,142 +618,11 @@
         <div style="font-size:13px;color:#bfe3ff;margin-bottom:8px">
           Mix and match head, torso, shoulders, arms, legs and feet. Looks are cosmetic only,
           saved on this phone, and your opponent sees your style in battle.
-          The artwork below is your Navi — swap parts and watch him change; the same choices apply to the 3D Navi in battle.
+          This is your actual battle Navi — drag to spin him, swap parts and watch him change.
         </div>
-        <div id="lookPreviewWrap"><div id="lookPreview" role="img" aria-label="Anime artwork of your Navi standing on a glowing disc">
-          <div class="lookDisc" aria-hidden="true"></div>
-          <div id="lookFigure">
-          <img id="lookSprite" src="navi-full.webp" alt="" aria-hidden="true" draggable="false">
-          <svg id="lookOverlays" viewBox="0 0 480 953" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="ovGoldG" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#ffe9a0"/><stop offset=".55" stop-color="#f2b91e"/><stop offset="1" stop-color="#b97e08"/>
-              </linearGradient>
-            </defs>
-            <!-- Winged shoulders: curved wing fins sweeping out behind -->
-            <g data-ov="shoulders:3">
-              <path class="ovGold ovInk" d="M150 300 Q40 210 8 60 Q86 150 168 238 Q150 272 150 300Z"/>
-              <path class="ovMain ovInk" d="M330 300 Q440 210 472 60 Q394 150 312 238 Q330 272 330 300Z"/>
-              <path class="ovGlow" d="M140 268 Q70 196 42 104 Q98 178 152 228Z"/>
-              <path class="ovGlow" d="M340 268 Q410 196 438 104 Q382 178 328 228Z"/>
-            </g>
-            <!-- Heavy legs: bold thigh plates -->
-            <g data-ov="legs:1">
-              <path class="ovMain ovInk" d="M150 500 L222 492 L228 600 L196 652 L152 606Z"/>
-              <path class="ovMain ovInk" d="M330 500 L258 492 L252 600 L284 652 L328 606Z"/>
-              <path class="ovWhite" d="M162 516 L214 510 L218 578 L196 614 L166 580Z"/>
-              <path class="ovWhite" d="M318 516 L266 510 L262 578 L284 614 L314 580Z"/>
-            </g>
-            <!-- Swift legs: glowing speed stripes -->
-            <g data-ov="legs:2">
-              <path class="ovLine" d="M158 500 Q150 640 138 800"/>
-              <path class="ovLine" d="M322 500 Q330 640 342 800"/>
-              <path class="ovLine" d="M196 520 Q192 650 186 780"/>
-              <path class="ovLine" d="M284 520 Q288 650 294 780"/>
-            </g>
-            <!-- Heavy boots: oversized armoured boots over his own -->
-            <g data-ov="feet:1">
-              <path class="ovMain ovInk" d="M104 812 L196 800 L206 892 L232 918 L226 946 L66 946 L58 910 L96 884Z"/>
-              <path class="ovMain ovInk" d="M376 812 L284 800 L274 892 L248 918 L254 946 L414 946 L422 910 L384 884Z"/>
-              <path class="ovGold" d="M62 928 L228 928 L226 946 L66 946Z"/>
-              <path class="ovGold" d="M418 928 L252 928 L254 946 L414 946Z"/>
-              <path class="ovWhite" d="M108 824 L188 814 L192 848 L112 856Z"/>
-              <path class="ovWhite" d="M372 824 L292 814 L288 848 L368 856Z"/>
-            </g>
-            <!-- Hover feet: glow discs under the boots -->
-            <g data-ov="feet:2">
-              <ellipse class="ovGlow" cx="140" cy="946" rx="92" ry="17" opacity=".85"/>
-              <ellipse class="ovGlow" cx="340" cy="946" rx="92" ry="17" opacity=".85"/>
-              <ellipse cx="140" cy="946" rx="58" ry="10" fill="#eaffff"/>
-              <ellipse cx="340" cy="946" rx="58" ry="10" fill="#eaffff"/>
-            </g>
-            <!-- Claw toe: gold claws on each boot -->
-            <g data-ov="feet:3">
-              <path class="ovGold ovInk" d="M70 902 L14 934 L76 940Z"/>
-              <path class="ovGold ovInk" d="M96 918 L44 954 L104 950Z"/>
-              <path class="ovGold ovInk" d="M128 926 L92 958 L138 950Z"/>
-              <path class="ovGold ovInk" d="M410 902 L466 934 L404 940Z"/>
-              <path class="ovGold ovInk" d="M384 918 L436 954 L376 950Z"/>
-              <path class="ovGold ovInk" d="M352 926 L388 958 L342 950Z"/>
-            </g>
-            <!-- Heavy torso: bulky chest + ab plates -->
-            <g data-ov="torso:1">
-              <path class="ovMain ovInk" d="M132 282 L348 282 L366 392 L314 452 L166 452 L114 392Z"/>
-              <path class="ovWhite" d="M150 300 L330 300 L342 368 L138 368Z"/>
-              <path class="ovGold" d="M138 384 L342 384 L330 416 L150 416Z"/>
-              <circle class="ovGold ovInk" cx="240" cy="340" r="52"/>
-              <circle class="ovRed" cx="240" cy="340" r="38"/>
-            </g>
-            <!-- Sleek torso: slim glow lines -->
-            <g data-ov="torso:2">
-              <path class="ovLine" d="M176 292 Q168 390 188 470"/>
-              <path class="ovLine" d="M304 292 Q312 390 292 470"/>
-              <path class="ovLine" d="M240 396 L240 478"/>
-            </g>
-            <!-- Grand Core: huge glowing emblem ring -->
-            <g data-ov="torso:3">
-              <circle cx="240" cy="340" r="76" fill="none" stroke="#7df9ff" stroke-width="10" opacity=".8"/>
-              <circle class="ovGold ovInk" cx="240" cy="340" r="62"/>
-              <circle class="ovRed" cx="240" cy="340" r="47"/>
-              <circle cx="222" cy="322" r="13" fill="#ffb3c0"/>
-            </g>
-            <!-- Gauntlets: chunky armoured fists -->
-            <g data-ov="arms:1">
-              <path class="ovMain ovInk" d="M52 512 L132 500 L142 592 L116 640 L58 626 L40 562Z"/>
-              <path class="ovGold" d="M50 540 L138 530 L140 556 L52 564Z"/>
-              <path class="ovMain ovInk" d="M348 420 L462 448 L452 596 L386 640 L330 560 L332 462Z"/>
-              <path class="ovGold" d="M344 500 L456 524 L452 552 L342 532Z"/>
-              <circle class="ovGlow" cx="396" cy="578" r="30"/>
-            </g>
-            <!-- Sleek arms: glow stripes -->
-            <g data-ov="arms:2">
-              <path class="ovLine" d="M104 430 Q92 520 88 590"/>
-              <path class="ovLine" d="M356 400 Q392 480 388 570"/>
-            </g>
-            <!-- Blade Fins: elegant curved gold forearm blades -->
-            <g data-ov="arms:3">
-              <path class="ovGold ovInk" d="M96 520 Q18 620 6 790 Q74 700 124 596 Q116 548 96 520Z"/>
-              <path class="ovGold ovInk" d="M404 540 Q472 640 476 800 Q414 716 376 610 Q384 564 404 540Z"/>
-              <path class="ovGlow" d="M92 560 Q44 648 34 748 Q80 668 110 596Z"/>
-              <path class="ovGlow" d="M406 580 Q448 664 454 758 Q412 686 390 616Z"/>
-            </g>
-            <!-- Spiked shoulders: gold spikes -->
-            <g data-ov="shoulders:1">
-              <path class="ovGold ovInk" d="M118 316 L84 196 L158 272Z"/>
-              <path class="ovGold ovInk" d="M158 292 L150 168 L206 262Z"/>
-              <path class="ovGold ovInk" d="M362 316 L396 196 L322 272Z"/>
-              <path class="ovGold ovInk" d="M322 292 L330 168 L274 262Z"/>
-            </g>
-            <!-- Bulwark shoulders: huge pauldrons -->
-            <g data-ov="shoulders:2">
-              <path class="ovMain ovInk" d="M62 356 Q52 252 150 240 Q222 248 216 330 Q150 384 62 356Z"/>
-              <path class="ovMain ovInk" d="M418 356 Q428 252 330 240 Q258 248 264 330 Q330 384 418 356Z"/>
-              <path class="ovWhite" d="M84 330 Q92 272 150 266 Q196 272 194 322 Q140 352 84 330Z"/>
-              <path class="ovWhite" d="M396 330 Q388 272 330 266 Q284 272 286 322 Q340 352 396 330Z"/>
-              <circle class="ovGold" cx="140" cy="306" r="17"/>
-              <circle class="ovGold" cx="340" cy="306" r="17"/>
-            </g>
-            <!-- Horned head: sweeping gold horns -->
-            <g data-ov="head:1">
-              <path class="ovGold ovInk" d="M150 128 Q66 92 34 6 Q116 52 176 92 Q168 116 150 128Z"/>
-              <path class="ovGold ovInk" d="M330 128 Q414 92 446 6 Q364 52 304 92 Q312 116 330 128Z"/>
-            </g>
-            <!-- Scout head: visor + antenna -->
-            <g data-ov="head:2">
-              <path class="ovVisor" d="M162 158 Q240 138 318 158 L306 206 Q240 224 174 206Z"/>
-              <path d="M330 108 L392 22" stroke="#f2f6ff" stroke-width="9" stroke-linecap="round"/>
-              <circle class="ovGlow" cx="398" cy="16" r="16"/>
-            </g>
-            <!-- Royal head: gold crown -->
-            <g data-ov="head:3">
-              <path class="ovGold ovInk" d="M142 108 L150 30 L196 82 L240 14 L284 82 L330 30 L338 108 Q240 132 142 108Z"/>
-              <circle class="ovRed" cx="240" cy="92" r="14"/>
-              <circle class="ovGlow" cx="182" cy="96" r="10"/>
-              <circle class="ovGlow" cx="298" cy="96" r="10"/>
-            </g>
-          </svg>
-        </div>
-          <div id="lookPreviewTag">LOOKS APPLY IN BATTLE</div>
+        <div id="lookPreviewWrap"><div id="lookPreview" role="img" aria-label="3D preview of your battle Navi — drag to rotate">
+          <canvas id="lookCanvas" aria-hidden="true"></canvas>
+          <div class="lookHint">DRAG TO SPIN</div>
         </div></div>
         <div id="lookRows"></div>
       </div>
@@ -814,7 +653,7 @@
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 29 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 30 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -827,7 +666,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 29
+   Net Navi Battle — Build 30
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -1537,6 +1376,7 @@ function leaveToLobby() {
   $("hud").style.display = $("controls").style.display = $("chips").style.display = $("topBtns").style.display = "none";
   $("lobby").style.display = "flex";
   if (typeof petReturnToLobby === "function") petReturnToLobby();
+  if (typeof rebuildLookPreview === "function") rebuildLookPreview();
   $("roomCodeBox").style.display = "none";
   $("createBtn").disabled = $("joinBtn").disabled = !hasPeer;
   setStatus("");
@@ -3021,28 +2861,143 @@ function renderLooks() {
 }
 renderLooks();
 
-/* Anime sprite preview in the Looks panel. The full-body artwork is
-   the hero shot; colour choice tints the glow/disc/frame and the
-   drawn accessory overlays (Build 29 — swapping parts visibly
-   changes the sprite; the art itself is left untouched, hue-rotating
-   it wrecked skin and gold). No second WebGL renderer in the menu.
-   Looks variants also apply to the smoother 3D Navi in battle. */
+/* NAVI LOOKS preview (Build 30): live 3D turntable of the ACTUAL
+   battle model — same buildNavi builder, current colour + Looks —
+   rotating on a glowing disc. Drag to spin (auto-rotate resumes
+   after a pause); renderer pauses off-screen, in battle and when
+   the tab is hidden. Anime art stays on the PET screen hero. */
+let lookRenderer = null, lookScene = null, lookCamera = null, lookNavi = null;
+let lookDiscMat = null, lookRingMat = null, lookGlowLight = null;
+let lookAngle = 0.5, lookVel = 0, lookDragging = false, lookLastX = 0;
+let lookLastInteract = -10000, lookOnScreen = false, lookRaf = 0, lookLastT = 0;
+function lookPreviewInit() {
+  if (lookRenderer) return true;
+  const box = $("lookPreview"), cv = $("lookCanvas");
+  if (!box || !cv) return false;
+  try {
+    lookRenderer = new THREE.WebGLRenderer({ canvas: cv, antialias: qualityMode !== "smooth",
+      alpha: true, powerPreference: "low-power", stencil: false, depth: true });
+  } catch (e) { return false; }
+  lookRenderer.setClearColor(0x000000, 0);
+  lookScene = new THREE.Scene();
+  lookCamera = new THREE.PerspectiveCamera(40, 320 / 300, 0.1, 50);
+  lookCamera.position.set(0, 1.5, 5.6);
+  lookCamera.lookAt(0, 1.22, 0);
+  lookScene.add(new THREE.AmbientLight(0x8899ff, 0.85));
+  const key = new THREE.DirectionalLight(0xffffff, 1.25);
+  key.position.set(3, 6, 5); lookScene.add(key);
+  const rim = new THREE.DirectionalLight(0x7df9ff, 0.55);
+  rim.position.set(-4, 3, -4); lookScene.add(rim);
+  lookGlowLight = new THREE.PointLight(0x18b7ff, 0.9, 12);
+  lookGlowLight.position.set(0, 0.6, 2.2); lookScene.add(lookGlowLight);
+  // Glowing disc + ring under his boots
+  lookDiscMat = new THREE.MeshStandardMaterial({ color: 0x0a2a66, emissive: 0x18b7ff,
+    emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.1 });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.18, 0.09, 40), lookDiscMat);
+  disc.position.y = 0.02; lookScene.add(disc);
+  lookRingMat = new THREE.MeshBasicMaterial({ color: 0x7df9ff, transparent: true, opacity: 0.8 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.022, 8, 56), lookRingMat);
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.07; lookScene.add(ring);
+  // Drag to rotate (vertical touch still scrolls the lobby: pan-y)
+  cv.addEventListener("pointerdown", e => {
+    lookDragging = true; lookLastX = e.clientX; lookVel = 0;
+    lookLastInteract = performance.now();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    lookPreviewKick();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!lookDragging) return;
+    const dx = e.clientX - lookLastX; lookLastX = e.clientX;
+    lookAngle += dx * 0.012; lookVel = dx * 0.012;
+    lookLastInteract = performance.now();
+    if (reducedMotion) lookPreviewFrame(performance.now(), true);
+  });
+  const endDrag = () => { lookDragging = false; lookLastInteract = performance.now(); };
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+  // Pause when the panel scrolls off-screen
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(es => {
+      lookOnScreen = es.some(e => e.isIntersecting);
+      if (lookOnScreen) { lookPreviewResize(); lookPreviewKick(); }
+    }, { threshold: 0.12 }).observe(box);
+  } else lookOnScreen = true;
+  if (window.ResizeObserver) new ResizeObserver(() => lookPreviewResize()).observe(box);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) lookPreviewKick(); });
+  lookPreviewResize();
+  return true;
+}
+function lookPreviewResize() {
+  if (!lookRenderer) return;
+  const box = $("lookPreview"); if (!box) return;
+  const w = Math.max(50, box.clientWidth), h = Math.max(50, box.clientHeight);
+  lookRenderer.setPixelRatio(QUALITY_TIERS[qualityTier].pr);
+  lookRenderer.setSize(w, h, false);
+  lookCamera.aspect = w / h; lookCamera.updateProjectionMatrix();
+  if (reducedMotion) lookPreviewFrame(performance.now(), true);
+}
+const lookPreviewActive = () => lookOnScreen && !document.hidden &&
+  $("lobby").style.display !== "none" && !mode;
+function lookPreviewKick() {
+  if (!lookRenderer || lookRaf) return;
+  if (reducedMotion) { lookPreviewFrame(performance.now(), true); return; }
+  lookLastT = performance.now();
+  const step = t => {
+    lookRaf = 0;
+    if (!lookPreviewActive()) return;   // paused: off-screen / battle / hidden
+    lookPreviewFrame(t, false);
+    lookRaf = requestAnimationFrame(step);
+  };
+  lookRaf = requestAnimationFrame(step);
+}
+function lookPreviewFrame(tMs, still) {
+  if (!lookRenderer || !lookNavi) return;
+  const dt = still ? 0 : clamp((tMs - lookLastT) / 1000, 0.001, 0.05);
+  lookLastT = tMs;
+  const t = tMs / 1000;
+  if (!still) {
+    if (!lookDragging) {
+      lookAngle += lookVel; lookVel *= Math.pow(0.02, dt);   // spin inertia
+      if (tMs - lookLastInteract > 2500) lookAngle += dt * 0.55;  // auto-rotate
+    }
+    const bob = Math.sin(t * 3.2) * 0.045 + (myLook.feet === 2 ? 0.14 + Math.sin(t * 4.4) * 0.03 : 0);
+    lookNavi.group.position.y = 0.3 + bob;
+    lookNavi.head.rotation.y = Math.sin(t * 1.7) * 0.1;
+    const swing = Math.sin(t * 3.2) * 0.1;
+    lookNavi.legL.rotation.x = swing; lookNavi.legR.rotation.x = -swing;
+    lookNavi.armL.rotation.x = -swing * 0.8; lookNavi.armR.rotation.x = swing * 0.8;
+    if (lookNavi.scarf) lookNavi.scarf.forEach((segG, i) => {
+      segG.rotation.x = -0.4 + Math.sin(t * 4.5 + i * 1.15) * 0.07;
+      segG.rotation.z = Math.sin(t * 3.4 + i * 0.9) * 0.09;
+    });
+    if (lookNavi.glowMat) lookNavi.glowMat.emissiveIntensity = 1.55 + Math.sin(t * 4.2) * 0.45;
+    lookNavi.core.scale.setScalar(1 + Math.sin(t * 5) * 0.15);
+  }
+  lookNavi.group.rotation.y = lookAngle;
+  lookRenderer.render(lookScene, lookCamera);
+}
 function rebuildLookPreview() {
   const box = $("lookPreview");
   if (!box) return;
   const col = COLORS[selectedColor] || COLORS[0];
   box.style.setProperty("--lookTint", col.css);
-  // Drawn overlays: swapping a part visibly changes the sprite at once.
-  box.querySelectorAll("#lookOverlays [data-ov]").forEach(g => {
-    const [key, val] = g.dataset.ov.split(":");
-    g.style.display = myLook[key] === +val ? "block" : "none";
-  });
-  box.classList.toggle("hovering", myLook.feet === 2);
-  const chosen = LOOK_PARTS.map(part => part.options[myLook[part.key]])
-    .filter(v => !/^Classic/.test(v));
-  $("lookPreviewTag").textContent = chosen.length
-    ? "IN BATTLE: " + chosen.join(" · ").toUpperCase()
-    : "LOOKS APPLY IN BATTLE";
+  if (!lookPreviewInit()) return;
+  if (lookNavi) {
+    lookScene.remove(lookNavi.group);
+    for (const m of lookNavi.mats) m.dispose();   // geometries/textures are cached + shared
+    lookNavi = null;
+  }
+  lookNavi = buildNavi(selectedColor, 0, myLook, lookScene);
+  lookNavi.group.rotation.y = lookAngle;
+  lookNavi.group.position.set(0, 0.3 + (myLook.feet === 2 ? 0.14 : 0), 0);
+  lookNavi.bubble.visible = false; lookNavi.chargeOrb.visible = false;
+  lookNavi.swordBlade.visible = false;
+  lookDiscMat.emissive.setHex(col.hex);
+  lookRingMat.color.setHex(col.hex);
+  lookGlowLight.color.setHex(col.hex);
+  lookPreviewResize();
+  lookPreviewKick();
+  if (reducedMotion) lookPreviewFrame(performance.now(), true);
 }
 rebuildLookPreview();
 $("joinCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
@@ -3056,13 +3011,14 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
   try { localStorage.setItem(QUALITY_KEY, qualityMode); } catch(e) {}
   if (qualityMode === "auto") qualityTier = startingTier();
   applyQuality();
+  rebuildLookPreview();
 }));
 /* ---------------- Forced auto-update ----------------
    Installed apps resume without reloading, and GitHub Pages caches for
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 29;
+const CURRENT_BUILD = 30;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
