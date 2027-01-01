@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 15
+# Net Navi Battle — Build 16
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -103,7 +103,12 @@ internet; if a CDN fails the lobby says so plainly.
 
 ## Files
 
-- `index.html` — the entire game (HTML/CSS/JS, no build step).
+- `index.html` — the entire game (HTML/CSS/JS, no build step). Build 16
+  reskins the lobby as a PET menu: shield-shaped shell with gold trim and
+  grip, small screen with anime Navi art, red JACK IN core button (creates
+  a room); shell colour follows the chosen Navi colour.
+- `navi.webp` — anime Navi art shown on the PET screen (original,
+  generated for this game; cached in the app shell).
 - `manifest.webmanifest` + `icon-192.png`, `icon-512.png`,
   `icon-maskable-512.png`, `apple-touch-icon.png` — installable-app identity
   (original geometric emblem, generated for this game).
