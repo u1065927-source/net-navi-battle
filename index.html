@@ -328,12 +328,12 @@
     </div>
 
     <div class="panel howto">
-      <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it.
+      <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included.
       Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
       Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
       First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
     </div>
-    <footer>Build 13 · Net Navi Battle · <span id="perfFoot"></span></footer>
+    <footer>Build 14 · Net Navi Battle · <span id="perfFoot"></span></footer>
   </div>
 </div>
 
@@ -345,7 +345,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 13
+   Net Navi Battle — Build 14
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -384,6 +384,7 @@ const COLORS = [
 const CHIPS = {
   cannon: { name:"Cannon", icon:"◎", desc:"50 dmg shot",  css:"linear-gradient(180deg,#e07b1f,#a34d08)" },
   sword:  { name:"Sword",  icon:"⚔", desc:"60 dmg ahead", css:"linear-gradient(180deg,#3f7fe0,#1f4a9e)" },
+  widesword: { name:"Wide Sword", icon:"🗡", desc:"60 dmg column", css:"linear-gradient(180deg,#2e9be0,#145a9e)" },
   bomb:   { name:"Bomb",   icon:"●", desc:"45 dmg 3×3",   css:"linear-gradient(180deg,#8c4de0,#55279e)" },
   heal:   { name:"Heal",   icon:"+", desc:"Restore 70",   css:"linear-gradient(180deg,#1fae5f,#0f7038)" },
   aegis:  { name:"Aegis",  icon:"⛨", desc:"Invincible 2.5s", css:"linear-gradient(180deg,#1597b8,#0b5f78)" }
@@ -665,6 +666,12 @@ function applyInput(slot, action, arg) {
       const tc = p.c + dir, tr = p.r;
       emit({ k: "sword", slot, c: tc, r: tr });
       if (foe.c === tc && foe.r === tr) damage(1 - slot, 60, foe.c, foe.r);
+    } else if (key === "widesword") {
+      // Wide Sword: like Sword, but slashes the whole column in front —
+      // the square ahead plus the panels above and below it.
+      const tc = p.c + dir;
+      emit({ k: "widesword", slot, c: tc, r: p.r });
+      if (foe.c === tc) damage(1 - slot, 60, foe.c, foe.r);
     } else if (key === "bomb") {
       state.bombs.push({ id: state.nextId++, owner: slot, c: foe.c, r: foe.r, explodeAt: t + 900 });
     } else if (key === "heal") {
@@ -1159,6 +1166,7 @@ let shake = 0;
    so it plays on hit AND on miss, for host, guest and CPU alike. */
 const slashes = [];
 const swordAnimAt = [-1e9, -1e9];   // local start time of each Navi's sword swing
+const swordWide = [false, false];    // current swing is a Wide Sword (bigger arc)
 function spawnSlash(c, r, slot, delay) {
   const w = panelToWorld(c, r);
   const dir = slot === 0 ? 1 : -1;
@@ -1219,13 +1227,17 @@ function processEvent(ev) {
   switch (ev.k) {
     case "shoot":   sfx.shoot(); burst(w.x, 1.15, w.z, 0xffe95e, 5, 1.6, .3, 1); break;
     case "charged": sfx.charged(); burst(w.x, 1.15, w.z, 0xffd23e, 18, 3, .5, 2); shake = Math.max(shake, .12); break;
-    case "sword": {
+    case "sword":
+    case "widesword": {
       // Right arm transforms into a sword buster, winds up, then slashes;
-      // the slash mark appears ~0.3s in, hit or miss.
+      // the slash mark appears ~0.3s in, hit or miss. Wide Sword marks
+      // all three panels in the column in front.
       swordAnimAt[ev.slot] = now();
+      swordWide[ev.slot] = ev.k === "widesword";
       const uw = panelToWorld(ev.c - (ev.slot === 0 ? 1 : -1), ev.r);
       burst(uw.x, 1.25, uw.z, 0x53c8ff, 14, 2.2, .35, 1.6);   // transform sparkle
-      spawnSlash(ev.c, ev.r, ev.slot, 0.3);
+      if (ev.k === "widesword") for (let r = 0; r < ROWS; r++) spawnSlash(ev.c, r, ev.slot, 0.3);
+      else spawnSlash(ev.c, ev.r, ev.slot, 0.3);
       break;
     }
     case "chip":    sfx.chip(); burst(w.x, 1.6, w.z, col, 12, 2, .5, 2.6); break;
@@ -1421,15 +1433,17 @@ function animateNavi(navi, v, slot, t, dt) {
       navi.torso.rotation.y = 0.35 * k;
     } else if (swordAgo < 400) {     // slash down across the body
       const k = ease((swordAgo - 210) / 190);
+      const amp = swordWide[slot] ? 1.35 : 1;   // Wide Sword swings a bigger arc
       navi.armR.rotation.x = -2.35 + (-0.55 + 2.35) * k;
-      navi.armR.rotation.z = 0.55 + (-0.75 - 0.55) * k;
-      navi.torso.rotation.y = 0.35 + (-0.35 - 0.35) * k;
+      navi.armR.rotation.z = 0.55 * amp + (-0.75 * amp - 0.55 * amp) * k;
+      navi.torso.rotation.y = 0.35 * amp + (-0.35 * amp - 0.35 * amp) * k;
       navi.group.position.x += dir * 0.3 * Math.sin(k * Math.PI);   // lunge
     } else {                         // recover
       const k = ease((swordAgo - 400) / 300);
       navi.armR.rotation.x = -0.55 + (swing * 0.8 + 0.55) * k;
-      navi.armR.rotation.z = -0.75 * (1 - k);
-      navi.torso.rotation.y = -0.35 * (1 - k);
+      const amp = swordWide[slot] ? 1.35 : 1;
+      navi.armR.rotation.z = -0.75 * amp * (1 - k);
+      navi.torso.rotation.y = -0.35 * amp * (1 - k);
     }
   } else if (navi.swordBlade.visible) {
     navi.swordBlade.visible = false;
@@ -1712,7 +1726,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 13;
+const CURRENT_BUILD = 14;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
