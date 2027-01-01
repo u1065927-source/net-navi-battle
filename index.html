@@ -480,12 +480,12 @@
       </div>
 
       <div class="panel howto">
-        <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row. Elemental swords slash a column for 80 — double if they beat your opponent's element (your colour is your element: Cyan=Aqua, Red=Fire, Green=Wood, Gold=Elec). <b>Cust Sword</b> hits harder the fuller your CUSTOM gauge is. <b>Step Sword</b> dashes you to the front, then slashes. Hold <b>Sword + Wide Sword + Long Sword</b> together and use one for the <b>Life Sword</b> combo: 200 damage across the 2×3 area in front!
+        <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row. Elemental swords slash a column for 80 — double if they beat your opponent's element (your colour is your element: Cyan=Aqua, Red=Fire, Green=Wood, Gold=Elec). <b>Cust Sword</b> hits harder the fuller your CUSTOM gauge is. <b>Step Sword</b> jumps you two panels forward, then slashes the column in front. Hold <b>Sword + Wide Sword + Long Sword</b> together and use one for the <b>Life Sword</b> combo: 200 damage across the 2×3 area in front!
         Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
         Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
       </div>
-      <footer>Build 18 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 19 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -498,7 +498,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 18
+   Net Navi Battle — Build 19
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -547,7 +547,7 @@ const CHIPS = {
   elecsword: { name:"Elec Sword", icon:"⚡", desc:"80 dmg column", css:"linear-gradient(180deg,#e0c01f,#9e7d08)" },
   woodsword: { name:"Wood Sword", icon:"🌿", desc:"80 dmg column", css:"linear-gradient(180deg,#2fae4f,#146b2e)" },
   custsword: { name:"Cust Sword", icon:"⚔", desc:"Gauge dmg column", css:"linear-gradient(180deg,#8c4de0,#55279e)" },
-  stepsword: { name:"Step Sword", icon:"👟", desc:"90 dmg step+column", css:"linear-gradient(180deg,#1597b8,#0b5f78)" },
+  stepsword: { name:"Step Sword", icon:"👟", desc:"90 dmg jump 2+column", css:"linear-gradient(180deg,#1597b8,#0b5f78)" },
   bomb:   { name:"Bomb",   icon:"●", desc:"45 dmg 3×3",   css:"linear-gradient(180deg,#8c4de0,#55279e)" },
   heal:   { name:"Heal",   icon:"+", desc:"Restore 70",   css:"linear-gradient(180deg,#1fae5f,#0f7038)" },
   aegis:  { name:"Aegis",  icon:"⛨", desc:"Invincible 2.5s", css:"linear-gradient(180deg,#1597b8,#0b5f78)" }
@@ -877,9 +877,9 @@ function applyInput(slot, action, arg) {
       emit({ k: "custsword", slot, c: tc, r: p.r });
       if (foe.c === tc) damage(1 - slot, dmg, foe.c, foe.r);
     } else if (key === "stepsword") {
-      // Step Sword: dash to your front column, then wide-slash the column
-      // in front of you.
-      p.c = slot === 0 ? 2 : 3; p.moveAt = t;
+      // Step Sword: jump two panels forward (even into enemy territory),
+      // then wide-slash the column in front of the landing square.
+      p.c = clamp(p.c + dir * 2, 0, COLS - 1); p.moveAt = t;
       const tc = p.c + dir;
       emit({ k: "stepsword", slot, c: tc, r: p.r });
       if (foe.c === tc) damage(1 - slot, 90, foe.c, foe.r);
@@ -1386,6 +1386,7 @@ const swordWide = [false, false];    // current swing is a Wide Sword (bigger ar
 const swordLong = [false, false];    // current swing is a Long Sword (thrust, longer blade)
 const swordBig = [false, false];     // current swing is Life Sword (huge blade)
 const swordTint = [0x53c8ff, 0x53c8ff];   // blade/slash colour for current swing
+const stepJumpAt = [-1e9, -1e9];          // local start time of Step Sword jump
 function spawnSlash(c, r, slot, delay, tint) {
   const w = panelToWorld(c, r);
   const dir = slot === 0 ? 1 : -1;
@@ -1460,6 +1461,7 @@ function processEvent(ev) {
       swordWide[ev.slot] = ev.k !== "sword" && ev.k !== "longsword";
       swordLong[ev.slot] = ev.k === "longsword";
       swordBig[ev.slot] = ev.k === "lifesword";
+      if (ev.k === "stepsword") stepJumpAt[ev.slot] = now();
       swordTint[ev.slot] = ev.k === "elemsword" ? (ELEMENT_TINT[ev.element] || 0x53c8ff)
         : ev.k === "lifesword" ? 0xffd23e
         : ev.k === "custsword" ? 0xc05eff : 0x53c8ff;
@@ -1650,6 +1652,8 @@ function animateNavi(navi, v, slot, t, dt) {
   const moving = v.moveAgo < 320;
   const bob = v.dead ? 0 : Math.sin(t * 3.2 + slot * 2) * 0.055 + (moving ? Math.abs(Math.sin(t * 16)) * 0.09 : 0);
   navi.group.position.set(navi.disp.x, bob, navi.disp.z);
+  const jumpAgo = now() - stepJumpAt[slot];
+  if (jumpAgo >= 0 && jumpAgo < 380) navi.group.position.y += Math.sin(jumpAgo / 380 * Math.PI) * 0.85;   // Step Sword leap
   const swing = moving ? Math.sin(t * 17) * 0.75 : Math.sin(t * 3.2 + slot * 2) * 0.12;
   navi.legL.rotation.x = swing; navi.legR.rotation.x = -swing;
   navi.armL.rotation.x = -swing * 0.8;
@@ -1996,7 +2000,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 18;
+const CURRENT_BUILD = 19;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
