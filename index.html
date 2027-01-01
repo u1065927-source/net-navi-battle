@@ -328,12 +328,12 @@
     </div>
 
     <div class="panel howto">
-      <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included.
+      <b>How to battle:</b> hold the D-pad to keep moving around your 3×3 panels to dodge — slide your thumb to change direction without lifting, and tap chips or BUSTER with your other thumb at the same time. <b>BUSTER</b> shoots down your row. <b>Sword</b> turns your right arm into a sword buster and slashes the square directly in front of you — the slash shows whether it hits or misses, so step up close before using it. <b>Wide Sword</b> slashes the whole column in front of you, above and below included. <b>Long Sword</b> reaches three squares straight ahead in your row.
       Hold <b>CHARGE</b> then release for a heavy shot. <b>SHIELD</b> blocks briefly.
       Tap a <b>chip</b> to use it; when the CUSTOM gauge is full, tap <b>New chips</b> for a fresh hand.
       First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J buster, K shield, hold L charge, 1–3 chips, R redraw.
     </div>
-    <footer>Build 14 · Net Navi Battle · <span id="perfFoot"></span></footer>
+    <footer>Build 15 · Net Navi Battle · <span id="perfFoot"></span></footer>
   </div>
 </div>
 
@@ -345,7 +345,7 @@
 <script>
 "use strict";
 /* =====================================================================
-   Net Navi Battle — Build 14
+   Net Navi Battle — Build 15
    Single-file online 3D battler. Host-authoritative over a PeerJS
    WebRTC data channel; guest sends inputs, host broadcasts state ~20Hz.
    Original characters/assets only, built from Three.js primitives.
@@ -385,6 +385,7 @@ const CHIPS = {
   cannon: { name:"Cannon", icon:"◎", desc:"50 dmg shot",  css:"linear-gradient(180deg,#e07b1f,#a34d08)" },
   sword:  { name:"Sword",  icon:"⚔", desc:"60 dmg ahead", css:"linear-gradient(180deg,#3f7fe0,#1f4a9e)" },
   widesword: { name:"Wide Sword", icon:"🗡", desc:"60 dmg column", css:"linear-gradient(180deg,#2e9be0,#145a9e)" },
+  longsword: { name:"Long Sword", icon:"⚔", desc:"60 dmg 3 ahead", css:"linear-gradient(180deg,#3f6fe0,#1a3f9e)" },
   bomb:   { name:"Bomb",   icon:"●", desc:"45 dmg 3×3",   css:"linear-gradient(180deg,#8c4de0,#55279e)" },
   heal:   { name:"Heal",   icon:"+", desc:"Restore 70",   css:"linear-gradient(180deg,#1fae5f,#0f7038)" },
   aegis:  { name:"Aegis",  icon:"⛨", desc:"Invincible 2.5s", css:"linear-gradient(180deg,#1597b8,#0b5f78)" }
@@ -672,6 +673,12 @@ function applyInput(slot, action, arg) {
       const tc = p.c + dir;
       emit({ k: "widesword", slot, c: tc, r: p.r });
       if (foe.c === tc) damage(1 - slot, 60, foe.c, foe.r);
+    } else if (key === "longsword") {
+      // Long Sword: like Sword, but reaches three squares straight ahead
+      // in the user's row.
+      emit({ k: "longsword", slot, c: p.c, r: p.r });
+      if (foe.r === p.r && (foe.c - p.c) * dir >= 1 && (foe.c - p.c) * dir <= 3)
+        damage(1 - slot, 60, foe.c, foe.r);
     } else if (key === "bomb") {
       state.bombs.push({ id: state.nextId++, owner: slot, c: foe.c, r: foe.r, explodeAt: t + 900 });
     } else if (key === "heal") {
@@ -1167,6 +1174,7 @@ let shake = 0;
 const slashes = [];
 const swordAnimAt = [-1e9, -1e9];   // local start time of each Navi's sword swing
 const swordWide = [false, false];    // current swing is a Wide Sword (bigger arc)
+const swordLong = [false, false];    // current swing is a Long Sword (thrust, longer blade)
 function spawnSlash(c, r, slot, delay) {
   const w = panelToWorld(c, r);
   const dir = slot === 0 ? 1 : -1;
@@ -1228,15 +1236,25 @@ function processEvent(ev) {
     case "shoot":   sfx.shoot(); burst(w.x, 1.15, w.z, 0xffe95e, 5, 1.6, .3, 1); break;
     case "charged": sfx.charged(); burst(w.x, 1.15, w.z, 0xffd23e, 18, 3, .5, 2); shake = Math.max(shake, .12); break;
     case "sword":
-    case "widesword": {
+    case "widesword":
+    case "longsword": {
       // Right arm transforms into a sword buster, winds up, then slashes;
       // the slash mark appears ~0.3s in, hit or miss. Wide Sword marks
       // all three panels in the column in front.
       swordAnimAt[ev.slot] = now();
       swordWide[ev.slot] = ev.k === "widesword";
-      const uw = panelToWorld(ev.c - (ev.slot === 0 ? 1 : -1), ev.r);
+      swordLong[ev.slot] = ev.k === "longsword";
+      const dir = ev.slot === 0 ? 1 : -1;
+      const uw = panelToWorld(ev.k === "longsword" ? ev.c : ev.c - dir, ev.r);
       burst(uw.x, 1.25, uw.z, 0x53c8ff, 14, 2.2, .35, 1.6);   // transform sparkle
       if (ev.k === "widesword") for (let r = 0; r < ROWS; r++) spawnSlash(ev.c, r, ev.slot, 0.3);
+      else if (ev.k === "longsword") {
+        // Slash marks ripple down the three squares ahead in the row
+        for (let step = 1; step <= 3; step++) {
+          const tc = ev.c + dir * step;
+          if (tc >= 0 && tc < COLS) spawnSlash(tc, ev.r, ev.slot, 0.3 + (step - 1) * 0.08);
+        }
+      }
       else spawnSlash(ev.c, ev.r, ev.slot, 0.3);
       break;
     }
@@ -1421,29 +1439,43 @@ function animateNavi(navi, v, slot, t, dt) {
     const tk = swordAgo < 170 ? ease(swordAgo / 170)
              : swordAgo > 540 ? 1 - ease((swordAgo - 540) / 160) : 1;
     navi.swordBlade.visible = tk > 0.02;
-    navi.swordBlade.scale.set(1, 1, Math.max(0.01, tk));
+    navi.swordBlade.scale.set(1, 1, Math.max(0.01, tk) * (swordLong[slot] ? 1.65 : 1));
     const ck = Math.max(0.01, 1 - tk);
     navi.cannon.visible = navi.muzzle.visible = tk < 0.95;
     navi.cannon.scale.setScalar(ck); navi.muzzle.scale.setScalar(ck);
     navi.chargeOrb.visible = false;
-    if (swordAgo < 210) {            // wind up overhead
+    if (swordAgo < 210) {            // wind up overhead (Long Sword pulls back)
       const k = ease(swordAgo / 210);
-      navi.armR.rotation.x = -0.4 + (-2.35 + 0.4) * k;
-      navi.armR.rotation.z = 0.55 * k;
-      navi.torso.rotation.y = 0.35 * k;
-    } else if (swordAgo < 400) {     // slash down across the body
+      if (swordLong[slot]) {
+        navi.armR.rotation.x = -0.4 + (-0.15 + 0.4) * k;
+        navi.armR.rotation.z = 0.25 * k;
+        navi.torso.rotation.y = 0.3 * k;
+      } else {
+        navi.armR.rotation.x = -0.4 + (-2.35 + 0.4) * k;
+        navi.armR.rotation.z = 0.55 * k;
+        navi.torso.rotation.y = 0.35 * k;
+      }
+    } else if (swordAgo < 400) {     // slash down across the body (Long Sword thrusts)
       const k = ease((swordAgo - 210) / 190);
       const amp = swordWide[slot] ? 1.35 : 1;   // Wide Sword swings a bigger arc
-      navi.armR.rotation.x = -2.35 + (-0.55 + 2.35) * k;
-      navi.armR.rotation.z = 0.55 * amp + (-0.75 * amp - 0.55 * amp) * k;
-      navi.torso.rotation.y = 0.35 * amp + (-0.35 * amp - 0.35 * amp) * k;
-      navi.group.position.x += dir * 0.3 * Math.sin(k * Math.PI);   // lunge
+      if (swordLong[slot]) {
+        navi.armR.rotation.x = -0.15 + (-1.5 + 0.15) * k;
+        navi.armR.rotation.z = 0.25 * (1 - k);
+        navi.torso.rotation.y = 0.3 + (-0.3 - 0.3) * k;
+        navi.group.position.x += dir * 0.45 * Math.sin(k * Math.PI);   // thrust lunge
+      } else {
+        navi.armR.rotation.x = -2.35 + (-0.55 + 2.35) * k;
+        navi.armR.rotation.z = 0.55 * amp + (-0.75 * amp - 0.55 * amp) * k;
+        navi.torso.rotation.y = 0.35 * amp + (-0.35 * amp - 0.35 * amp) * k;
+        navi.group.position.x += dir * 0.3 * Math.sin(k * Math.PI);   // lunge
+      }
     } else {                         // recover
       const k = ease((swordAgo - 400) / 300);
-      navi.armR.rotation.x = -0.55 + (swing * 0.8 + 0.55) * k;
+      const fromX = swordLong[slot] ? -1.5 : -0.55;
+      navi.armR.rotation.x = fromX + (swing * 0.8 - fromX) * k;
       const amp = swordWide[slot] ? 1.35 : 1;
-      navi.armR.rotation.z = -0.75 * amp * (1 - k);
-      navi.torso.rotation.y = -0.35 * amp * (1 - k);
+      navi.armR.rotation.z = swordLong[slot] ? 0 : -0.75 * amp * (1 - k);
+      navi.torso.rotation.y = (swordLong[slot] ? -0.3 : -0.35 * amp) * (1 - k);
     }
   } else if (navi.swordBlade.visible) {
     navi.swordBlade.visible = false;
@@ -1726,7 +1758,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 14;
+const CURRENT_BUILD = 15;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {

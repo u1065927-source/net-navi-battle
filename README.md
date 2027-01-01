@@ -1,4 +1,4 @@
-# Net Navi Battle — Build 14
+# Net Navi Battle — Build 15
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
@@ -16,7 +16,7 @@ the icon PNGs make it installable (below).
 - **Practice vs CPU** works solo with no connection.
 - Battle: each Navi owns a 3×3 side of a 6×3 panel arena. Move to dodge,
   Buster shots, hold-to-charge heavy shot, Shield, and a 3-chip hand
-  (Cannon, Sword, Wide Sword, Bomb, Heal, Aegis) with a CUSTOM gauge that refills the hand.
+  (Cannon, Sword, Wide Sword, Long Sword, Bomb, Heal, Aegis) with a CUSTOM gauge that refills the hand.
 - Touch controls on phones; keyboard on desktop (WASD/arrows, J buster,
   K shield, hold L charge, 1–3 chips, R redraw, M mute).
 
