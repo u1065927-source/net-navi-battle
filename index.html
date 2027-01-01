@@ -754,7 +754,7 @@
         <label>NAVI LOOKS — CUSTOMISE YOUR NAVI</label>
         <div class="lookCopy">
           <b>Presets:</b> swipe the hero/villain cards, tap to choose — armour sets
-          are the body in their own proportions, rigid parts animated by the EXE skeleton. <b>Mix &amp; Match:</b> swipe each slot
+          are worn over an adult bodysuit body that fills them, animated by the EXE skeleton. <b>Mix &amp; Match:</b> swipe each slot
           left/right to swap that piece through 13 sources. Cosmetic only, saved on
           this phone; your opponent sees your style in battle. Drag the preview to spin it.
         </div>
@@ -769,7 +769,7 @@
           <button class="presetCard villain formBtn" type="button" data-form="falzar"><span class="presetTag">VILLAIN</span><img src="assets/cards/falzar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">FALZAR</span><small>Beast · wings</small></button>
           <button class="presetCard villain formBtn" type="button" data-form="gregar"><span class="presetTag">VILLAIN</span><img src="assets/cards/gregar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">GREGAR</span><small>Beast · wolf</small></button>
           <button class="presetCard villain formBtn" type="button" data-form="shadowman"><span class="presetTag">VILLAIN</span><img src="assets/cards/shadowman.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">SHADOWMAN</span><small>Ninja · Muramasa</small></button>
-          <button class="presetCard hero formBtn" type="button" data-form="armour"><span class="presetTag">CUSTOM</span><img src="assets/cards/armour.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">MIX &amp; MATCH</span><small>Armour is the body</small></button>
+          <button class="presetCard hero formBtn" type="button" data-form="armour"><span class="presetTag">CUSTOM</span><img src="assets/cards/armour.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">MIX &amp; MATCH</span><small>Body + armour mix</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-normal"><span class="presetTag">HERO</span><img src="assets/cards/x-normal.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">NORMAL</span><small>X1 · base</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-light"><span class="presetTag">HERO</span><img src="assets/cards/x-light.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">LIGHT</span><small>X1</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-giga"><span class="presetTag">HERO</span><img src="assets/cards/x-giga.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">GIGA</span><small>X2</small></button>
@@ -845,7 +845,7 @@
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 47 · Net Navi Battle · <span id="perfFoot"></span></footer>
+      <footer>Build 48 · Net Navi Battle · <span id="perfFoot"></span></footer>
     </div>
   </div>
 </div>
@@ -2976,45 +2976,123 @@ function attachArmourParts(navi, look) {
     (parent ? pivots[parent] : rig).add(p);
     pivots[name] = p;
   }
-  /* Dark joint balls hide gaps when rigid parts rotate apart. */
-  const jointMat = new THREE.MeshStandardMaterial({ color: 0x141a2e,
-    roughness: 0.6, metalness: 0.3 });
-  for (const [name, r] of [["shL", .06], ["shR", .06], ["elL", .05], ["elR", .05],
-                           ["hipL", .065], ["hipR", .065], ["kneeL", .06], ["kneeR", .06],
-                           ["ankL", .045], ["ankR", .045], ["head", .05]]) {
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), jointMat);
-    ball.castShadow = true;
-    pivots[name].add(ball);
-  }
-  /* Dark bodysuit under-structure: segmentation kept armour shells
-     only, so rigid rotation opened gaps at waist/thighs/arms.
-     Capsule segments joint-to-joint fill the body under the armour. */
-  const suitMat = new THREE.MeshStandardMaterial({ color: 0x101830,
-    roughness: 0.75, metalness: 0.15 });
-  const suitSeg = (from, to, r, zScale) => {
+  /* Build 48: a proper adult body that FILLS the armour.
+     Anthony: "Instead of rigid armour, how about a body that fills
+     the armours?" So: an adult-proportioned (~7.5 heads) dark
+     bodysuit body in armour space (height 1.8) — profile-surface
+     torso (pelvis/waist/ribcage/pecs/traps/neck), tapered muscle
+     limbs, deltoids, fists, head with face — sized to the armour
+     shells (torso half-width ~0.21, thigh guards ~0.14) so shells
+     sit ON the body as worn equipment and every gap (waist, neck,
+     elbows, knees, between thigh guards) is filled by suit, never
+     floating pieces or a second model. Body segments parent to the
+     same joint pivots as the armour parts, so body+armour animate
+     together from the EXE clip deltas. No chibi anywhere. */
+  const suitMat = new THREE.MeshStandardMaterial({ color: 0x16264a,
+    roughness: 0.62, metalness: 0.22 });
+  const suitHi = new THREE.MeshStandardMaterial({ color: 0x1d2a52,
+    roughness: 0.55, metalness: 0.25 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xe8b48f,
+    roughness: 0.65, metalness: 0.0 });
+  const addBody = (pivot, mesh) => { mesh.castShadow = true;
+    mesh.receiveShadow = true; pivots[pivot].add(mesh); return mesh; };
+  /* Elliptical profile surface: rings [y, rx, rz, zOff] revolved
+     around Y, smooth normals, capped ends. */
+  const profileGeo = (rings, seg) => {
+    seg = seg || 20;
+    const pos = [], idx = [];
+    rings.forEach(([y, rx, rz, zo]) => {
+      for (let i = 0; i <= seg; i++) {
+        const a = i / seg * Math.PI * 2;
+        pos.push(Math.cos(a) * rx, y, Math.sin(a) * rz + (zo || 0));
+      }
+    });
+    for (let r = 0; r < rings.length - 1; r++)
+      for (let i = 0; i < seg; i++) {
+        const a = r * (seg + 1) + i, b = a + seg + 1;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    return geo;
+  };
+  /* Tapered muscle tube joint->joint with a bulge profile. Local
+     +Y along the segment, origin at `from` joint. */
+  const limbGeo = (len, r0, rBulge, r1) => profileGeo([
+    [-0.03, r0 * 0.82, r0 * 0.82, 0], [0, r0, r0, 0],
+    [len * 0.32, rBulge, rBulge * 0.94, 0],
+    [len * 0.62, (rBulge + r1) / 2, (rBulge + r1) / 2 * 0.94, 0],
+    [len, r1, r1, 0], [len + 0.03, r1 * 0.8, r1 * 0.8, 0]], 16);
+  const limb = (from, to, r0, rBulge, r1, mat) => {
     const a = V(ARMOUR_JOINTS[from]), b = V(ARMOUR_JOINTS[to]);
     const dir = b.clone().sub(a), len = dir.length();
-    const geo = THREE.CapsuleGeometry
-      ? new THREE.CapsuleGeometry(r, Math.max(0.01, len - r * 0.6), 4, 12)
-      : new THREE.CylinderGeometry(r, r, len, 12);
-    const m = new THREE.Mesh(geo, suitMat);
-    m.castShadow = true;
-    m.position.copy(dir).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-    if (zScale) m.scale.z = zScale;
-    pivots[from].add(m);
+    const m = new THREE.Mesh(limbGeo(len, r0, rBulge, r1), mat || suitMat);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0),
+      dir.clone().normalize());
+    return addBody(from, m);
   };
-  suitSeg("pelvis", "chest", 0.145, 0.72);       // torso core
-  suitSeg("chest", "head", 0.055);               // neck
-  suitSeg("chest", "shL", 0.055); suitSeg("chest", "shR", 0.055);
-  suitSeg("shL", "elL", 0.058); suitSeg("shR", "elR", 0.058);
-  suitSeg("elL", "wrL", 0.052); suitSeg("elR", "wrR", 0.052);
-  suitSeg("pelvis", "hipL", 0.075); suitSeg("pelvis", "hipR", 0.075);
-  suitSeg("hipL", "kneeL", 0.082); suitSeg("hipR", "kneeR", 0.082);
-  suitSeg("kneeL", "ankL", 0.068); suitSeg("kneeR", "ankR", 0.068);
-  const pelvisBall = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), suitMat);
-  pelvisBall.scale.set(1.15, 0.8, 0.8); pelvisBall.castShadow = true;
-  pivots.pelvis.add(pelvisBall);
+  const ball = (pivot, r, x, y, z, sx, sy, sz, mat) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14),
+      mat || suitMat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.scale.set(sx || 1, sy || 1, sz || 1);
+    return addBody(pivot, m);
+  };
+  /* Torso in two overlapping profile pieces so waist bend works:
+     pelvis piece (hips->waist) on pelvis pivot, chest piece
+     (waist->neck) on chest pivot. Chest rx 0.20 fills the torso
+     shell (half-width 0.21, fit-scaled 1.16) without poking out. */
+  addBody("pelvis", new THREE.Mesh(profileGeo([
+    [-0.17, 0.095, 0.078, 0], [-0.10, 0.14, 0.1, 0],
+    [-0.02, 0.152, 0.104, 0], [0.07, 0.132, 0.092, 0],
+    [0.15, 0.124, 0.087, 0], [0.22, 0.134, 0.092, 0]], 22), suitMat));
+  addBody("chest", new THREE.Mesh(profileGeo([
+    [-0.14, 0.128, 0.089, 0], [-0.05, 0.142, 0.097, 0],
+    [0.04, 0.166, 0.107, 0.002], [0.12, 0.18, 0.114, 0.003],
+    [0.19, 0.176, 0.108, 0.002], [0.25, 0.15, 0.096, 0],
+    [0.30, 0.115, 0.085, -0.004], [0.34, 0.062, 0.058, 0],
+    [0.40, 0.055, 0.052, 0]], 22), suitMat));
+  /* Pecs + abs relief under the chest shell. */
+  ball("chest", 0.07, -0.075, 0.13, 0.062, 1.05, 0.85, 0.5, suitHi);
+  ball("chest", 0.07, 0.075, 0.13, 0.062, 1.05, 0.85, 0.5, suitHi);
+  ball("pelvis", 0.075, 0, 0.10, 0.048, 1.15, 1.25, 0.55, suitHi);
+  /* Glutes / hip fill between thigh guards. */
+  ball("pelvis", 0.095, -0.085, -0.07, -0.045, 1, 1.1, 0.95);
+  ball("pelvis", 0.095, 0.085, -0.07, -0.045, 1, 1.1, 0.95);
+  /* Neck + head: skull/jaw in suit-dark, skin face front so open
+     helmets show a face; closed helmets simply cover it. */
+  limb("chest", "head", 0.058, 0.06, 0.052);
+  ball("head", 0.108, 0, 0.175, -0.008, 0.92, 1.18, 1.0);
+  ball("head", 0.082, 0, 0.085, 0.018, 0.88, 0.95, 0.92);
+  ball("head", 0.078, 0, 0.14, 0.022, 0.8, 1.02, 0.72, skinMat);
+  for (const sd of [-1, 1]) {   // glowing eyes on the face
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0x54f2ff }));
+    eye.position.set(sd * 0.032, 0.17, 0.082);
+    eye.scale.set(1.25, 0.8, 0.5);
+    pivots.head.add(eye);
+  }
+  /* Arms: deltoid caps fill shoulder pads, tapered upper/forearm,
+     glove fists at wrists. */
+  for (const s of ["L", "R"]) {
+    ball("sh" + s, 0.088, 0, 0.015, 0, 1, 1.12, 1);
+    limb("sh" + s, "el" + s, 0.072, 0.084, 0.056);
+    ball("el" + s, 0.056, 0, 0, 0);
+    limb("el" + s, "wr" + s, 0.06, 0.074, 0.042);
+    ball("wr" + s, 0.056, 0, -0.045, 0.008, 0.92, 1.18, 1.02, suitHi);
+    ball("wr" + s, 0.04, 0, -0.095, 0.02, 1.05, 0.8, 1.05, suitHi);
+  }
+  /* Legs: thigh/calf muscle fills the guards, foot fills boot. */
+  for (const s of ["L", "R"]) {
+    ball("hip" + s, 0.105, 0, 0.01, 0, 1, 1.15, 1);
+    limb("hip" + s, "knee" + s, 0.092, 0.102, 0.068);
+    ball("knee" + s, 0.07, 0, 0, 0.012, 1, 1, 0.95);
+    limb("knee" + s, "ank" + s, 0.076, 0.088, 0.046);
+    ball("ank" + s, 0.05, 0, -0.02, -0.01);
+    const foot = ball("ank" + s, 0.062, 0, -0.155, 0.055, 0.95, 0.72, 2.15);
+    foot.castShadow = true;
+  }
   const vertCount = o => { let c = 0;
     if (o) o.traverse(m => { if (m.isMesh) c += m.geometry.attributes.position.count; });
     return c; };
@@ -3221,7 +3299,7 @@ function updateChipFx(dt) {
 function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const formLook = sanitizeLook(lookIn);
   if (formLook.form.startsWith("x-") || formLook.form === "armour") loadArmourParts();
-  /* Build 47: armour IS the body — rigid parts on pivots driven by
+  /* Build 48: adult body fills the armour — body+shells on pivots driven by
      the hidden EXE skeleton. Full sets = all parts of one source,
      exactly like Mix & Match. Statue assembly only if EXE missing. */
   if ((formLook.form.startsWith("x-") || formLook.form === "armour") &&
@@ -5309,9 +5387,9 @@ function renderLooks() {
       falzar: "FORM: FALZAR — beast form (statue pose, effects still fire).",
       gregar: "FORM: GREGAR — beast form. The CPU fights as Gregar too.",
       shadowman: "FORM: SHADOWMAN — ninja Navi with Muramasa, full skeletal animation (idle, slash, heavy, win, hit, logout).",
-      armour: "FORM: MIX & MATCH — armour is the body, rigid parts animated by the EXE skeleton. Swipe each slot below." }[myLook.form || "exe"] ||
+      armour: "FORM: MIX & MATCH — adult body fills the armour, animated by the EXE skeleton. Swipe each slot below." }[myLook.form || "exe"] ||
     ("FORM: " + (myLook.form || "").replace("x-", "").toUpperCase() +
-     " — full set, armour is the body.");
+     " — full set over the adult body.");
   if (rookieState) rookieState.textContent =
     "MIX: " + LOOK_PARTS.map(p => p.label + " " + ARMOURS[myLook[p.key]].label).join(" · ");
   /* Centre the active preset card in the deck (no page scroll). */
@@ -5579,7 +5657,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 47;
+const CURRENT_BUILD = 48;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
