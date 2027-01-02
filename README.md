@@ -1,9 +1,80 @@
-# Net Navi Battle — Build 61
+# Net Navi Battle — Build 64
 
 A single-file, phone-first 3D NetNavi-style battle game. Original characters
 built from Three.js primitives — no copied MegaMan art or assets.
 No build step. `index.html` is the game; `manifest.webmanifest`, `sw.js` and
 the icon PNGs make it installable (below).
+
+## Build 64 — ShadowMan's red back weapons are the weapons
+
+- Anthony correction: no added blades at all. The big red things
+  already on ShadowMan's back ARE his weapons. The right-hand one
+  (Scarf_R-weighted triangles of the body mesh) is split at runtime
+  into its own skinned mesh sharing the skeleton: at idle it sits
+  exactly where modelled on his back; a sword chip draws it into
+  his right hand, swings, and returns it to the exact back spot.
+  The other red weapon stays on his back throughout. The built-in
+  muramasa mesh stays hidden; Build 62/63 added blades removed.
+- ShadowMan card regenerated from the idle preview (red weapons
+  on his back, no added swords).
+
+## Build 63 — ShadowMan's original red Muramasa, odd presets polished
+
+- ShadowMan: both back blades are now his ORIGINAL red Muramasa
+  swords — actual geometry + sword texture extracted at runtime
+  from `shadowman.glb` (the wrist-weighted katana of the muramasa
+  mesh), tinted red, crossed sheathed on his back, hands empty.
+  A sword chip draws ONE with his right hand; the blade stays red,
+  chip colour is only a glow over it during the swing. It draws
+  like a real sword instead of growing out of his hand.
+- Odd-preset polish (full 38-preset re-audit): Lan's bones
+  (`Left shoulder_09`/`arm_010`/`leg_00`) never matched the
+  re-pose patterns, so he stayed T-pose — fixed. `hand` matched
+  Hand mesh nodes ahead of wrist bones, misaligning later
+  skeletons in multi-character files — wrist only now. Sideways
+  sign is taken against each skeleton's own pelvis (multi-char
+  files offset skeletons in X), fixing Colonel/X/Zero mirrored
+  arms and profile statues. Every skeleton's torso is uprighted
+  (paired one pelvis + one neck per skeleton). Clavicles droop
+  so shoulder pads angle down; Aeolus wing units droop too.
+- Colour: source textures baked with saturation/contrast (washed
+  pale under ACES); armour materials vivid not washed; mix/shell
+  suit + joint balls use saturation-pushed slot colours (grey/
+  black void before) and smaller joint balls; Starter Rookie
+  palettes deepened and white shells tinted toward the palette.
+- Preview auto-frame padding increased (wings/discs/leap poses
+  were edge-cropped). `?sword=draw|attack` screenshot switch fixed.
+- All 32 preset cards regenerated from the polished preview.
+- Remaining source-design limits: Aeolus Model H shoulder blades
+  still angle out (original wing units), BreakMan is a decimated
+  leap statue with his source-missing leg, Red Joker discs /
+  Black Ace + Beast Soul wings are huge in the source models,
+  Falzar idles airborne, Dive-source legs are thin.
+
+## Build 62 — every preset audited and fixed, cards match previews
+
+- Full preset audit (all 32 cards + 6 starters, preview beside card).
+  Root causes fixed: (1) parts with different texture images were
+  concatenated into one mesh, so UVs sampled the wrong atlas (X/Zero
+  rendered white) — parts now split per texture image; (2) rigged
+  sources shipped T-pose/dynamic poses, so full sets read as statues
+  and pivot animation exploded far-from-joint pieces — skeletons are
+  re-posed to a neutral idle stance at build time; (3) missing/tiny
+  pieces borrowed Normal's in full sets (BreakMan's blue bucket foot,
+  borrowed shoulder pads) — borrowing is mix-only now; (4) the 7 static
+  X armours are shell-only models, so they keep the fitted stitched
+  skin as their body, while complete-character sources have no body
+  inside; (5) BreakMan keeps his exact leap assembly with whole-body
+  animation only; (6) heroic base-pose pivot maths actually applies;
+  (7) preview auto-frames to each model's bounds and EXE faces camera;
+  (8) choosing a preset leaves the Starter Rookie behind, and the six
+  starters render as their own palette/body/crest Navi again.
+- All preset cards regenerated from the fixed preview render, so the
+  card underneath matches the model above it.
+- ShadowMan: TWO blades sheathed crossed on his back at idle, hands
+  empty. A sword chip draws ONE with his right hand (over-shoulder
+  arc, chip colour/length on the drawn blade), swings, then returns
+  it to his back. The second blade stays sheathed.
 
 ## Build 61 — mix-and-match rebuilt on one canonical frame
 

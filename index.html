@@ -1030,7 +1030,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
           <button class="presetCard hero formBtn" type="button" data-form="exe"><span class="presetTag">HERO</span><img src="assets/cards/exe.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">EXE</span><small>Rigged · animated</small></button>
           <button class="presetCard villain formBtn" type="button" data-form="falzar"><span class="presetTag">VILLAIN</span><img src="assets/cards/falzar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">FALZAR</span><small>Beast · wings</small></button>
           <button class="presetCard villain formBtn" type="button" data-form="gregar"><span class="presetTag">VILLAIN</span><img src="assets/cards/gregar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">GREGAR</span><small>Beast · wolf</small></button>
-          <button class="presetCard villain formBtn" type="button" data-form="shadowman"><span class="presetTag">VILLAIN</span><img src="assets/cards/shadowman.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">SHADOWMAN</span><small>Ninja · Muramasa</small></button>
+          <button class="presetCard villain formBtn" type="button" data-form="shadowman"><span class="presetTag">VILLAIN</span><img src="assets/cards/shadowman.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">SHADOWMAN</span><small>Ninja · twin back blades</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="armour"><span class="presetTag">CUSTOM</span><img src="assets/cards/armour.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">MIX &amp; MATCH</span><small>Skin + armour mix</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-normal"><span class="presetTag">HERO</span><img src="assets/cards/x-normal.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">NORMAL</span><small>X1 · base</small></button>
           <button class="presetCard hero formBtn" type="button" data-form="x-light"><span class="presetTag">HERO</span><img src="assets/cards/x-light.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><span class="presetName">LIGHT</span><small>X1</small></button>
@@ -1139,7 +1139,7 @@ setTimeout(function() { // absolute failsafe: never trap on boot screen
         Each round you draw <b>4 chips</b>: tap them in the order you want to use them, press <b>OK</b>, then tap the <b>USE chip button</b> in battle to fire them in that order. <b>Combat never stops while you choose</b> — D-pad and buster stay usable, so keep dodging! Selecting a Program Advance combo combines the chips with an animation. When the CUSTOM gauge is full, tap <b>CUSTOM</b> to select again.
         First Navi to drop the other to 0 HP wins. Keyboard: WASD/arrows, J tap/hold buster, K shield, Space use chip, R custom.
       </div>
-      <footer>Build 61 · Net Navi Battle</footer>
+      <footer>Build 64 · Net Navi Battle</footer>
     </div>
   </div>
 </div>
@@ -1580,10 +1580,10 @@ function saveCust() {
    sources; rigid parts on pivots driven by the EXE skeleton, ARE the body
    (EXE meshes hidden). Full sets selectable as complete models. */
 const ARMOURS = [
-  { id:"normal", label:"Normal", short:"Normal" }, { id:"light", label:"Light", short:"Light" },
-  { id:"giga", label:"Giga", short:"Giga" }, { id:"max", label:"Max", short:"Max" },
-  { id:"force", label:"Force", short:"Force" }, { id:"falcon", label:"Falcon", short:"Falcon" },
-  { id:"gaea", label:"Gaea", short:"Gaea" }, { id:"proto", label:"Proto Soul", short:"Proto" },
+  { id:"normal", shell:true, label:"Normal", short:"Normal" }, { id:"light", shell:true, label:"Light", short:"Light" },
+  { id:"giga", shell:true, label:"Giga", short:"Giga" }, { id:"max", shell:true, label:"Max", short:"Max" },
+  { id:"force", shell:true, label:"Force", short:"Force" }, { id:"falcon", shell:true, label:"Falcon", short:"Falcon" },
+  { id:"gaea", shell:true, label:"Gaea", short:"Gaea" }, { id:"proto", label:"Proto Soul", short:"Proto" },
   { id:"colonel", label:"Colonel Soul", short:"Colonel" }, { id:"xzero", label:"X (Zero4)", short:"X" },
   { id:"zero", label:"Zero", short:"Zero" }, { id:"zxvent", label:"ZX Vent", short:"ZX Vent" },
   { id:"zxaile", label:"ZX Aile", short:"ZX Aile" },
@@ -1612,17 +1612,17 @@ const LOOK_PARTS = ["head","torso","shoulders","arms","legs","feet"].map(key => 
    colour stays the element + PET shell colour. */
 const STARTER_ROOKIES = {
   mA: { label:"Male A",   body:"m", crest:"point",   palette:"Grey-blue · Cyan",
-        armour:0x7d93ad, dark:0x46566b, accent:0x18c8f2, ribbon:0x5d718c },
+        armour:0x4a74a8, dark:0x2c3e57, accent:0x18c8f2, ribbon:0x39597e },
   mB: { label:"Male B",   body:"m", crest:"notched", palette:"Sand-grey · Amber",
-        armour:0xb3a58d, dark:0x6f6350, accent:0xff9a1f, ribbon:0x8a7a5f },
+        armour:0x9a7f52, dark:0x57452c, accent:0xff9a1f, ribbon:0x75603c },
   mC: { label:"Male C",   body:"m", crest:"swept",   palette:"Slate-green · Mint",
-        armour:0x4f7d6d, dark:0x33544a, accent:0x3dffa8, ribbon:0x3d6355 },
+        armour:0x2e7d63, dark:0x1e463a, accent:0x3dffa8, ribbon:0x276350 },
   fA: { label:"Female A", body:"f", crest:"point",   palette:"Grey-blue · Cyan",
-        armour:0x7d93ad, dark:0x46566b, accent:0x18c8f2, ribbon:0x5d718c },
+        armour:0x4a74a8, dark:0x2c3e57, accent:0x18c8f2, ribbon:0x39597e },
   fB: { label:"Female B", body:"f", crest:"notched", palette:"Dusty rose · Coral",
-        armour:0xa98a94, dark:0x6d5560, accent:0xff6f91, ribbon:0x856b76 },
+        armour:0x9c5f74, dark:0x573947, accent:0xff6f91, ribbon:0x7a4a5c },
   fC: { label:"Female C", body:"f", crest:"swept",   palette:"Lavender · Violet",
-        armour:0x8d84b8, dark:0x5b5480, accent:0x9d5cff, ribbon:0x6f6796 }
+        armour:0x6a5cae, dark:0x403a68, accent:0x9d5cff, ribbon:0x554a8c }
 };
 function sanitizeLook(look) {
   const out = {};
@@ -1666,7 +1666,7 @@ try { const qp = new URLSearchParams(location.search);
     const o = { form: "armour" };
     LOOK_PARTS.forEach((part, i) => { o[part.key] = isFinite(idx[i]) ? idx[i] : 0; });
     myLook = sanitizeLook(o); }
-  else if (formQ) myLook = sanitizeLook({ ...myLook, form: formQ });
+  else if (formQ) myLook = sanitizeLook({ ...myLook, form: formQ, rookie: 0 });
 } catch(e) {}
 // Harmless preview switch: ?rookie=mA|mB|mC|fA|fB|fC (or =1 for mA)
 // forces that starter for this page load only (nothing saved) —
@@ -3176,11 +3176,82 @@ function buildAnimatedSculptedNavi(o) {
   const bladeTip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.48, 16), bladeMat);
   bladeTip.rotation.x = Math.PI / 2; bladeTip.scale.set(0.3, 1, 1);
   bladeTip.position.z = 1.56; swordBlade.add(bladeTip);
-  /* ShadowMan dual blades: second sword for the other hand, only
-     while a sword chip swings (Anthony). Same material = same
-     chip colour/length scaling in animateNavi. */
+  /* Handle + guard so a held/sheathed sword reads as a sword. */
+  const gripMat = new THREE.MeshStandardMaterial({ color: 0x1a1030,
+    emissive: 0x3a1160, emissiveIntensity: 0.5, roughness: 0.6, metalness: 0.2 });
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.34, 10), gripMat);
+  grip.rotation.x = Math.PI / 2; grip.position.z = -0.12; swordBlade.add(grip);
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.07, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0xc9a227, emissive: 0x6a4d05,
+      emissiveIntensity: 0.6, roughness: 0.35, metalness: 0.8 }));
+  guard.position.z = 0.06; swordBlade.add(guard);
+  /* Build 64 ShadowMan (Anthony): NO added blades. The big red
+     things already on his back ARE his weapons. The right-hand
+     one (Scarf_R-weighted triangles of the body mesh) is split
+     into its own skinned mesh sharing the skeleton: at idle it
+     sits exactly where modelled on his back; a sword chip draws
+     it into his right hand, swings, and returns it. The other
+     red weapon stays on his back. Built-in muramasa stays hidden. */
+  let shadowWeapon = null, shadowWeaponDraw = null, shadowWeaponPivot = null, shadowScarfIdx = -1;
+  if (o.entry && /shadowman/.test(o.entry.file || "")) {
+    let body = null;
+    model.traverse(m => { if (!body && m.isSkinnedMesh &&
+      (m.name || "").toLowerCase() !== "muramasa") body = m; });
+    if (body && body.skeleton && body.geometry.attributes.skinIndex) {
+      const geo = body.geometry, pos = geo.attributes.position;
+      const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+      shadowScarfIdx = body.skeleton.bones.findIndex(
+        b => /^scarf_r$/i.test(b.name || ""));
+      const idx = geo.index ? geo.index.array
+        : Array.from({ length: pos.count }, (_, i) => i);
+      const dom = i => { let bi = 0, bw = -1;
+        for (let k = 0; k < 4; k++) { const w = sw.array[i * 4 + k];
+          if (w > bw) { bw = w; bi = si.array[i * 4 + k]; } } return bi; };
+      const keep = [], weapon = [], weaponVerts = new Set();
+      for (let t = 0; t + 2 < idx.length; t += 3) {
+        const tri = [idx[t], idx[t+1], idx[t+2]];
+        if (shadowScarfIdx >= 0 && tri.every(i => dom(i) === shadowScarfIdx)) {
+          weapon.push(...tri); tri.forEach(i => weaponVerts.add(i));
+        } else keep.push(...tri);
+      }
+      if (weapon.length) {
+        body.geometry = geo.clone();          // clone: template geometry is shared
+        body.geometry.setIndex(keep);
+        const wgeo = geo.clone();
+        wgeo.setIndex(weapon);
+        shadowWeapon = new THREE.SkinnedMesh(wgeo, body.material);
+        shadowWeapon.bind(body.skeleton, body.bindMatrix.clone());
+        shadowWeapon.castShadow = true;
+        shadowWeapon.frustumCulled = false;
+        shadowWeapon.matrixAutoUpdate = false;   // matrix driven in syncSculptedAnchors
+        (body.parent || model).add(shadowWeapon);
+        /* Draw clone: plain mesh, same geometry/material. Skinned
+           'attached' bind cancels mesh transforms, so while drawn
+           we hide the skinned weapon and pose this clone instead
+           (single-bone scarf transform, 94% of its weight). */
+        shadowWeaponDraw = new THREE.Mesh(wgeo, body.material);
+        shadowWeaponDraw.castShadow = true;
+        shadowWeaponDraw.frustumCulled = false;
+        shadowWeaponDraw.matrixAutoUpdate = false;
+        shadowWeaponDraw.visible = false;
+        (body.parent || model).add(shadowWeaponDraw);
+        /* Grip pivot: centre of the weapon's top attachment verts. */
+        let maxY = -Infinity;
+        weaponVerts.forEach(i => { maxY = Math.max(maxY, pos.getY(i)); });
+        shadowWeaponPivot = new THREE.Vector3(); let pn = 0;
+        weaponVerts.forEach(i => { if (pos.getY(i) > maxY - 0.14) {
+          shadowWeaponPivot.add(new THREE.Vector3(
+            pos.getX(i), pos.getY(i), pos.getZ(i))); pn++; } });
+        if (pn) shadowWeaponPivot.divideScalar(pn);
+      }
+    }
+  }
   const swordBlade2 = swordBlade.clone(true);
   swordBlade2.visible = false; g.add(swordBlade2);
+  const bladeMat2 = bladeMat.clone();
+  bladeMat2.emissive.setHex(0x8a5cff);
+  swordBlade2.traverse(o => { if (o.isMesh && o.material === bladeMat) o.material = bladeMat2; });
+  mats.push(bladeMat2);
   const handLBone = sculptedFindBone(model, [/left[_ ]wrist/, /l[_ ]?weaponpoint/, /left[_ ]hand/]);
   anim.handLBone = handLBone;
   const core = new THREE.Group(); core.position.set(0, H * 0.66, H * 0.09); g.add(core);
@@ -3196,7 +3267,7 @@ function buildAnimatedSculptedNavi(o) {
   (targetScene || scene).add(g);
   const start = panelToWorld(slot === 0 ? 1 : 4, 1);
   return { group: g, legL, legR, armL, armR, head, torso, core, chargeOrb,
-           cannon, muzzle, swordBlade, swordBlade2, bladeMat, bubble, mats, scarf: [],
+           cannon, muzzle, swordBlade, swordBlade2, bladeMat, shadowWeapon, shadowWeaponDraw, shadowWeaponPivot, shadowScarfIdx, shadowDrawK: 0, shadowSwing: { x: 0, y: 0, z: 0 }, shadowWeaponScale: 1, bubble, mats, scarf: [],
            isShadow: !!(o.entry && /shadowman/.test(o.entry.file || "")),
            glowMat: glow, coreMat: coreM, joints,
            pose: { torsoY: torso.position.y, torsoZ: 0, headZ: 0 },
@@ -3221,9 +3292,59 @@ function syncSculptedAnchors(navi) {
   toLocal(a.busterBone, navi.cannon, 0);
   toLocal(a.busterBone, navi.muzzle, 0.1);
   navi.chargeOrb.position.copy(navi.muzzle.position).z += 0.16;
-  toLocal(a.weaponBone, navi.swordBlade, 0);
-  if (navi.swordBlade2) toLocal(a.handLBone, navi.swordBlade2, 0);
   toLocal(a.spineBone, navi.core, 0.22);
+  if (navi.isShadow) {
+    /* No added blades: the drawn weapon is his own right red back
+       weapon. k=0 identity = exactly as modelled on his back;
+       k=1 grip pivot at the right weapon bone, rotated to wield. */
+    navi.swordBlade.visible = false;
+    if (navi.swordBlade2) navi.swordBlade2.visible = false;
+    const w = navi.shadowWeapon;
+    if (w && navi.shadowWeaponPivot) {
+      const k = Math.max(0, Math.min(1, navi.shadowDrawK || 0));
+      const e = k * k * (3 - 2 * k);
+      if (e <= 0.001) {
+        w.visible = true;                       // exact modelled back spot
+        if (navi.shadowWeaponDraw) navi.shadowWeaponDraw.visible = false;
+      } else {
+        w.skeleton.update();
+        const boneM = new THREE.Matrix4().fromArray(
+          w.skeleton.boneMatrices, navi.shadowScarfIdx * 16);
+        const pivot = navi.shadowWeaponPivot.clone()
+          .applyMatrix4(w.bindMatrix).applyMatrix4(boneM);
+        if (w.parent) w.parent.worldToLocal(pivot);   // q-space -> parent space
+        const hand = new THREE.Vector3();
+        if (a.weaponBone) {
+          hand.copy(a.weaponBone.getWorldPosition(new THREE.Vector3()));
+          if (w.parent) w.parent.worldToLocal(hand);
+        } else hand.copy(pivot);
+        const target = pivot.clone().lerp(hand, e);
+        target.y += Math.sin(e * Math.PI) * 0.22;   // over-shoulder arc
+        const swg = navi.shadowSwing || { x: 0, y: 0, z: 0 };
+        const rot = new THREE.Euler(
+          (-1.54 + swg.x) * e, (2.66 + swg.y) * e, (0.66 + swg.z) * e);
+        const sc = 1 + ((navi.shadowWeaponScale || 1) - 1) * e;
+        const D = new THREE.Matrix4().compose(target,
+          new THREE.Quaternion().setFromEuler(rot),
+          new THREE.Vector3(sc, sc, sc))
+          .multiply(new THREE.Matrix4().makeTranslation(
+            -pivot.x, -pivot.y, -pivot.z));
+        const draw = navi.shadowWeaponDraw;
+        if (draw) {
+          w.visible = false;
+          draw.visible = true;
+          /* world = parentWorld * D * parentWorld^-1 * boneM * bind * pos */
+          draw.matrix.copy(D)
+            .multiply(new THREE.Matrix4().copy(w.parent.matrixWorld).invert())
+            .multiply(boneM).multiply(w.bindMatrix);
+          draw.matrixWorldNeedsUpdate = true;
+        }
+      }
+    }
+  } else {
+    toLocal(a.weaponBone, navi.swordBlade, 0);
+    if (navi.swordBlade2) toLocal(a.handLBone, navi.swordBlade2, 0);
+  }
 }
 function buildSculptedNavi(colorIdx, slot, lookIn, targetScene, entry) {
   entry = entry || sculptedForms.exe;
@@ -3247,8 +3368,8 @@ function buildSculptedNavi(colorIdx, slot, lookIn, targetScene, entry) {
      shared with the template and never disposed. */
   model.traverse(o => {
     if (!o.isMesh) return;
-    /* ShadowMan: no sword until a sword chip is used (Anthony) —
-       hide his built-in Muramasa mesh; chip blades spawn instead. */
+    /* ShadowMan: hide the built-in muramasa mesh — his weapons
+       are the red things already on his back (Anthony). */
     if ((o.name || "").toLowerCase() === "muramasa") o.visible = false;
     o.castShadow = true; o.receiveShadow = true;
     const tintOne = m => {
@@ -3443,9 +3564,17 @@ function armourPartMesh(armourId, sub, mix) {
      normalisation matrix onto the canonical frame. Full sets use
      the original nodes, exact assembly untouched. */
   const want = (mix ? "mix_" : "") + armourId + "_" + sub;
-  let found = null;
-  armourParts.template.traverse(o => { if (!found && o.name === want) found = o; });
-  return found ? found.clone(true) : null;
+  /* Build 62: a sub-part may be several nodes (<want>, <want>__1, ...)
+     split by texture image so UVs never sample the wrong atlas. */
+  const found = [];
+  armourParts.template.traverse(o => {
+    if (o.name === want || o.name.startsWith(want + "__")) found.push(o);
+  });
+  if (!found.length) return null;
+  if (found.length === 1) return found[0].clone(true);
+  const grp = new THREE.Group();
+  for (const o of found) grp.add(o.clone(true));
+  return grp;
 }
 function buildArmourFullSet(colorIdx, slot, lookIn, targetScene, armourId) {
   const group = new THREE.Group();
@@ -3560,6 +3689,13 @@ function attachArmourParts(navi, look) {
      shoulders, elbows, wrists, hips, knees and ankles — no gaps,
      no base bits poking out. Full sets have NO body inside. */
   const isMix = look.form === "armour";
+  /* Build 62: the 7 static X armours are shell-only models (no
+     abdomen/thighs/upper arms in the source) — without a body they
+     float as exploded shells. They keep the fitted stitched skin
+     as their body; complete-character sources have NO body inside. */
+  const shellIdx = ARMOURS.findIndex(a => "x-" + a.id === look.form);
+  const isShellFull = !isMix && shellIdx >= 0 && !!ARMOURS[shellIdx].shell;
+  const isStaticFull = look.form === "x-breakman";
   const fixArmourMats = src => src.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
@@ -3574,7 +3710,8 @@ function attachArmourParts(navi, look) {
       if ("roughness" in m) m.roughness = 0.38;
       if (m.map && "emissive" in m) {
         m.emissive = new THREE.Color(0xffffff);
-        m.emissiveMap = m.map; m.emissiveIntensity = 0.22;
+        m.emissiveMap = m.map; m.emissiveIntensity = 0.16;
+        if (m.color) m.color.setRGB(1.14, 1.14, 1.14);   // Build 63 vivid, not washed
       }
       m.side = THREE.DoubleSide;   // segmentation cuts are open shells
       return m; };
@@ -3592,14 +3729,14 @@ function attachArmourParts(navi, look) {
       /* Sources with no usable piece for a slot (BreakMan is
          preset-only; ForceKe has no separate shoulder pads) borrow
          Normal's normalised piece so no limb is missing. */
-      if (vertCount(src) < 40 && armourId !== "normal") {
+      if (isMix && vertCount(src) < 40 && armourId !== "normal") {
         const fb = armourPartMesh("normal", sub, isMix);
         if (vertCount(fb) > vertCount(src)) src = fb;
       }
       if (src) pieces.push({ key: part.key, sub, src, armourId });
     }
   }
-  if (isMix && pieces.length) {
+  if ((isMix || isShellFull) && pieces.length) {
     const boxOf = o => new THREE.Box3().setFromObject(o);
     const unionBox = list => { const b = new THREE.Box3();
       for (const o of list) b.union(boxOf(o)); return b; };
@@ -3635,12 +3772,20 @@ function attachArmourParts(navi, look) {
       return col;
     };
     const slotCol = {};
-    for (const part of LOOK_PARTS)
-      slotCol[part.key] = sampleColour(ARMOURS[look[part.key] % ARMOURS.length].id, part.key);
+    for (const part of LOOK_PARTS) {
+      const c = sampleColour(ARMOURS[look[part.key] % ARMOURS.length].id, part.key).clone();
+      /* Build 63: sampled atlas colours are pale/desaturated, so
+         suit + joint balls read grey/black. Push saturation and
+         clamp lightness into a readable armour-paint range. */
+      const hsl = {}; c.getHSL(hsl);
+      c.setHSL(hsl.h, Math.min(1, hsl.s * 1.45 + 0.14),
+               Math.max(0.30, Math.min(0.45, hsl.l)));
+      slotCol[part.key] = c;
+    }
     /* Detailed suit texture in the piece's palette: darkened base,
        muscle shading, panel seams, segment lines, circuit traces. */
     const suitMat = key => {
-      const base = slotCol[key].clone().multiplyScalar(0.15);
+      const base = slotCol[key].clone().multiplyScalar(0.46);   // Build 63: 0.15 read as black void
       const hex = base.getHexString();
       if (!skinSuitCache.has(hex)) {
         const cv = document.createElement("canvas"); cv.width = cv.height = 256;
@@ -3680,12 +3825,12 @@ function attachArmourParts(navi, look) {
       }
       const tex = skinSuitCache.get(hex);
       return new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex,
-        emissive: 0xffffff, emissiveIntensity: 0.05, roughness: 0.52,
+        emissive: 0xffffff, emissiveIntensity: 0.14, roughness: 0.52,
         metalness: 0.18, side: THREE.DoubleSide });
     };
     const paintMat = key => new THREE.MeshStandardMaterial({
-      color: slotCol[key].clone().multiplyScalar(0.30),
-      emissive: slotCol[key].clone().multiplyScalar(0.05),
+      color: slotCol[key].clone().multiplyScalar(0.82),   // Build 63: joint balls read grey at 0.30
+      emissive: slotCol[key].clone().multiplyScalar(0.10),
       roughness: 0.34, metalness: 0.12, side: THREE.DoubleSide });
     /* Build 61: skin is normalised onto the canonical frame at
        build time (mix_skin_* nodes), same as every armour piece —
@@ -3742,12 +3887,12 @@ function attachArmourParts(navi, look) {
     bridge("pelvis", 0.08, 0.135, 0.20, "torso", 0.78);     // waist/abdomen
     ring("pelvis", 0.03, 0.148, 0.024, "torso", 0.78);      // waistband
     for (const sfx of ["L", "R"]) {
-      ball("sh" + sfx, 0.07, "shoulders");                  // shoulder joint
-      ball("el" + sfx, 0.055, "arms");                      // elbow
+      ball("sh" + sfx, 0.056, "shoulders");                  // shoulder joint
+      ball("el" + sfx, 0.045, "arms");                      // elbow
       ring("el" + sfx, 0.0, 0.062, 0.018, "arms");          // elbow cuff
       ring("wr" + sfx, 0.01, 0.052, 0.016, "arms");         // wrist cuff
-      ball("hip" + sfx, 0.075, "legs");                     // hip joint
-      ball("knee" + sfx, 0.065, "legs");                    // knee
+      ball("hip" + sfx, 0.060, "legs");                     // hip joint
+      ball("knee" + sfx, 0.053, "legs");                    // knee
       ring("knee" + sfx, 0.0, 0.082, 0.02, "legs");         // knee cuff
       ring("ank" + sfx, 0.02, 0.066, 0.018, "feet");        // ankle cuff
       bridge("ank" + sfx, -0.07, 0.062, 0.30, "legs");      // suit shin into shoe
@@ -3784,7 +3929,7 @@ function attachArmourParts(navi, look) {
       .multiply(bones[key].getWorldQuaternion(new THREE.Quaternion()));
   const refPelvis = navi.group.worldToLocal(
     bones.pelvis.getWorldPosition(new THREE.Vector3()));
-  navi.armourRigid = { rig, pivots, bones, ref, refPelvis };
+  navi.armourRigid = { rig, pivots, bones, ref, refPelvis, staticFull: isStaticFull };
   navi.armourMix = true;
   updateArmourRigid(navi);
   return navi;
@@ -3794,6 +3939,33 @@ function attachArmourParts(navi, look) {
 function updateArmourRigid(navi) {
   const R = navi.armourRigid;
   if (!R) return;
+  /* Build 62: BreakMan is a static leap statue — exact original
+     assembly preserved, whole-body procedural animation only.
+     Per-pivot EXE deltas exploded his far-from-joint pieces. */
+  if (R.staticFull) {
+    const t = performance.now() / 1000;
+    const clip = navi.anim && navi.anim.current;
+    for (const p of Object.values(R.pivots)) p.quaternion.identity();
+    let bob = Math.sin(t * 2.6) * 0.05, lean = Math.sin(t * 1.7) * 0.03, lunge = 0;
+    if (clip === "attack" || clip === "heavy") { lean += 0.22; lunge = 0.16; }
+    else if (clip === "hit") { lean -= 0.18; lunge = -0.12; }
+    else if (clip === "win") bob += Math.abs(Math.sin(t * 6)) * 0.14;
+    else if (clip === "move") bob += Math.abs(Math.sin(t * 13)) * 0.08;
+    R.rig.position.set(lunge, bob, 0);
+    R.rig.rotation.set(lean, Math.sin(t * 0.9) * 0.05, Math.sin(t * 1.3) * 0.02);
+    navi.group.updateMatrixWorld(true);
+    const toLocalS = (obj3d, target, dz) => {
+      const p = obj3d.getWorldPosition(new THREE.Vector3());
+      navi.group.worldToLocal(p); target.position.copy(p);
+      if (dz) target.position.z += dz;
+    };
+    toLocalS(R.pivots.wrL, navi.cannon, 0.1);
+    toLocalS(R.pivots.wrL, navi.muzzle, 0.2);
+    navi.chargeOrb.position.copy(navi.muzzle.position).z += 0.16;
+    toLocalS(R.pivots.wrL, navi.swordBlade, 0.1);
+    toLocalS(R.pivots.chest, navi.core, 0.45);
+    return;
+  }
   navi.group.updateMatrixWorld(true);
   const groupQInv = navi.group.getWorldQuaternion(new THREE.Quaternion()).invert();
   const desired = {};   // pivot name -> desired world quat (group frame)
@@ -3815,7 +3987,10 @@ function updateArmourRigid(navi) {
       new THREE.Euler(bp[0], bp[1], bp[2]));
     desired[name] = baseQ.multiply(delta);
     const parentQ = parent ? desired[parent] : identity;
-    R.pivots[name].quaternion.copy(parentQ.clone().invert().multiply(delta));
+    /* Build 62: local = parentDesired^-1 * desired. The old code
+       used delta alone, cancelling the heroic base pose entirely. */
+    R.pivots[name].quaternion.copy(
+      parentQ.clone().invert().multiply(desired[name]));
   }
   /* Root bob/sway from pelvis translation delta (group-local). */
   const pelvisNow = navi.group.worldToLocal(
@@ -3968,7 +4143,10 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
     if (full) return full;
   }
   const formEntry = sculptedForms[formLook.form];
-  if (formEntry && formEntry.status === "ready" && formEntry.template)
+  /* Build 62: Starter Rookies are the procedural palette/body/crest
+     Navi — the sculpted EXE made all six starters identical. */
+  if (!(formLook.rookie && formLook.form === "exe") &&
+      formEntry && formEntry.status === "ready" && formEntry.template)
     return buildSculptedNavi(colorIdx, slot, lookIn, targetScene, formEntry);
   const look = sanitizeLook(lookIn);
   const rookieId = look.rookie || 0;               // 'mA'..'fC' or 0 (custom)
@@ -4004,7 +4182,7 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const accent = mat(accentHex, accentHex, 0.32, 0.55, 0.08);
   const mainTint = (!rookie && starter)
     ? new THREE.Color(0xffffff).lerp(new THREE.Color(starter.armour), 0.45).getHex() : 0xffffff;
-  const main  = rookie ? mat(starter.armour, 0x1a2739, 0.06, 0.74, 0.12)
+  const main  = rookie ? mat(starter.armour, starter.armour, 0.16, 0.48, 0.18)
                        : mat(mainTint, col.hex, 0.045, 0.42, 0.62);
   if (!rookie) { main.map = armourTexture(colorIdx, "main"); main.roughnessMap = roughnessTexture("main"); }
   const suit  = rookie ? mat(0x1b2438, 0x04081a, 0.08, 0.82, 0.04)
@@ -4013,7 +4191,11 @@ function buildNavi(colorIdx, slot, lookIn, targetScene) {
   const dark  = rookie ? mat(starter.dark, 0x000000, 0, 0.78, 0.1)
                        : mat(0xffffff, 0x000000, 0, 0.46, 0.72);
   if (!rookie) { dark.map = armourTexture(colorIdx, "dark"); dark.roughnessMap = roughnessTexture("main"); }
-  const white = rookie ? mat(0xd7dee8, 0x5a6c82, 0.03, 0.72, 0.06)
+  /* Build 63: rookie 'white' shells tinted toward the starter
+     palette — plain near-white read pale/washed for all six. */
+  const white = rookie ? mat(new THREE.Color(0xd7dee8)
+                               .lerp(new THREE.Color(starter.armour), 0.52).getHex(),
+                             starter.armour, 0.10, 0.55, 0.10)
                        : mat(0xffffff, 0x9db8dd, 0.03, 0.38, 0.4);
   if (!rookie) { white.map = armourTexture(colorIdx, "white"); white.roughnessMap = roughnessTexture("main"); }
   const skin  = mat(0xffffff, 0x2a1408, 0.1, 0.62, 0.0);
@@ -5313,8 +5495,14 @@ function animateNavi(navi, v, slot, t, dt) {
     // Transform in (0-170ms), hold, transform back (540-700ms)
     const tk = swordAgo < 170 ? ease(swordAgo / 170)
              : swordAgo > 540 ? 1 - ease((swordAgo - 540) / 160) : 1;
-    navi.swordBlade.visible = tk > 0.02;
-    if (navi.swordBlade2) navi.swordBlade2.visible = !!navi.isShadow && tk > 0.02;
+    navi.swordBlade.visible = navi.isShadow ? false : tk > 0.02;
+    if (navi.swordBlade2) navi.swordBlade2.visible = false;
+    /* ShadowMan draws his own right red back weapon with his right
+       hand (0-170ms), swings it, returns it to his back
+       (540-700ms). The other red weapon stays on his back. */
+    if (navi.isShadow) navi.shadowDrawK =
+      swordAgo < 170 ? ease(swordAgo / 170)
+      : swordAgo > 540 ? 1 - ease((swordAgo - 540) / 160) : 1;
     if (navi.sculpted) {   // blade arc synced to wind-up/slash/recover
       if (swordAgo < 210) { const k = swordAgo / 210;
         navi.swordBlade.rotation.set(-1.25 * k, 0.75 * k, 0.5 * k); }
@@ -5324,11 +5512,13 @@ function animateNavi(navi, v, slot, t, dt) {
         navi.swordBlade.rotation.set(0.6 * (1 - k), -0.75 * (1 - k), -0.5 * (1 - k)); }
     }
     const big = swordBig[slot] ? 1.7 : 1;
-    navi.swordBlade.scale.set(big, big, Math.max(0.01, tk) * (swordLong[slot] ? 1.65 : swordBig[slot] ? 1.45 : 1));
-    if (navi.swordBlade2 && navi.isShadow) {
-      navi.swordBlade2.scale.copy(navi.swordBlade.scale);
+    if (!navi.isShadow) navi.swordBlade.scale.set(big, big, Math.max(0.01, tk) * (swordLong[slot] ? 1.65 : swordBig[slot] ? 1.45 : 1));
+    if (navi.isShadow) {
+      /* Swing arc for his red back weapon (applied in
+         syncSculptedAnchors on top of the wield rotation). */
       const r = navi.swordBlade.rotation;
-      navi.swordBlade2.rotation.set(r.x, -r.y, -r.z);   // mirrored arc
+      navi.shadowSwing = { x: r.x, y: r.y, z: r.z };
+      navi.shadowWeaponScale = swordBig[slot] ? 1.3 : swordLong[slot] ? 1.18 : 1;
     }
     navi.bladeMat.emissive.setHex(swordTint[slot]);
     const ck = Math.max(0.01, 1 - tk);
@@ -5375,6 +5565,13 @@ function animateNavi(navi, v, slot, t, dt) {
         navi.torso.rotation.y = (swordLong[slot] ? -0.3 : -0.35 * amp) * (1 - k);
       }
     }
+  } else if (navi.isShadow) {
+    /* Both red weapons on his back as modelled, hands empty. */
+    navi.shadowDrawK = 0;
+    navi.shadowSwing = { x: 0, y: 0, z: 0 };
+    navi.swordBlade.visible = false;
+    if (navi.swordBlade2) navi.swordBlade2.visible = false;
+    navi.cannon.visible = false; navi.muzzle.visible = false;
   } else if (navi.swordBlade.visible) {
     navi.swordBlade.visible = false;
     if (navi.swordBlade2) { navi.swordBlade2.visible = false; navi.swordBlade2.rotation.set(0, 0, 0); }
@@ -6256,7 +6453,7 @@ function renderLooks() {
     { exe: "FORM: EXE — full skeletal animation.",
       falzar: "FORM: FALZAR — beast form (statue pose, effects still fire).",
       gregar: "FORM: GREGAR — beast form. The CPU fights as Gregar too.",
-      shadowman: "FORM: SHADOWMAN — ninja Navi with Muramasa, full skeletal animation (idle, slash, heavy, win, hit, logout).",
+      shadowman: "FORM: SHADOWMAN — the red weapons on his back are his; a sword chip draws the right one into his right hand. Full skeletal animation.",
       armour: "FORM: MIX & MATCH — every piece normalised to one frame, skin stitched underneath. Swipe each slot below. ★ = full preset only." }[myLook.form || "exe"] ||
     ("FORM: " + (myLook.form || "").replace("x-", "").toUpperCase() +
      " — complete character, full set.");
@@ -6335,7 +6532,10 @@ renderLooks();
 document.querySelectorAll(".formBtn").forEach(b =>
   b.addEventListener("click", () => {
     ensureAudio(); sfx.click(); buzz(12);
-    myLook = sanitizeLook({ ...myLook, form: b.dataset.form });
+    /* Choosing a preset leaves the Starter Rookie behind (palette
+       carries over); EXE card must show EXE, not the rookie. */
+    myLook = sanitizeLook({ ...myLook, form: b.dataset.form, rookie: 0,
+      palette: myLook.rookie || myLook.palette });
     saveLook(); renderLooks(); rebuildLookPreview();
   }));
 $("armourPresetBtn").addEventListener("click", () => {
@@ -6344,14 +6544,16 @@ $("armourPresetBtn").addEventListener("click", () => {
     ? ARMOURS.findIndex(a => "x-" + a.id === myLook.form) : 0;
   const baseIdx = ARMOURS[Math.max(0, idx)].mix === false ? 0 : Math.max(0, idx);
   const mix = {}; for (const p of LOOK_PARTS) mix[p.key] = baseIdx;
-  myLook = sanitizeLook({ ...myLook, ...mix, form: "armour" });
+  myLook = sanitizeLook({ ...myLook, ...mix, form: "armour", rookie: 0,
+    palette: myLook.rookie || myLook.palette });
   saveLook(); renderLooks(); rebuildLookPreview();
 });
 $("armourRandomBtn").addEventListener("click", () => {
   ensureAudio(); sfx.click(); buzz(12);
   const pool = ARMOURS.map((a, i) => i).filter(i => ARMOURS[i].mix !== false);
   const mix = {}; for (const p of LOOK_PARTS) mix[p.key] = pool[Math.floor(Math.random() * pool.length)];
-  myLook = sanitizeLook({ ...myLook, ...mix, form: "armour" });
+  myLook = sanitizeLook({ ...myLook, ...mix, form: "armour", rookie: 0,
+    palette: myLook.rookie || myLook.palette });
   saveLook(); renderLooks(); rebuildLookPreview();
 });
 
@@ -6363,6 +6565,7 @@ $("armourRandomBtn").addEventListener("click", () => {
 let lookRenderer = null, lookScene = null, lookCamera = null, lookNavi = null;
 let lookDiscMat = null, lookRingMat = null, lookGlowLight = null;
 let lookAngle = 0.5, lookVel = 0, lookDragging = false, lookLastX = 0;
+let lookAngleOffset = 0;   // EXE/rookie models face +X; armour faces +Z
 /* Harmless preview switches (like ?rookie=): ?lookAngle=0.35 sets the
    turntable angle, ?lookStill=1 stops auto-rotate — for screenshots
    and card-thumbnail renders. Nothing saved. */
@@ -6371,7 +6574,7 @@ try { const lp = new URLSearchParams(location.search);
   const la = parseFloat(lp.get("lookAngle"));
   if (isFinite(la)) lookAngle = la;
   lookStill = lp.get("lookStill") === "1";
-  window.__swordDemo = lp.get("sword") === "1";
+  window.__swordDemo = lp.get("sword") || null;   // draw|attack for screenshots
 } catch (e) {}
 let lookLastInteract = -10000, lookOnScreen = false, lookRaf = 0, lookLastT = 0;
 function lookPreviewInit() {
@@ -6493,14 +6696,19 @@ function lookPreviewFrame(tMs, still) {
     if (lookNavi.glowMat) lookNavi.glowMat.emissiveIntensity = 1.4 + Math.sin(t * 4.2) * 0.35;
     lookNavi.core.scale.setScalar(1 + Math.sin(t * 5) * 0.15);
   }
-  if (window.__swordDemo && lookNavi.isShadow && lookNavi.swordBlade2) {
+  if (lookNavi.isShadow) {
+    /* __swordDemo=draw|attack for screenshots; default idle:
+       both red weapons on his back as modelled, hands empty. */
+    const demo = window.__swordDemo;
+    lookNavi.shadowDrawK = (demo === "attack" || demo === "dual") ? 1
+      : demo === "draw" ? 0.5 : 0;
+    lookNavi.shadowSwing = demo === "attack"
+      ? { x: 0.6, y: -0.75, z: -0.5 } : { x: -1.25, y: 0.75, z: 0.5 };
     syncSculptedAnchors(lookNavi);
-    lookNavi.swordBlade.visible = true;
-    lookNavi.swordBlade2.visible = true;
-    lookNavi.swordBlade.rotation.set(-0.35, -0.95, 0.25);
-    lookNavi.swordBlade2.rotation.set(-0.35, 0.95, -0.25);
+    lookNavi.swordBlade.visible = false;
+    if (lookNavi.swordBlade2) lookNavi.swordBlade2.visible = false;
   }
-  lookNavi.group.rotation.y = lookAngle;
+  lookNavi.group.rotation.y = lookAngle + lookAngleOffset;
   lookRenderer.render(lookScene, lookCamera);
 }
 function rebuildLookPreview() {
@@ -6516,12 +6724,43 @@ function rebuildLookPreview() {
     lookNavi = null;
   }
   lookNavi = buildNavi(selectedColor, 0, myLook, lookScene);
-  lookNavi.group.rotation.y = lookAngle;
+  /* Sculpted EXE faces +X in preview space; rookie/armour face +Z. */
+  lookAngleOffset = ((myLook.form || "exe") === "exe" && !myLook.rookie)
+    ? Math.PI / 2 : 0;
+  lookNavi.group.rotation.y = lookAngle + lookAngleOffset;
   lookNavi.group.position.set(0, (lookNavi.sculpted ? 0.07 : 0.3) + (!lookNavi.sculpted && !myLook.rookie && myLook.feet === 2 ? 0.14 : 0), 0);
   lookNavi.bubble.visible = false; lookNavi.chargeOrb.visible = false;
+  /* ShadowMan preview: red weapons on his back as modelled. */
   if (lookNavi.swordBlade2) lookNavi.swordBlade2.visible = false;
   lookNavi.swordBlade.visible = false;
+  if (lookNavi.isShadow) {
+    lookNavi.shadowDrawK = 0;
+    syncSculptedAnchors(lookNavi);
+  }
   if (lookNavi.sculpted) { lookNavi.muzzle.visible = false; lookNavi.core.visible = false; }
+  /* Build 62: auto-frame the preview to the model's actual bounds
+     (wings/discs/leap poses were cropped, small forms lost). */
+  try {
+    lookNavi.group.updateMatrixWorld(true);
+    const bb = new THREE.Box3(); let any = false;
+    lookNavi.group.traverse(o => {
+      if (!o.isMesh || !o.visible) return;
+      let q = o.parent, vis = true;
+      while (q && q !== lookNavi.group) { if (!q.visible) { vis = false; break; } q = q.parent; }
+      if (!vis) return;
+      bb.expandByObject(o); any = true;
+    });
+    if (any && isFinite(bb.min.y)) {
+      const size = bb.getSize(new THREE.Vector3());
+      const cy = Math.max(0.7, Math.min(1.9, (bb.min.y + bb.max.y) / 2));
+      const tanH = Math.tan(THREE.MathUtils.degToRad(lookCamera.fov / 2));
+      const aspect = Math.max(0.6, lookCamera.aspect || 1.07);
+      const dist = Math.max(3.4, Math.min(9.5,
+        Math.max(size.y / 2 / tanH, size.x / 2 / (tanH * aspect)) * 1.24));   // Build 63: wings/discs/leap were edge-cropped
+      lookCamera.position.set(0, cy + dist * 0.07, dist);
+      lookCamera.lookAt(0, cy, 0);
+    }
+  } catch (e) {}
   lookDiscMat.emissive.setHex(col.hex);
   lookRingMat.color.setHex(col.hex);
   lookGlowLight.color.setHex(col.hex);
@@ -6549,7 +6788,7 @@ document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () =
    ~10 minutes, so check version.json (never cached) on open/resume.
    A newer build reloads automatically in the lobby — no reinstall.
    Mid-battle it waits until the battle ends. */
-const CURRENT_BUILD = 61;
+const CURRENT_BUILD = 64;
 let updatePending = false, swRegistration = null;
 const battleInProgress = () => !!(mode && state && state.phase !== "over");
 function maybeApplyUpdate() {
